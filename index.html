@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能產線數位雙生儀表板 — Supabase 即時連線與 What-if 離散事件模擬</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #1e3a8a;
+      --navy-dark: #0f172a;
+      --primary: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --purple: #7c3aed;
+      --slate: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 58%, #1d4ed8);
+      color: #fff;
+      padding: 18px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+    }
+    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.4px; }
+    header .sub { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .dot.busy { background: #facc15; }
+    .dot.err { background: #f87171; }
+
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 64px; }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 0.95rem;
+      color: var(--navy-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid #93c5fd; }
+    .btn-outline:hover:not(:disabled) { background: #eff6ff; }
+    .btn-sm { padding: 5px 11px; font-size: 0.82rem; border-radius: 7px; }
+    input[type="file"] { display: none; }
+
+    .filter-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+    select, input[type="number"] {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 0.89rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+    }
+    .group-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.12s;
+    }
+    .chip-label.checked {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--navy);
+    }
+    .chip-label input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
+
+    .banner {
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.89rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      border: 1.5px solid;
+    }
+    .banner-red { background: var(--red-bg); border-color: #fca5a5; color: #991b1b; }
+    .banner-amber { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+    .banner-blue { background: var(--blue-bg); border-color: #93c5fd; color: #1e40af; }
+    .banner-green { background: var(--green-bg); border-color: #86efac; color: #166534; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-4 .card, .grid-3 .card, .grid-2 .card { margin-bottom: 0; }
+
+    .kpi-label { font-size: 0.81rem; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 0.79rem; color: var(--muted); }
+    .c-red { color: var(--red); }
+    .c-amber { color: var(--amber); }
+    .c-green { color: var(--green); }
+    .c-blue { color: var(--blue); }
+    .c-purple { color: var(--purple); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; position: sticky; top: 0; z-index: 1; }
+    th:first-child, td:first-child { text-align: left; }
+    tr:hover td { background: #f8fafc; }
+    tr.summary-row td { background: #fef9c3 !important; font-weight: 800; color: #713f12; border-top: 2px solid #facc15; }
+    .table-wrap { overflow-x: auto; max-height: 440px; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Flow topology */
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 6px;
+    }
+    .flow-station {
+      min-width: 148px;
+      border-radius: 10px;
+      padding: 11px 13px;
+      border: 2px solid;
+      text-align: center;
+    }
+    .st-red { background: var(--red-bg); border-color: var(--red); color: #991b1b; }
+    .st-green { background: var(--green-bg); border-color: var(--green); color: #166534; }
+    .st-blue { background: var(--blue-bg); border-color: var(--blue); color: #1e40af; }
+    .flow-buffer { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 105px; }
+    .flow-buffer-box {
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Slide-style 100% horizontal proportion bars */
+    .prop-row { margin-bottom: 12px; }
+    .prop-label { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .prop-track { display: flex; height: 26px; border-radius: 7px; overflow: hidden; font-size: 0.78rem; font-weight: 700; color: #fff; }
+    .prop-proc { background: #22a047; display: flex; align-items: center; justify-content: center; }
+    .prop-non { background: #94a3b8; display: flex; align-items: center; justify-content: center; }
+
+    /* What-if controls */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sim-field label { display: block; font-size: 0.81rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .sim-field input, .sim-field select { width: 100%; }
+
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sc-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #fff;
+    }
+    .sc-card.base { border-color: #94a3b8; background: #f8fafc; }
+    .sc-card.best { border-color: var(--green); background: var(--green-bg); }
+    .sc-title { font-weight: 800; font-size: 0.95rem; color: var(--navy); margin-bottom: 4px; }
+    .sc-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .sc-metric { font-size: 0.84rem; display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #e2e8f0; }
+
+    .chart-box { position: relative; height: 310px; width: 100%; }
+    .formula-note {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: #334155;
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🏭 智能產線數位雙生儀表板（Supabase 雲端連線 ＋ What-if 離散事件模擬）</h1>
+      <div class="sub">直連 Supabase 五張資料表（TA1～TA5）｜對齊跨組績效驗算、加工時間%分布、總 WIP 動態與經驗分布模擬</div>
+    </div>
+    <div class="conn-pill" id="connPill">
+      <span class="dot busy" id="connDot"></span>
+      <span id="connText">準備連線 Supabase…</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 01 Connection & Data Selection -->
+    <div class="card">
+      <h2>
+        <span><span class="section-tag">01</span>資料來源連線與場次組別篩選</span>
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" id="btnFetchSupabase" type="button">🔄 連線讀取 Supabase</button>
+          <button class="btn btn-outline btn-sm" id="btnExportJson" type="button" disabled>⬇️ 匯出目前 JSON (v3.0)</button>
+          <label class="btn btn-outline btn-sm" for="localFileInput">📁 讀取本機 JSON / CSV</label>
+          <input type="file" id="localFileInput" accept=".json,.csv,application/json,text/csv" />
+          <button class="btn btn-outline btn-sm" id="btnOfflineSample" type="button">🧪 離線範例 (G23+G24)</button>
+        </div>
+      </h2>
+      <div id="statusMsg" style="font-size:0.86rem; color:var(--muted);">正在透過 Supabase REST API 讀取 event、station_wip、station_flow、production_run、wip_timeline…</div>
+
+      <div id="filterPanel" class="filter-panel hidden">
+        <div class="filter-row">
+          <div class="filter-item">
+            <label for="roundSelect">實驗場次：</label>
+            <select id="roundSelect"></select>
+          </div>
+          <div class="filter-item">
+            <label for="detailGroupSelect">深入診斷組別：</label>
+            <select id="detailGroupSelect"></select>
+          </div>
+          <div class="filter-item" id="runSelectWrap">
+            <label for="runSelect">執行批次 (TA4)：</label>
+            <select id="runSelect"></select>
+          </div>
+          <div class="filter-item">
+            <label for="wipModeSelect">WIP 序列來源：</label>
+            <select id="wipModeSelect">
+              <option value="auto">智慧模式（TA5 優先，缺漏由 TA1 補全）</option>
+              <option value="ta5">僅使用 TA5 原始時間序列</option>
+              <option value="recon">強制由 TA1 + 流程圖重建</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:0.86rem; font-weight:700; color:var(--navy);">跨組比較勾選（對應標準答案表）：</span>
+          <button class="btn btn-outline btn-sm" id="btnQuickG01G02" type="button">⚡ 快速選 G01 + G02</button>
+          <button class="btn btn-outline btn-sm" id="btnSelectAllGroups" type="button">全選</button>
+          <button class="btn btn-outline btn-sm" id="btnClearGroups" type="button">取消全選</button>
+        </div>
+        <div id="groupChips" class="group-chips"></div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+      <div id="alertBanner" class="banner banner-blue"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="compare">1. 跨組績效對照與產線總覽</button>
+        <button class="tab-btn" data-tab="timebreak">2. 加工時間% 與四段時間分布</button>
+        <button class="tab-btn" data-tab="wip">3. 產線總 WIP、緩衝階梯圖與 Little's Law</button>
+        <button class="tab-btn" data-tab="whatif">4. 經驗分布與 What-if 離散事件模擬</button>
+        <button class="tab-btn" data-tab="verify">5. 五張資料表與手算驗證</button>
+      </div>
+
+      <!-- TAB 1: Cross-Group Summary & Single-Group Overview -->
+      <section id="tab-compare" class="tab-panel active">
+        <div class="card">
+          <h2>🏆 跨組別生產績效對照表（對齊老師 solution.png 驗算口徑）</h2>
+          <div class="table-wrap">
+            <table id="crossGroupTable"></table>
+          </div>
+          <div class="formula-note">
+            <strong>雙口徑 Cycle Time 與產出率公式：</strong>
+            ① <strong>整線 CT①（穩態出料節拍）</strong> ＝（終點站末件完工時間 − 終點站首件完工時間）÷（成品數 − 1）。
+            ② <strong>整線 CT②（全線平均週期）</strong> ＝ 實際總生產時間 ÷ 成品數。
+            ③ <strong>產出率（件/小時）</strong> ＝ 3600 ÷ 整線 CT①。
+            ④ <strong>平均緩衝 WIP</strong> ＝ 站間緩衝區時間加權平均存量（不含工站內加工中工件）。
+          </div>
+        </div>
+
+        <div class="grid-4" id="detailKpiCards"></div>
+
+        <div class="card">
+          <h2>🔀 深入診斷組別流程拓樸（<span id="topoGroupLabel"></span>）</h2>
+          <div class="flow-diagram" id="flowDiagram"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>📊 各工作站平均加工時間長條圖（紅柱＝瓶頸站）</h2>
+            <div class="chart-box"><canvas id="ctBarChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>📋 各工作站加工統計明細</h2>
+            <div class="table-wrap"><table id="stationDetailTable"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Processing Time % & 4-Segment Time Breakdown (Matches Slide 5) -->
+      <section id="tab-timebreak" class="tab-panel">
+        <div class="card">
+          <h2>⏱️ 各工作站實際時間分布（共同觀測時間：<span id="obsTotalLabel"></span> 秒）</h2>
+          <div class="chart-box" style="height:280px;"><canvas id="fourSegChart"></canvas></div>
+          <div class="formula-note">
+            <strong>口徑說明（依課程投影片定義）：</strong>以整條產線的總觀測時間作為所有工作站共同分母，將時間拆解為「首件開始前時間」、「累計加工時間」、「加工間隔時間」、「末件完成後時間」。總非加工時間 ＝ 首件前 ＋ 加工間隔 ＋ 末件後。
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>📊 各工作站加工時間% 與非加工時間% 占比</h2>
+            <div style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+              ※ 依老師建議使用「<strong>加工時間%</strong>」與「<strong>非加工時間%</strong>」，避免與未定義分母之設備稼動率混淆。
+            </div>
+            <div id="propBarsContainer"></div>
+          </div>
+          <div class="card">
+            <h2>📋 四段時間分類與占比數據表</h2>
+            <div class="table-wrap"><table id="timeBreakTable"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WIP (Processing + Buffer), Step Chart, Lead Time & Little's Law -->
+      <section id="tab-wip" class="tab-panel">
+        <div id="wipNoticeBanner" class="banner banner-amber hidden"></div>
+
+        <div class="grid-4" id="wipKpiCards"></div>
+
+        <div class="card">
+          <h2>📈 產線 WIP 時間序列階梯圖（緩衝區 Buffer WIP vs. 加工中 WIP vs. 產線總 WIP）</h2>
+          <div class="chart-box" style="height:360px;"><canvas id="wipStepChart"></canvas></div>
+          <div class="formula-note">
+            <strong>WIP 概念對照（依課程投影片）：</strong><strong>產線總 WIP ＝ 加工中 WIP（工站內）＋ 緩衝區 WIP（站間等待）</strong>。工站內正在加工的產品屬於總 WIP，但不計入站間緩衝庫存；曲線下面積除以總觀測時間即為時間加權平均 WIP。
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>📦 各緩衝區 WIP 與缺料（Starvation）統計</h2>
+            <div class="table-wrap"><table id="bufferTable"></table></div>
+          </div>
+          <div class="card">
+            <h2>⚖️ Little's Law 驗證（<i>L</i> ＝ λ × <i>W</i>）與單件 Lead Time</h2>
+            <div class="chart-box" style="height:260px;"><canvas id="leadTimeChart"></canvas></div>
+            <div class="formula-note" id="littleLawNote"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🧾 各產品加工時間、等待時間與 Lead Time 明細</h2>
+          <div class="table-wrap"><table id="productLeadTable"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Empirical Distribution + Discrete-Event What-if Simulation -->
+      <section id="tab-whatif" class="tab-panel">
+        <div class="card">
+          <h2>📊 第一步：由實測歷史資料建立各工作站「經驗分布（Empirical Distribution）」</h2>
+          <div class="grid-2">
+            <div class="chart-box" style="height:260px;"><canvas id="empiricalChart"></canvas></div>
+            <div class="table-wrap"><table id="empiricalTable"></table></div>
+          </div>
+          <div class="formula-note">
+            <strong>經驗分布模擬原理：</strong>不強行假設常態分布，而是直接以目前選定組別在 Supabase（或 JSON）中的各站實測加工秒數作為抽樣母體（每個數值依歷史出現頻率決定發生機率），再透過<strong>離散事件模擬（Discrete-Event Simulation）</strong>逐件推進產線時鐘，真實計算排隊、缺料（Starvation）與阻塞（Blocking）。
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>🧪 第二步：基準模型 ＋ 三大 What-if 改善情境對照（期末專題核心）</span>
+            <button class="btn btn-success btn-sm" id="btnRunWhatIf" type="button">▶️ 重新執行蒙地卡羅離散事件模擬</button>
+          </h2>
+
+          <div class="sim-grid">
+            <div class="sim-field">
+              <label for="simNumProducts">模擬生產數量（件）</label>
+              <input type="number" id="simNumProducts" value="50" min="10" max="500" step="10" />
+            </div>
+            <div class="sim-field">
+              <label for="simReplications">重複模擬次數（次）</label>
+              <input type="number" id="simReplications" value="30" min="1" max="200" step="5" />
+            </div>
+            <div class="sim-field">
+              <label for="simInitBuf">情境 3 預設初期備料（件/緩衝區）</label>
+              <input type="number" id="simInitBuf" value="3" min="0" max="20" step="1" />
+            </div>
+            <div class="sim-field">
+              <label for="simBufCap">情境 3 緩衝區容量上限（0=不限）</label>
+              <input type="number" id="simBufCap" value="2" min="0" max="50" step="1" />
+            </div>
+            <div class="sim-field">
+              <label for="simCustomStation">自訂情境調整工站</label>
+              <select id="simCustomStation"></select>
+            </div>
+            <div class="sim-field">
+              <label for="simCustomMachines">自訂該站平行設備數（台）</label>
+              <input type="number" id="simCustomMachines" value="1" min="1" max="4" step="1" />
+            </div>
+            <div class="sim-field">
+              <label for="simCustomMult">自訂該站工時倍率（1.3=新手慢30%）</label>
+              <input type="number" id="simCustomMult" value="1.3" min="0.4" max="2.5" step="0.05" />
+            </div>
+          </div>
+
+          <div class="scenario-cards" id="scenarioCards"></div>
+
+          <div class="table-wrap">
+            <table id="whatIfCompareTable"></table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>📊 各情境每小時產出率 vs. 平均緩衝 WIP 比較</h2>
+            <div class="chart-box"><canvas id="whatIfBarChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>📅 離散事件模擬甘特圖（基準模型前 10 件流動軌跡）</h2>
+            <div class="chart-box"><canvas id="simGanttChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Raw Tables & Verification -->
+      <section id="tab-verify" class="tab-panel">
+        <div class="card">
+          <h2>🗂️ 五張資料表（TA1～TA5）載入筆數總覽</h2>
+          <div class="grid-4" id="schemaCards"></div>
+        </div>
+        <div class="card">
+          <h2>🔍 TA1 逐筆刷卡加工時間手算驗證明細</h2>
+          <div class="table-wrap"><table id="rawEventsTable"></table></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+// === 1. Embedded Supabase Read-Only Client (identical to teacher's data.js) ===
+window.APP_CONFIG = window.APP_CONFIG || {
+  SUPABASE_URL: "https://dnbngzuwaltmkalfyydk.supabase.co",
+  SUPABASE_KEY: "sb_publishable_DeHuWKMzk_smJiNPn4XJfw_-q0MiP-s"
+};
+
+const SupabaseClient = (() => {
+  "use strict";
+  const C = window.APP_CONFIG;
+  const tables = {
+    ta1_events: "event",
+    ta2_station_wip: "station_wip",
+    ta3_station_flow: "station_flow",
+    ta4_production_run: "production_run",
+    ta5_wip_timeline: "wip_timeline"
+  };
+  const order = { production_run: "created_at.asc,id.asc" };
+
+  async function readTable(table) {
+    const rows = [];
+    for (let page = 0; page < 10000; page++) {
+      const query = new URLSearchParams({
+        select: "*",
+        order: order[table] || "id.asc",
+        limit: "1000",
+        offset: String(rows.length)
+      });
+      const res = await fetch(C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + table + "?" + query, {
+        headers: { apikey: C.SUPABASE_KEY, Prefer: "count=exact" },
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!res.ok) throw new Error(table + " HTTP " + res.status + "：" + await res.text());
+      const batch = await res.json();
+      if (!Array.isArray(batch)) throw new Error(table + " 回傳格式錯誤");
+      rows.push(...batch);
+      const total = (res.headers.get("content-range") || "").split("/")[1];
+      if (!batch.length || (total && total !== "*" && rows.length >= Number(total))) return rows;
+    }
+    throw new Error(table + " 超過分頁上限");
+  }
+
+  const str = v => String(v ?? "").trim().toUpperCase();
+  const groupOf = v => str(v).match(/^G\d+(?=-|$)/)?.[0] || "";
+  const roundOf = v => {
+    const s = str(v);
+    const m = s.match(/^(?:G\d+-T|TEST)(\d+)(?:-|$)/);
+    return m ? "TEST" + Number(m[1]) : /(?:^|-)OFFICIAL$|^FORMAL$/.test(s) ? "FORMAL" : "";
+  };
+
+  function explicit(r) {
+    const codes = [r.flow_key, r.run_code, r.run_id, r.group_id];
+    const group = groupOf(r.base_group_id) || codes.map(groupOf).find(Boolean) || "";
+    const round = codes.map(roundOf).find(Boolean) || roundOf(r.round) || roundOf(r.product_id) || (str(r.product_id).startsWith("TEST") ? "TEST1" : "");
+    return { group, round };
+  }
+
+  function catalog(data) {
+    const runs = new Map();
+    for (const [key, rows] of Object.entries(data)) {
+      if (key !== "ta1_events" && key !== "ta4_production_run") continue;
+      for (const r of rows) {
+        const a = explicit(r);
+        const id = str(r.run_uuid || r.run_id || (key === "ta4_production_run" ? r.id : ""));
+        if (!a.round && key === "ta1_events" && r.product_id) a.round = "FORMAL";
+        if (id && !groupOf(id)) {
+          const old = runs.get(id) || {};
+          runs.set(id, { group: a.group || old.group, round: a.round || old.round });
+        }
+      }
+    }
+    const identify = (r, key) => {
+      const a = explicit(r);
+      const id = str(r.run_uuid || r.run_id || (key === "ta4_production_run" ? r.id : ""));
+      const linked = runs.get(id) || {};
+      return {
+        group: a.group || linked.group || "",
+        round: a.round || linked.round || (key === "ta1_events" && r.product_id ? "FORMAL" : "")
+      };
+    };
+    const pairs = new Map();
+    for (const [key, rows] of Object.entries(data)) {
+      for (const r of rows) {
+        const { group, round } = identify(r, key);
+        if (group && round) pairs.set(group + "|" + round, { group, round });
+      }
+    }
+    return {
+      identify,
+      pairs: [...pairs.values()].sort((a, b) =>
+        a.group.localeCompare(b.group, undefined, { numeric: true }) ||
+        a.round.localeCompare(b.round, undefined, { numeric: true })
+      )
+    };
+  }
+
+  async function load() {
+    const data = Object.fromEntries(
+      await Promise.all(Object.entries(tables).map(async ([k, t]) => [k, await readTable(t)]))
+    );
+    return { data, ...catalog(data) };
+  }
+
+  function exportJSON(snapshot, group = "ALL", round = "ALL") {
+    const groups = group === "ALL" ? null : new Set(Array.isArray(group) ? group : [group]);
+    const matchesGroup = g => groups === null || groups.has(g);
+    const pairs = snapshot.pairs.filter(p => matchesGroup(p.group) && (round === "ALL" || p.round === round));
+    const output = {
+      metadata: {
+        relay_schema_version: "3.0",
+        timezone: "Asia/Taipei",
+        group_id: groups === null ? "ALL" : groups.size === 1 ? [...groups][0] : "MULTI",
+        round,
+        exported_at: new Date().toISOString(),
+        group_ids: groups === null ? [...new Set(pairs.map(p => p.group))] : [...groups],
+        rounds: [...new Set(pairs.map(p => p.round))],
+        shared_group_rows_included: true
+      }
+    };
+    for (const [key, rows] of Object.entries(snapshot.data)) {
+      output[key] = rows.filter(r => {
+        if (group === "ALL" && round === "ALL") return true;
+        const a = snapshot.identify(r, key);
+        if (!matchesGroup(a.group)) return false;
+        if (round === "ALL" || a.round === round) return true;
+        return !a.round && ["ta2_station_wip", "ta3_station_flow"].includes(key)
+          && !r.run_uuid && (!r.run_id || groupOf(r.run_id))
+          && pairs.some(p => p.group === a.group);
+      });
+    }
+    return output;
+  }
+
+  return { load, catalog, exportJSON, groupOf, roundOf };
+})();
+
+const OFFLINE_SAMPLE_V2 = {"relay_schema_version": "2.0", "mode": "multi", "count": 2, "groups": {"G23": {"group_id": "G23", "timezone": "Asia/Taipei (UTC+8)", "ta1_events": [{"id": "548e0837-c337-40cf-8913-c97a13cfa5ad", "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "COMPLETED", "group_id": "G23", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T11:07:56.505+08:00", "station_id": "ST01", "finish_date": "2026-12-01", "finish_time": "2026-12-01T11:08:16.04+08:00", "start_clock": "11:07:56.505", "duration_sec": 19.5, "finish_clock": "11:08:16.040", "wip_after_finish": 1, "wip_before_start": 9999}, {"id": "7869eed6-d54a-46b7-bbbf-3dad0a690614", "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "COMPLETED", "group_id": "G23", "product_id": "TEST1-P01", "start_date": "2026-12-01", "start_time": "2026-12-01T11:07:57.598+08:00", "station_id": "ST02", "finish_date": "2026-12-01", "finish_time": "2026-12-01T11:08:21.067+08:00", "start_clock": "11:07:57.598", "duration_sec": 23.5, "finish_clock": "11:08:21.067", "wip_after_finish": 1, "wip_before_start": 1}, {"id": "07eca8bf-fa9f-4e73-83ab-99e2c475ea81", "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "COMPLETED", "group_id": "G23", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T11:08:43.361+08:00", "station_id": "ST02", "finish_date": "2026-12-01", "finish_time": "2026-12-01T11:09:01.072+08:00", "start_clock": "11:08:43.361", "duration_sec": 17.7, "finish_clock": "11:09:01.072", "wip_after_finish": 2, "wip_before_start": 1}, {"id": "ce956ac5-59af-4770-a24f-72f23d4fc898", "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "COMPLETED", "group_id": "G23", "product_id": "TEST1-P01", "start_date": "2026-12-01", "start_time": "2026-12-01T11:09:08.01+08:00", "station_id": "ST03", "finish_date": "2026-12-01", "finish_time": "2026-12-01T11:09:16.573+08:00", "start_clock": "11:09:08.010", "duration_sec": 8.6, "finish_clock": "11:09:16.573", "wip_after_finish": 1, "wip_before_start": 2}, {"id": "8dbab8e6-f72a-4d11-b7f5-1b558343ee93", "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "COMPLETED", "group_id": "G23", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T11:09:21.279+08:00", "station_id": "ST03", "finish_date": "2026-12-01", "finish_time": "2026-12-01T11:09:32.805+08:00", "start_clock": "11:09:21.279", "duration_sec": 11.5, "finish_clock": "11:09:32.805", "wip_after_finish": 2, "wip_before_start": 1}], "exported_at": "2026-12-01T11:16:00.107324+08:00", "last_event_time": "2026-12-01T11:09:21.279+08:00", "ta2_station_wip": [{"id": 270, "group_id": "G23", "input_wip": 0, "output_wip": 0, "station_id": "ST02_LIMIT", "updated_at": "2026-12-01T11:06:06.0911+08:00"}, {"id": 272, "group_id": "G23", "input_wip": 0, "output_wip": 0, "station_id": "ST03_LIMIT", "updated_at": "2026-12-01T11:06:06.30942+08:00"}, {"id": 268, "group_id": "G23", "input_wip": 0, "output_wip": 1, "station_id": "ST01", "updated_at": "2026-12-01T11:08:16.314+08:00"}, {"id": 269, "group_id": "G23", "input_wip": 1, "output_wip": 2, "station_id": "ST02", "updated_at": "2026-12-01T11:09:01.574+08:00"}, {"id": 271, "group_id": "G23", "input_wip": 0, "output_wip": 2, "station_id": "ST03", "updated_at": "2026-12-01T11:09:32.992+08:00"}], "ta3_station_flow": [{"id": 149, "group_id": "G23", "line_type": "'Main'::text", "station_id": "ST01", "station_name": "ST01", "next_station_id": "ST02"}, {"id": 150, "group_id": "G23", "line_type": "'Main'::text", "station_id": "ST02", "station_name": "ST02", "next_station_id": "ST03"}], "ta5_wip_timeline": [{"id": 8477, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST01_ST02", "delta_wip": 1, "wip_after": 1, "event_date": "2026-12-01", "event_time": "2026-12-01T11:07:55.505+08:00", "event_type": "INIT", "to_station": "ST02", "event_clock": "11:07:55.505", "from_station": "ST01", "source_event_id": null}, {"id": 8478, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST01_ST02", "delta_wip": -1, "wip_after": 0, "event_date": "2026-12-01", "event_time": "2026-12-01T11:07:57.598+08:00", "event_type": "START_CONSUME", "to_station": "ST02", "event_clock": "11:07:57.598", "from_station": "ST01", "source_event_id": "7869eed6-d54a-46b7-bbbf-3dad0a690614"}, {"id": 8479, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST01_ST02", "delta_wip": 1, "wip_after": 1, "event_date": "2026-12-01", "event_time": "2026-12-01T11:08:16.04+08:00", "event_type": "FINISH_PRODUCE", "to_station": "ST02", "event_clock": "11:08:16.040", "from_station": "ST01", "source_event_id": "548e0837-c337-40cf-8913-c97a13cfa5ad"}, {"id": 8480, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST02_ST03", "delta_wip": 1, "wip_after": 1, "event_date": "2026-12-01", "event_time": "2026-12-01T11:08:21.067+08:00", "event_type": "FINISH_PRODUCE", "to_station": "ST03", "event_clock": "11:08:21.067", "from_station": "ST02", "source_event_id": "7869eed6-d54a-46b7-bbbf-3dad0a690614"}, {"id": 8481, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST01_ST02", "delta_wip": -1, "wip_after": 0, "event_date": "2026-12-01", "event_time": "2026-12-01T11:08:43.361+08:00", "event_type": "START_CONSUME", "to_station": "ST02", "event_clock": "11:08:43.361", "from_station": "ST01", "source_event_id": "07eca8bf-fa9f-4e73-83ab-99e2c475ea81"}, {"id": 8482, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST02_ST03", "delta_wip": 1, "wip_after": 2, "event_date": "2026-12-01", "event_time": "2026-12-01T11:09:01.072+08:00", "event_type": "FINISH_PRODUCE", "to_station": "ST03", "event_clock": "11:09:01.072", "from_station": "ST02", "source_event_id": "07eca8bf-fa9f-4e73-83ab-99e2c475ea81"}, {"id": 8483, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST02_ST03", "delta_wip": -1, "wip_after": 1, "event_date": "2026-12-01", "event_time": "2026-12-01T11:09:08.01+08:00", "event_type": "START_CONSUME", "to_station": "ST03", "event_clock": "11:09:08.010", "from_station": "ST02", "source_event_id": "ce956ac5-59af-4770-a24f-72f23d4fc898"}, {"id": 8484, "run_id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "flow_key": "G23-T1", "group_id": "G23", "buffer_id": "ST02_ST03", "delta_wip": -1, "wip_after": 0, "event_date": "2026-12-01", "event_time": "2026-12-01T11:09:21.279+08:00", "event_type": "START_CONSUME", "to_station": "ST03", "event_clock": "11:09:21.279", "from_station": "ST02", "source_event_id": "8dbab8e6-f72a-4d11-b7f5-1b558343ee93"}], "ta4_production_run": [{"id": "b410185c-949d-4a7b-86c3-811e5b2b7b93", "status": "CLOSED", "ended_at": "2026-12-01T11:09:32.805+08:00", "flow_key": "G23-T1", "group_id": "G23", "created_at": "2026-12-01T11:07:56.505+08:00", "started_at": "2026-12-01T11:07:56.505+08:00", "flow_snapshot": [{"line_type": "'Main'::text", "station_id": "ST01", "station_name": "ST01", "next_station_id": "ST02"}, {"line_type": "'Main'::text", "station_id": "ST02", "station_name": "ST02", "next_station_id": "ST03"}]}], "relay_schema_version": "2.0"}, "G24": {"group_id": "G24", "timezone": "Asia/Taipei (UTC+8)", "ta1_events": [{"id": "be2cb581-a59c-407a-b2f2-f7360627e663", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P01", "start_date": "2026-12-01", "start_time": "2026-12-01T10:38:48.195+08:00", "station_id": "ST01", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:39:02.164+08:00", "start_clock": "10:38:48.195", "duration_sec": 14, "finish_clock": "10:39:02.164", "wip_after_finish": 1, "wip_before_start": 9999}, {"id": "d34563eb-8e68-4305-9001-1984540ee329", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P01", "start_date": "2026-12-01", "start_time": "2026-12-01T10:39:18.517+08:00", "station_id": "ST02", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:39:34.575+08:00", "start_clock": "10:39:18.517", "duration_sec": 16.1, "finish_clock": "10:39:34.575", "wip_after_finish": 1, "wip_before_start": 1}, {"id": "23b5b377-42e2-45c0-a165-336cf6810b82", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T10:39:23.66+08:00", "station_id": "ST01", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:39:49.03+08:00", "start_clock": "10:39:23.660", "duration_sec": 25.4, "finish_clock": "10:39:49.030", "wip_after_finish": 2, "wip_before_start": 9999}, {"id": "0a94b27a-8c0a-4131-9aee-e1e4de0535dd", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T10:40:19.79+08:00", "station_id": "ST02", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:40:37.672+08:00", "start_clock": "10:40:19.790", "duration_sec": 17.9, "finish_clock": "10:40:37.672", "wip_after_finish": 2, "wip_before_start": 1}, {"id": "3e22daae-5581-4f62-b417-99b8dd616d5e", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P01", "start_date": "2026-12-01", "start_time": "2026-12-01T10:40:55.245+08:00", "station_id": "ST03", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:41:12.583+08:00", "start_clock": "10:40:55.245", "duration_sec": 17.3, "finish_clock": "10:41:12.583", "wip_after_finish": 1, "wip_before_start": 2}, {"id": "9b05cca4-7c71-44e6-a3e7-739a40ac9346", "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "COMPLETED", "group_id": "G24", "product_id": "TEST1-P02", "start_date": "2026-12-01", "start_time": "2026-12-01T10:41:20.234+08:00", "station_id": "ST03", "finish_date": "2026-12-01", "finish_time": "2026-12-01T10:41:34.177+08:00", "start_clock": "10:41:20.234", "duration_sec": 13.9, "finish_clock": "10:41:34.177", "wip_after_finish": 2, "wip_before_start": 1}], "exported_at": "2026-12-01T11:16:00.107324+08:00", "last_event_time": "2026-12-01T10:41:20.234+08:00", "ta2_station_wip": [{"id": 229, "group_id": "G24", "input_wip": 101, "output_wip": 304, "station_id": "GROUP_MODE", "updated_at": "2026-12-01T10:31:52.029+08:00"}, {"id": 237, "group_id": "G24", "input_wip": 0, "output_wip": 0, "station_id": "ST02_LIMIT", "updated_at": "2026-12-01T10:32:02.51+08:00"}, {"id": 239, "group_id": "G24", "input_wip": 0, "output_wip": 0, "station_id": "ST03_LIMIT", "updated_at": "2026-12-01T10:32:02.79+08:00"}, {"id": 235, "group_id": "G24", "input_wip": 0, "output_wip": 2, "station_id": "ST01", "updated_at": "2026-12-01T10:39:49.21+08:00"}, {"id": 236, "group_id": "G24", "input_wip": 0, "output_wip": 2, "station_id": "ST02", "updated_at": "2026-12-01T10:40:37.916+08:00"}, {"id": 238, "group_id": "G24", "input_wip": 0, "output_wip": 2, "station_id": "ST03", "updated_at": "2026-12-01T10:41:34.354+08:00"}], "ta3_station_flow": [{"id": 137, "group_id": "G24", "line_type": "'Main'::text", "station_id": "ST01", "station_name": "ST01", "next_station_id": "ST02"}, {"id": 138, "group_id": "G24", "line_type": "'Main'::text", "station_id": "ST02", "station_name": "ST02", "next_station_id": "ST03"}], "ta5_wip_timeline": [{"id": 8468, "run_id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "flow_key": "G24-T1", "group_id": "G24", "buffer_id": "ST01_ST02", "delta_wip": 1, "wip_after": 1, "event_date": "2026-12-01", "event_time": "2026-12-01T10:39:02.164+08:00", "event_type": "FINISH_PRODUCE", "to_station": "ST02", "event_clock": "10:39:02.164", "from_station": "ST01", "source_event_id": "be2cb581-a59c-407a-b2f2-f7360627e663"}], "ta4_production_run": [{"id": "ee656fec-c897-458e-8dc1-156e7d29ba45", "status": "CLOSED", "ended_at": "2026-12-01T10:41:34.177+08:00", "flow_key": "G24-T1", "group_id": "G24", "created_at": "2026-12-01T10:38:48.195+08:00", "started_at": "2026-12-01T10:38:48.195+08:00", "flow_snapshot": [{"line_type": "'Main'::text", "station_id": "ST01", "station_name": "ST01", "next_station_id": "ST02"}, {"line_type": "'Main'::text", "station_id": "ST02", "station_name": "ST02", "next_station_id": "ST03"}]}], "relay_schema_version": "2.0"}}};
+
+// === 2. Application State ===
+const app = {
+  snapshot: null,
+  sourceLabel: "",
+  selectedGroups: new Set(),
+  availableGroups: [],
+  charts: {},
+  lastDetailResult: null
+};
+
+const fmt = (n, d = 2) => {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  const f = Math.pow(10, d);
+  return (Math.round((Number(n) + Number.EPSILON) * f) / f).toFixed(d);
+};
+const fmtClock = ms => {
+  const dt = new Date(ms);
+  return dt.toLocaleTimeString("zh-TW", { hour12: false }) + "." + String(dt.getMilliseconds()).padStart(3, "0");
+};
+const roundLabel = x => x === "ALL" ? "全部場次" : (x === "FORMAL" ? "正式生產實驗" : "第 " + x.slice(4) + " 次實驗 (" + x + ")");
+const destroyChart = k => { if (app.charts[k]) { app.charts[k].destroy(); delete app.charts[k]; } };
+
+function setConnStatus(type, text) {
+  const dot = document.getElementById("connDot");
+  dot.className = "dot " + type;
+  document.getElementById("connText").textContent = text;
+}
+
+// === 3. Local File Normalizers (Schema v3.0, Schema v2.0, CSV) ===
+function parseCSVLine(line) {
+  const res = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === "," && !inQ) { res.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  res.push(cur.trim());
+  return res;
+}
+
+function buildSnapshotFromAnyJSON(obj) {
+  let data = {
+    ta1_events: [],
+    ta2_station_wip: [],
+    ta3_station_flow: [],
+    ta4_production_run: [],
+    ta5_wip_timeline: []
+  };
+  if (Array.isArray(obj.ta1_events)) {
+    // Schema v3.0 (from teacher's data.js / index.html)
+    Object.keys(data).forEach(k => { data[k] = Array.isArray(obj[k]) ? obj[k] : []; });
+  } else if (obj.groups && typeof obj.groups === "object") {
+    // Schema v2.0 (relay_db_G2324.json)
+    Object.values(obj.groups).forEach(g => {
+      Object.keys(data).forEach(k => {
+        if (Array.isArray(g[k])) data[k].push(...g[k]);
+      });
+    });
+  } else {
+    throw new Error("無法辨識的 JSON 格式，需包含 ta1_events 或 groups。");
+  }
+  return { data, ...SupabaseClient.catalog(data) };
+}
+
+function buildSnapshotFromCSV(text) {
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error("CSV 內容不足");
+  const headers = parseCSVLine(lines[0]);
+  const idx = {};
+  headers.forEach((h, i) => idx[h] = i);
+  const data = { ta1_events: [], ta2_station_wip: [], ta3_station_flow: [], ta4_production_run: [], ta5_wip_timeline: [] };
+  const edgeSeen = new Set();
+
+  for (let i = 1; i < lines.length; i++) {
+    const c = parseCSVLine(lines[i]);
+    const st = c[idx["station_id"]] || "";
+    const status = (c[idx["status"]] || "").toUpperCase();
+    if (!st || !["COMPLETED", "IN_PROGRESS"].includes(status)) continue;
+    const gid = c[idx["group_id"]] || "G01";
+    const flowKey = c[idx["round_flow_id"]] || `${gid}-T1`;
+    data.ta1_events.push({
+      id: c[idx["id"]] || `csv-${i}`,
+      group_id: gid,
+      flow_key: flowKey,
+      run_code: flowKey,
+      product_id: c[idx["product_id"]],
+      station_id: st,
+      station_flow: c[idx["station_flow"]] || "",
+      start_time: c[idx["start_time"]],
+      finish_time: c[idx["finish_time"]],
+      duration_sec: parseFloat(c[idx["duration_sec"]]),
+      wip_before_start: parseFloat(c[idx["wip_before_start"]]),
+      wip_after_finish: parseFloat(c[idx["wip_after_finish"]]),
+      status
+    });
+    const m = (c[idx["station_flow"]] || "").match(/(ST\d+).*?->\s*(ST\d+)/);
+    if (m) {
+      const ek = `${gid}|${m[1]}|${m[2]}`;
+      if (!edgeSeen.has(ek)) {
+        edgeSeen.add(ek);
+        data.ta3_station_flow.push({ group_id: gid, flow_key: flowKey, station_id: m[1], station_name: m[1], next_station_id: m[2], line_type: "MAIN" });
+      }
+    }
+  }
+  return { data, ...SupabaseClient.catalog(data) };
+}
+
+// === 4. Core Production Line Analytics Engine ===
+function getGroupRoundSlice(snapshot, group, round) {
+  return SupabaseClient.exportJSON(snapshot, group, round);
+}
+
+function getRunKey(r) {
+  return String(r.run_uuid || r.run_id || r.id || "").trim();
+}
+
+function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wipMode = "auto") {
+  const allTa1 = slice.ta1_events || [];
+  const allTa4 = slice.ta4_production_run || [];
+  const allTa5 = slice.ta5_wip_timeline || [];
+  const allTa3 = slice.ta3_station_flow || [];
+  const allTa2 = slice.ta2_station_wip || [];
+
+  // Identify distinct runs within this group+round
+  const runMap = new Map();
+  allTa4.forEach(r => {
+    const rk = getRunKey(r);
+    if (rk) runMap.set(rk, { id: rk, label: r.flow_key || r.run_code || rk.slice(0, 8), run: r, count: 0 });
+  });
+  allTa1.forEach(e => {
+    const rk = String(e.run_uuid || e.run_id || "").trim();
+    if (rk) {
+      if (!runMap.has(rk)) runMap.set(rk, { id: rk, label: e.flow_key || e.run_code || rk.slice(0, 8), run: null, count: 0 });
+      runMap.get(rk).count++;
+    }
+  });
+  const runsList = [...runMap.values()].filter(x => x.count > 0 || x.run);
+
+  let activeRunKey = selectedRunKey;
+  if (selectedRunKey === "__AUTO__") {
+    // Pick the run with the most completed events (or latest if tied), unless only 0-1 runs exist
+    const withEvents = runsList.filter(x => x.count > 0);
+    if (withEvents.length > 1) {
+      activeRunKey = withEvents[withEvents.length - 1].id;
+    } else if (withEvents.length === 1) {
+      activeRunKey = withEvents[0].id;
+    } else {
+      activeRunKey = "__ALL__";
+    }
+  }
+
+  const rawTa1 = activeRunKey === "__ALL__"
+    ? allTa1
+    : allTa1.filter(e => {
+        const rk = String(e.run_uuid || e.run_id || "").trim();
+        return !rk || rk === activeRunKey;
+      });
+  const activeRunObj = activeRunKey === "__ALL__"
+    ? (allTa4[allTa4.length - 1] || null)
+    : (allTa4.find(r => getRunKey(r) === activeRunKey) || null);
+  const rawTa5 = activeRunKey === "__ALL__"
+    ? allTa5
+    : allTa5.filter(x => {
+        const rk = String(x.run_uuid || x.run_id || "").trim();
+        return !rk || rk === activeRunKey;
+      });
+
+  // Validate TA1 events
+  const validEvents = [];
+  const excludedEvents = [];
+  rawTa1.forEach(e => {
+    const st = String(e.status || "").toUpperCase();
+    const sMs = Date.parse(e.start_time);
+    const fMs = Date.parse(e.finish_time);
+    if (st !== "COMPLETED") { excludedEvents.push({ ...e, reason: `狀態非 COMPLETED (${e.status})` }); return; }
+    if (isNaN(sMs) || isNaN(fMs)) { excludedEvents.push({ ...e, reason: "時間缺失" }); return; }
+    if (fMs < sMs) { excludedEvents.push({ ...e, reason: "結束早於開始" }); return; }
+    const calcSec = (fMs - sMs) / 1000;
+    const durNum = Number(e.duration_sec);
+    validEvents.push({
+      ...e,
+      startMs: sMs,
+      finishMs: fMs,
+      calcSec,
+      duration_sec: isNaN(durNum) ? calcSec : durNum
+    });
+  });
+
+  if (validEvents.length === 0) return null;
+
+  // Topology edges from TA4 flow_snapshot -> TA3 -> sorted stations
+  let flowRaw = (activeRunObj && Array.isArray(activeRunObj.flow_snapshot) && activeRunObj.flow_snapshot.length > 0)
+    ? activeRunObj.flow_snapshot
+    : allTa3;
+  const edgeSeen = new Set();
+  const edges = [];
+  (flowRaw || []).forEach(f => {
+    if (f.station_id && f.next_station_id) {
+      const k = `${f.station_id}->${f.next_station_id}`;
+      if (!edgeSeen.has(k)) {
+        edgeSeen.add(k);
+        edges.push({ from: f.station_id, to: f.next_station_id });
+      }
+    }
+  });
+
+  const stSet = new Set(validEvents.map(e => e.station_id));
+  edges.forEach(e => { stSet.add(e.from); stSet.add(e.to); });
+  const stationIds = [...stSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  if (edges.length === 0 && stationIds.length > 1) {
+    for (let i = 0; i < stationIds.length - 1; i++) edges.push({ from: stationIds[i], to: stationIds[i + 1] });
+  }
+
+  // Terminal station(s)
+  const fromSet = new Set(edges.map(e => e.from));
+  const toSet = new Set(edges.map(e => e.to));
+  let terminalIds = [...toSet].filter(st => !fromSet.has(st));
+  if (terminalIds.length === 0) terminalIds = [stationIds[stationIds.length - 1]];
+
+  // Observation Window (Matches solution.png & Slide 5: min start_time to max finish_time)
+  const lineStartMs = Math.min(...validEvents.map(e => e.startMs));
+  const lineEndMs = Math.max(...validEvents.map(e => e.finishMs));
+  const totalObsSec = Math.max(0.001, (lineEndMs - lineStartMs) / 1000);
+
+  // Completed outputs at terminal station(s)
+  const terminalEvents = validEvents
+    .filter(e => terminalIds.includes(e.station_id))
+    .sort((a, b) => a.finishMs - b.finishMs);
+  const completedProductIds = [...new Set(terminalEvents.map(e => e.product_id))];
+  const outputCount = completedProductIds.length;
+
+  // CT① = (last terminal finish - first terminal finish) / (N - 1)  [Matches solution.png!]
+  // CT② = totalObsSec / N  [Matches solution.png!]
+  // Throughput (pcs/hr) = 3600 / CT①  [Matches solution.png!]
+  const ct2 = outputCount > 0 ? totalObsSec / outputCount : NaN;
+  const ct1 = outputCount >= 2
+    ? ((terminalEvents[terminalEvents.length - 1].finishMs - terminalEvents[0].finishMs) / 1000) / (outputCount - 1)
+    : ct2;
+  const throughputHr = ct1 > 0 ? 3600 / ct1 : 0;
+  const lambdaPerSec = outputCount / totalObsSec;
+
+  // Per-station metrics + 4-Segment Time Breakdown (Matches Slide 5!)
+  const stations = stationIds.map(st => {
+    const rows = validEvents.filter(e => e.station_id === st).sort((a, b) => a.startMs - b.startMs);
+    const count = rows.length;
+    const sumProc = rows.reduce((s, r) => s + r.calcSec, 0);
+    const avgProc = count ? sumProc / count : 0;
+    const minProc = count ? Math.min(...rows.map(r => r.calcSec)) : 0;
+    const maxProc = count ? Math.max(...rows.map(r => r.calcSec)) : 0;
+    const preSec = count ? Math.max(0, (rows[0].startMs - lineStartMs) / 1000) : totalObsSec;
+    const postSec = count ? Math.max(0, (lineEndMs - rows[rows.length - 1].finishMs) / 1000) : 0;
+    let gapSec = 0;
+    for (let i = 1; i < rows.length; i++) {
+      gapSec += Math.max(0, (rows[i].startMs - rows[i - 1].finishMs) / 1000);
+    }
+    const nonProcSec = Math.max(0, totalObsSec - sumProc);
+    const procPct = (sumProc / totalObsSec) * 100;
+    const nonProcPct = 100 - procPct;
+    return {
+      station_id: st,
+      count,
+      samples: rows.map(r => r.calcSec),
+      sumProc,
+      avgProc,
+      minProc,
+      maxProc,
+      preSec,
+      gapSec,
+      postSec,
+      nonProcSec,
+      procPct,
+      nonProcPct,
+      isTerminal: terminalIds.includes(st)
+    };
+  });
+
+  const activeStations = stations.filter(s => s.count > 0);
+  const bottleneck = activeStations.reduce((a, b) => (b.avgProc > a.avgProc ? b : a), activeStations[0]);
+  const fastest = activeStations.reduce((a, b) => (b.avgProc < a.avgProc ? b : a), activeStations[0]);
+
+  // === WIP Analysis: Buffer WIP + Processing WIP = Total Line WIP ===
+  const buffers = edges.map(e => `${e.from}_${e.to}`);
+
+  // Reconstructed buffer events from TA1 + edges (+ INIT from TA5)
+  const reconRaw = [];
+  rawTa5.forEach(x => {
+    if (String(x.event_type || "").toUpperCase().includes("INIT")) {
+      const tMs = Date.parse(x.event_time);
+      if (!isNaN(tMs)) {
+        reconRaw.push({
+          tMs,
+          buffer_id: x.buffer_id,
+          event_type: x.event_type,
+          delta_wip: Number(x.delta_wip) || 0,
+          product_id: "初始備料"
+        });
+      }
+    }
+  });
+  validEvents.forEach(ev => {
+    edges.forEach(edge => {
+      const b = `${edge.from}_${edge.to}`;
+      if (ev.station_id === edge.from) {
+        reconRaw.push({ tMs: ev.finishMs, buffer_id: b, event_type: "FINISH_PRODUCE", delta_wip: 1, product_id: ev.product_id });
+      }
+      if (ev.station_id === edge.to) {
+        reconRaw.push({ tMs: ev.startMs, buffer_id: b, event_type: "START_CONSUME", delta_wip: -1, product_id: ev.product_id });
+      }
+    });
+  });
+  reconRaw.sort((a, b) => {
+    if (a.tMs !== b.tMs) return a.tMs - b.tMs;
+    const rank = t => (t.includes("INIT") ? 0 : t.includes("FINISH") ? 1 : 2);
+    return rank(a.event_type) - rank(b.event_type);
+  });
+  const curR = {};
+  buffers.forEach(b => curR[b] = 0);
+  const reconTimeline = reconRaw.map(e => {
+    curR[e.buffer_id] = Math.max(0, (curR[e.buffer_id] || 0) + e.delta_wip);
+    return { ...e, wip_after: curR[e.buffer_id] };
+  });
+
+  const ta5Norm = rawTa5
+    .map(x => ({
+      tMs: Date.parse(x.event_time),
+      buffer_id: x.buffer_id,
+      event_type: x.event_type || "",
+      delta_wip: Number(x.delta_wip) || 0,
+      wip_after: Number(x.wip_after),
+      product_id: ""
+    }))
+    .filter(x => !isNaN(x.tMs))
+    .sort((a, b) => a.tMs - b.tMs);
+
+  const isTa5Incomplete = ta5Norm.length < reconTimeline.length * 0.8 || ta5Norm.length === 0;
+  let useRecon = false;
+  let wipNotice = "";
+  if (wipMode === "recon") {
+    useRecon = true;
+    wipNotice = `手動模式：由 TA1 刷卡事件與流程拓樸重建 ${reconTimeline.length} 筆站間緩衝事件。`;
+  } else if (wipMode === "ta5") {
+    useRecon = false;
+    if (isTa5Incomplete) wipNotice = `⚠️ 原始 TA5 僅有 ${ta5Norm.length} 筆（依 TA1 應約 ${reconTimeline.length} 筆），建議切回智慧模式補全。`;
+  } else {
+    if (isTa5Incomplete) {
+      useRecon = true;
+      wipNotice = ta5Norm.length === 0
+        ? `ℹ️ 本組無 TA5 紀錄，已由 TA1 刷卡事件自動重建 ${reconTimeline.length} 筆緩衝區變化。`
+        : `⚠️ 本組原始 TA5 僅 ${ta5Norm.length} 筆（不完整），智慧模式已由 TA1 自動補全為 ${reconTimeline.length} 筆以確保精準。`;
+    }
+  }
+  const chosenBufEvents = useRecon ? reconTimeline : ta5Norm;
+
+  // Integrate Buffer WIP over [lineStartMs, lineEndMs]
+  const bufState = {};
+  const bufArea = {};
+  const bufZeroSec = {}; // Starvation candidate time (buffer == 0)
+  const bufMax = {};
+  buffers.forEach(b => { bufState[b] = 0; bufArea[b] = 0; bufZeroSec[b] = 0; bufMax[b] = 0; });
+
+  let bIdx = 0;
+  while (bIdx < chosenBufEvents.length && chosenBufEvents[bIdx].tMs <= lineStartMs) {
+    const e = chosenBufEvents[bIdx];
+    if (buffers.includes(e.buffer_id)) {
+      bufState[e.buffer_id] = isNaN(e.wip_after) ? Math.max(0, bufState[e.buffer_id] + e.delta_wip) : e.wip_after;
+      bufMax[e.buffer_id] = Math.max(bufMax[e.buffer_id], bufState[e.buffer_id]);
+    }
+    bIdx++;
+  }
+
+  // Merge buffer events & processing events onto one timeline to plot Total WIP = Processing WIP + Buffer WIP!
+  const procEvents = [];
+  validEvents.forEach(ev => {
+    procEvents.push({ tMs: ev.startMs, kind: "PROC", delta: 1 });
+    procEvents.push({ tMs: ev.finishMs, kind: "PROC", delta: -1 });
+  });
+  const merged = [
+    ...chosenBufEvents.slice(bIdx).filter(e => e.tMs <= lineEndMs).map(e => ({ ...e, kind: "BUF" })),
+    ...procEvents.filter(e => e.tMs >= lineStartMs && e.tMs <= lineEndMs)
+  ].sort((a, b) => a.tMs - b.tMs);
+
+  let procWip = 0;
+  let procArea = 0;
+  let totalWipArea = 0;
+  let maxTotalWip = 0;
+  let curMs = lineStartMs;
+  const chartPoints = [{
+    x: 0,
+    bufTotal: buffers.reduce((s, b) => s + bufState[b], 0),
+    proc: 0,
+    lineTotal: buffers.reduce((s, b) => s + bufState[b], 0),
+    byBuf: { ...bufState }
+  }];
+
+  // Group events at exact same timestamp
+  let mIdx = 0;
+  while (mIdx < merged.length) {
+    const tMs = merged[mIdx].tMs;
+    const dt = Math.max(0, (tMs - curMs) / 1000);
+    if (dt > 0) {
+      let sumB = 0;
+      buffers.forEach(b => {
+        bufArea[b] += bufState[b] * dt;
+        if (bufState[b] === 0) bufZeroSec[b] += dt;
+        sumB += bufState[b];
+      });
+      procArea += procWip * dt;
+      totalWipArea += (sumB + procWip) * dt;
+    }
+    while (mIdx < merged.length && merged[mIdx].tMs === tMs) {
+      const e = merged[mIdx];
+      if (e.kind === "PROC") {
+        procWip = Math.max(0, procWip + e.delta);
+      } else if (buffers.includes(e.buffer_id)) {
+        bufState[e.buffer_id] = isNaN(e.wip_after) ? Math.max(0, bufState[e.buffer_id] + e.delta_wip) : e.wip_after;
+        bufMax[e.buffer_id] = Math.max(bufMax[e.buffer_id], bufState[e.buffer_id]);
+      }
+      mIdx++;
+    }
+    curMs = tMs;
+    const bufSum = buffers.reduce((s, b) => s + bufState[b], 0);
+    const lineTot = bufSum + procWip;
+    maxTotalWip = Math.max(maxTotalWip, lineTot);
+    chartPoints.push({
+      x: (tMs - lineStartMs) / 1000,
+      bufTotal: bufSum,
+      proc: procWip,
+      lineTotal: lineTot,
+      byBuf: { ...bufState }
+    });
+  }
+  if (curMs < lineEndMs) {
+    const dt = (lineEndMs - curMs) / 1000;
+    let sumB = 0;
+    buffers.forEach(b => {
+      bufArea[b] += bufState[b] * dt;
+      if (bufState[b] === 0) bufZeroSec[b] += dt;
+      sumB += bufState[b];
+    });
+    procArea += procWip * dt;
+    totalWipArea += (sumB + procWip) * dt;
+  }
+  const endBufSum = buffers.reduce((s, b) => s + bufState[b], 0);
+  chartPoints.push({ x: totalObsSec, bufTotal: endBufSum, proc: procWip, lineTotal: endBufSum + procWip, byBuf: { ...bufState } });
+
+  const bufferStats = buffers.map(b => ({
+    buffer_id: b,
+    area: bufArea[b],
+    avgWip: bufArea[b] / totalObsSec,
+    maxWip: bufMax[b],
+    emptyPct: (bufZeroSec[b] / totalObsSec) * 100,
+    endWip: bufState[b]
+  }));
+  const totalBufArea = bufferStats.reduce((s, x) => s + x.area, 0);
+  const avgBufferWip = totalBufArea / totalObsSec;
+  const avgProcWip = procArea / totalObsSec;
+  const avgTotalWip = totalWipArea / totalObsSec;
+
+  // Per-Product Lead Time & Waiting Time
+  const productIds = [...new Set(validEvents.map(e => e.product_id))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const productRows = productIds.map(pid => {
+    const pEvs = validEvents.filter(e => e.product_id === pid).sort((a, b) => a.startMs - b.startMs);
+    const bySt = {};
+    pEvs.forEach(e => { bySt[e.station_id] = e; });
+    const procSec = pEvs.reduce((s, e) => s + e.calcSec, 0);
+    const waits = {};
+    let totalWait = 0;
+    edges.forEach(edge => {
+      const b = `${edge.from}_${edge.to}`;
+      if (bySt[edge.from] && bySt[edge.to]) {
+        const w = Math.max(0, (bySt[edge.to].startMs - bySt[edge.from].finishMs) / 1000);
+        waits[b] = w;
+        totalWait += w;
+      } else if (bySt[edge.to] && !bySt[edge.from]) {
+        const w = Math.max(0, (bySt[edge.to].startMs - lineStartMs) / 1000);
+        waits[b] = w;
+        totalWait += w;
+      } else {
+        waits[b] = null;
+      }
+    });
+    const leadTime = procSec + totalWait;
+    return {
+      product_id: pid,
+      visited: pEvs.map(e => e.station_id).join(" → "),
+      procSec,
+      waits,
+      totalWait,
+      leadTime,
+      vaPct: leadTime > 0 ? (procSec / leadTime) * 100 : 0,
+      isCompleted: completedProductIds.includes(pid)
+    };
+  });
+
+  const doneProds = productRows.filter(p => p.isCompleted);
+  const avgWaitW = doneProds.length ? doneProds.reduce((s, p) => s + p.totalWait, 0) / doneProds.length : 0;
+  const avgLeadW = doneProds.length ? doneProds.reduce((s, p) => s + p.leadTime, 0) / doneProds.length : 0;
+  const littleBufL = lambdaPerSec * avgWaitW;
+  const littleTotL = lambdaPerSec * avgLeadW;
+
+  return {
+    group, round, activeRunKey, runsList, slice,
+    validEvents, excludedEvents, edges, stationIds, terminalIds,
+    lineStartMs, lineEndMs, totalObsSec, outputCount,
+    ct1, ct2, throughputHr, lambdaPerSec,
+    stations, bottleneck, fastest,
+    buffers, bufferStats, avgBufferWip, avgProcWip, avgTotalWip, maxTotalWip,
+    wipNotice, useRecon, chartPoints,
+    productRows, avgWaitW, avgLeadW, littleBufL, littleTotL
+  };
+}
+
+// === 5. Discrete-Event Simulation Engine (Empirical Distribution + Parallel Machines + Blocking/Starvation) ===
+function sampleEmpirical(samples, mult = 1.0) {
+  if (!samples || samples.length === 0) return 10 * mult;
+  const v = samples[Math.floor(Math.random() * samples.length)];
+  return Math.max(0.5, v * mult);
+}
+
+/**
+ * Serial line with optional Parallel Machines per station, Initial Buffer WIP, and Finite Buffer Capacity (Blocking).
+ * Uses exact event-driven discrete-event simulation!
+ */
+function runSingleDES(stationConfigs, numProducts, initBufPerStage = 0, bufferCap = 0) {
+  // stationConfigs: [{ id, samples, machines, mult }]
+  const K = stationConfigs.length;
+  const cap = bufferCap > 0 ? bufferCap : Infinity;
+
+  // State per station s (0..K-1)
+  const machineFreeAt = stationConfigs.map(st => new Array(st.machines).fill(0));
+  const machineBusyTime = stationConfigs.map(() => 0);
+  const machineBlockTime = stationConfigs.map(() => 0);
+  // Queue before station s (for s=1..K-1, this is buffer between s-1 and s)
+  const queues = stationConfigs.map(() => []);
+  // Blocked finished items waiting at station s to enter queue[s+1]
+  const blockedQueue = stationConfigs.map(() => []); // { item, machineIdx, doneAt }
+
+  let nextItemId = 1;
+  // Seed initial buffer items (Initial State) into queues[1..K-1]
+  for (let s = 1; s < K; s++) {
+    for (let k = 0; k < initBufPerStage; k++) {
+      queues[s].push({ id: `INIT-${s}-${k + 1}`, arrivedAt: 0, enterSysAt: 0, procSum: 0, waitSum: 0, gantt: [] });
+    }
+  }
+  // Seed raw items into queue[0]
+  const totalRawToRelease = Math.max(1, numProducts - initBufPerStage * Math.max(0, K - 1));
+  for (let i = 0; i < totalRawToRelease + initBufPerStage * K; i++) {
+    queues[0].push({ id: `P${String(nextItemId++).padStart(2, "0")}`, arrivedAt: 0, enterSysAt: 0, procSum: 0, waitSum: 0, gantt: [] });
+  }
+
+  // Event queue: { t, type: 'FINISH', s, mIdx, item }
+  const evQueue = [];
+  const finishedItems = [];
+
+  // Time-weighted buffer WIP integration
+  let lastT = 0;
+  let bufArea = 0;
+  let procArea = 0;
+  let inProcCount = 0;
+  let maxBufWip = 0;
+
+  function integrateTo(newT) {
+    const dt = Math.max(0, newT - lastT);
+    if (dt > 0) {
+      let bSum = 0;
+      for (let s = 1; s < K; s++) bSum += queues[s].length;
+      bufArea += bSum * dt;
+      procArea += inProcCount * dt;
+      maxBufWip = Math.max(maxBufWip, bSum);
+      lastT = newT;
+    }
+  }
+
+  function tryStartStation(s, now) {
+    const st = stationConfigs[s];
+    for (let m = 0; m < st.machines; m++) {
+      if (machineFreeAt[s][m] <= now && queues[s].length > 0) {
+        // Stop releasing raw materials once enough items are in system/finished
+        if (s === 0 && (finishedItems.length + inProcCount + queues.slice(1).reduce((a, q) => a + q.length, 0)) >= numProducts) {
+          break;
+        }
+        const item = queues[s].shift();
+        if (s === 0 && item.gantt.length === 0) item.enterSysAt = now;
+        const w = Math.max(0, now - item.arrivedAt);
+        if (s > 0) item.waitSum += w;
+        const dur = sampleEmpirical(st.samples, st.mult);
+        item.procSum += dur;
+        item.gantt.push({ station: st.id, start: now, end: now + dur });
+        machineBusyTime[s] += dur;
+        machineFreeAt[s][m] = Infinity; // busy until finish + unblocked
+        inProcCount++;
+        evQueue.push({ t: now + dur, type: "FINISH", s, mIdx: m, item });
+      }
+    }
+  }
+
+  function tryUnblockUpstream(s, now) {
+    // If station s has space in queues[s], release blocked item from station s-1
+    if (s <= 0) return;
+    while (blockedQueue[s - 1].length > 0 && queues[s].length < cap) {
+      const blk = blockedQueue[s - 1].shift();
+      machineBlockTime[s - 1] += Math.max(0, now - blk.doneAt);
+      machineFreeAt[s - 1][blk.mIdx] = now;
+      blk.item.arrivedAt = now;
+      queues[s].push(blk.item);
+      tryStartStation(s, now);
+      tryStartStation(s - 1, now);
+      tryUnblockUpstream(s - 1, now);
+    }
+  }
+
+  // Kick off at t = 0
+  for (let s = K - 1; s >= 0; s--) tryStartStation(s, 0);
+
+  let guard = 0;
+  while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 200000) {
+    evQueue.sort((a, b) => a.t - b.t);
+    const ev = evQueue.shift();
+    const now = ev.t;
+    integrateTo(now);
+
+    const { s, mIdx, item } = ev;
+    inProcCount = Math.max(0, inProcCount - 1);
+
+    if (s === K - 1) {
+      // Completed final station!
+      item.doneAt = now;
+      finishedItems.push(item);
+      machineFreeAt[s][mIdx] = now;
+      tryStartStation(s, now);
+      tryUnblockUpstream(s, now);
+    } else {
+      // Push to downstream buffer queues[s+1]
+      if (queues[s + 1].length < cap) {
+        machineFreeAt[s][mIdx] = now;
+        item.arrivedAt = now;
+        queues[s + 1].push(item);
+        tryStartStation(s + 1, now);
+        tryStartStation(s, now);
+        tryUnblockUpstream(s, now);
+      } else {
+        // Blocking! Machine remains occupied until downstream queue frees up
+        blockedQueue[s].push({ item, mIdx, doneAt: now });
+      }
+    }
+  }
+
+  const totalTime = Math.max(0.001, lastT);
+  const doneCount = finishedItems.length;
+  const firstDone = doneCount > 0 ? finishedItems[0].doneAt : 0;
+  const lastDone = doneCount > 0 ? finishedItems[doneCount - 1].doneAt : totalTime;
+  const ct1 = doneCount >= 2 ? (lastDone - firstDone) / (doneCount - 1) : totalTime / Math.max(1, doneCount);
+  const ct2 = totalTime / Math.max(1, doneCount);
+  const throughputHr = 3600 / ct1;
+  const avgBufWip = bufArea / totalTime;
+  const avgTotWip = (bufArea + procArea) / totalTime;
+  const avgLead = doneCount > 0 ? finishedItems.reduce((s, it) => s + (it.doneAt - it.enterSysAt), 0) / doneCount : 0;
+  const totalMachineCap = stationConfigs.reduce((s, st) => s + st.machines * totalTime, 0);
+  const totalBusy = machineBusyTime.reduce((a, b) => a + b, 0);
+  const totalBlock = machineBlockTime.reduce((a, b) => a + b, 0);
+  const procPct = (totalBusy / totalMachineCap) * 100;
+  const blockPct = (totalBlock / totalMachineCap) * 100;
+  const starvPct = Math.max(0, 100 - procPct - blockPct);
+
+  return {
+    totalTime, doneCount, ct1, ct2, throughputHr,
+    avgBufWip, avgTotWip, maxBufWip, avgLead,
+    procPct, blockPct, starvPct,
+    sampleItems: finishedItems.slice(0, 10)
+  };
+}
+
+function runMonteCarloScenario(stationConfigs, numProducts, reps, initBuf, bufCap) {
+  let acc = { totalTime: 0, ct1: 0, ct2: 0, throughputHr: 0, avgBufWip: 0, avgTotWip: 0, avgLead: 0, procPct: 0, blockPct: 0, starvPct: 0 };
+  let firstRunGantt = [];
+  for (let r = 0; r < reps; r++) {
+    const res = runSingleDES(stationConfigs, numProducts, initBuf, bufCap);
+    if (r === 0) firstRunGantt = res.sampleItems;
+    Object.keys(acc).forEach(k => acc[k] += res[k]);
+  }
+  Object.keys(acc).forEach(k => acc[k] /= reps);
+  return { ...acc, firstRunGantt };
+}
+
+// === 6. Rendering Functions ===
+function renderCrossGroupTable(results) {
+  if (!results.length) {
+    document.getElementById("crossGroupTable").innerHTML = "<tbody><tr><td style='text-align:center'>請至少勾選一個有資料的組別</td></tr></tbody>";
+    return;
+  }
+  // Rank by totalObsSec ascending (faster = rank 1, matching solution.png)
+  const sortedForRank = results.slice().sort((a, b) => a.totalObsSec - b.totalObsSec);
+  const rankMap = {};
+  sortedForRank.forEach((r, idx) => { rankMap[r.group] = idx + 1; });
+
+  const sumOut = results.reduce((s, r) => s + r.outputCount, 0);
+  const avgObs = results.reduce((s, r) => s + r.totalObsSec, 0) / results.length;
+  const avgCt1 = results.reduce((s, r) => s + r.ct1, 0) / results.length;
+  const avgCt2 = results.reduce((s, r) => s + r.ct2, 0) / results.length;
+  const avgTp = results.reduce((s, r) => s + r.throughputHr, 0) / results.length;
+  const avgBuf = results.reduce((s, r) => s + r.avgBufferWip, 0) / results.length;
+  const avgTot = results.reduce((s, r) => s + r.avgTotalWip, 0) / results.length;
+
+  // Most frequent bottleneck station across selected groups
+  const bnFreq = {};
+  results.forEach(r => { bnFreq[r.bottleneck.station_id] = (bnFreq[r.bottleneck.station_id] || 0) + 1; });
+  const topBn = Object.entries(bnFreq).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+
+  document.getElementById("crossGroupTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>組別</th>
+        <th>成品數 / 終點站</th>
+        <th>實際總生產時間 (秒)</th>
+        <th>達標排名</th>
+        <th>整線 CT① (秒/件)</th>
+        <th>整線 CT② (秒/件)</th>
+        <th>產出率 (件/小時)</th>
+        <th>加工瓶頸站 (平均加工時間)</th>
+        <th>平均緩衝 WIP (件)</th>
+        <th>平均總 WIP (件)</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${results.map(r => `
+        <tr>
+          <td><strong>${r.group}</strong></td>
+          <td>${r.outputCount} 件 (${r.terminalIds.join(",")})</td>
+          <td>${fmt(r.totalObsSec, 2)}</td>
+          <td><strong>${rankMap[r.group]}</strong></td>
+          <td><strong class="c-blue">${fmt(r.ct1, 2)}</strong></td>
+          <td>${fmt(r.ct2, 2)}</td>
+          <td><strong class="c-green">${fmt(r.throughputHr, 2)}</strong></td>
+          <td><span class="pill pill-red">${r.bottleneck.station_id} (${fmt(r.bottleneck.avgProc, 2)}s)</span></td>
+          <td><strong>${fmt(r.avgBufferWip, 2)}</strong></td>
+          <td>${fmt(r.avgTotalWip, 2)}</td>
+        </tr>
+      `).join("")}
+      <tr class="summary-row">
+        <td>整體統計</td>
+        <td>${sumOut} 件 (合計)</td>
+        <td>${fmt(avgObs, 2)}</td>
+        <td>—</td>
+        <td>${fmt(avgCt1, 2)}</td>
+        <td>${fmt(avgCt2, 2)}</td>
+        <td>${fmt(avgTp, 2)}</td>
+        <td>${topBn}</td>
+        <td>${fmt(avgBuf, 2)}</td>
+        <td>${fmt(avgTot, 2)}</td>
+      </tr>
+    </tbody>
+  `;
+}
+
+function renderDetailViews(res) {
+  app.lastDetailResult = res;
+  if (!res) return;
+
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("alertBanner").innerHTML = `
+    📌 <div><strong>目前深入診斷：${res.group}（${roundLabel(res.round)}）</strong>｜成品 <strong>${res.outputCount} 件</strong>｜實際總生產時間 <strong>${fmt(res.totalObsSec, 2)} 秒</strong>｜整線 CT① <strong>${fmt(res.ct1, 2)} 秒/件</strong>（產出率 <strong>${fmt(res.throughputHr, 2)} 件/時</strong>）｜加工瓶頸站 <strong>${res.bottleneck.station_id}（${fmt(res.bottleneck.avgProc, 2)} 秒）</strong>｜平均緩衝 WIP <strong>${fmt(res.avgBufferWip, 2)} 件</strong>。</div>
+  `;
+
+  // TAB 1 Detail Cards
+  document.getElementById("detailKpiCards").innerHTML = `
+    <div class="card">
+      <div class="kpi-label">整線 CT①（穩態出料節拍）</div>
+      <div class="kpi-value c-blue">${fmt(res.ct1, 2)} 秒/件</div>
+      <div class="kpi-sub">整線 CT②（總時間÷成品）：${fmt(res.ct2, 2)} 秒/件</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">每小時產出率（3600 ÷ CT①）</div>
+      <div class="kpi-value c-green">${fmt(res.throughputHr, 2)} 件/時</div>
+      <div class="kpi-sub">產出 ${res.outputCount} 件 / 總時間 ${fmt(res.totalObsSec, 2)} 秒</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">加工瓶頸站（平均加工時間最長）</div>
+      <div class="kpi-value c-red">${res.bottleneck.station_id}｜${fmt(res.bottleneck.avgProc, 2)}s</div>
+      <div class="kpi-sub">加工時間%：${fmt(res.bottleneck.procPct, 2)}%</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">平均緩衝 WIP / 產線總 WIP</div>
+      <div class="kpi-value c-amber">${fmt(res.avgBufferWip, 2)} / ${fmt(res.avgTotalWip, 2)} 件</div>
+      <div class="kpi-sub">加工中平均 ${fmt(res.avgProcWip, 2)} 件 ＋ 緩衝區 ${fmt(res.avgBufferWip, 2)} 件</div>
+    </div>
+  `;
+
+  // Flow Topology
+  document.getElementById("topoGroupLabel").textContent = `${res.group} · ${roundLabel(res.round)}`;
+  const bufMap = {};
+  res.bufferStats.forEach(b => bufMap[b.buffer_id] = b);
+  const flowHtml = [];
+  res.stations.forEach((st, idx) => {
+    const cls = st.station_id === res.bottleneck.station_id ? "st-red" : (st.station_id === res.fastest.station_id ? "st-blue" : "st-green");
+    const tag = st.station_id === res.bottleneck.station_id ? "🔴 瓶頸站" : (st.isTerminal ? "🏁 終點站" : "🟢 加工站");
+    flowHtml.push(`
+      <div class="flow-station ${cls}">
+        <div style="font-weight:800;font-size:1.02rem;">${st.station_id}</div>
+        <div style="font-weight:800;font-size:1.22rem;margin:2px 0;">${fmt(st.avgProc, 2)}s</div>
+        <div style="font-size:0.75rem;font-weight:700;">${tag}</div>
+        <div style="font-size:0.74rem;opacity:0.9;">加工時間%：${fmt(st.procPct, 1)}%（${st.count}次）</div>
+      </div>
+    `);
+    if (idx < res.stations.length - 1) {
+      const bk = `${st.station_id}_${res.stations[idx + 1].station_id}`;
+      const bs = bufMap[bk];
+      if (bs) {
+        flowHtml.push(`
+          <div class="flow-buffer">
+            <div style="font-weight:800;color:#64748b;">──▶</div>
+            <div class="flow-buffer-box">${bk}<br>均 ${fmt(bs.avgWip, 2)}｜最大 ${bs.maxWip}</div>
+          </div>
+        `);
+      } else flowHtml.push(`<div style="font-weight:800;color:#64748b;">──▶</div>`);
+    }
+  });
+  document.getElementById("flowDiagram").innerHTML = flowHtml.join("");
+
+  // CT Bar Chart
+  destroyChart("ctBarChart");
+  app.charts.ctBarChart = new Chart(document.getElementById("ctBarChart"), {
+    type: "bar",
+    data: {
+      labels: res.stations.map(s => s.station_id),
+      datasets: [{
+        label: "平均加工時間 (秒)",
+        data: res.stations.map(s => Number(fmt(s.avgProc, 2))),
+        backgroundColor: res.stations.map(s => s.station_id === res.bottleneck.station_id ? "#dc2626" : "#2563eb"),
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: "秒數 (sec)" } } } }
+  });
+
+  document.getElementById("stationDetailTable").innerHTML = `
+    <thead>
+      <tr><th>工作站</th><th>完工次數</th><th>累計加工(秒)</th><th>平均加工(秒)</th><th>最短(秒)</th><th>最長(秒)</th><th>加工時間%</th></tr>
+    </thead>
+    <tbody>
+      ${res.stations.map(s => `
+        <tr>
+          <td><strong>${s.station_id}</strong> ${s.station_id === res.bottleneck.station_id ? '<span class="pill pill-red">瓶頸</span>' : ""}</td>
+          <td>${s.count}</td>
+          <td>${fmt(s.sumProc, 2)}</td>
+          <td><strong>${fmt(s.avgProc, 2)}</strong></td>
+          <td>${fmt(s.minProc, 2)}</td>
+          <td>${fmt(s.maxProc, 2)}</td>
+          <td><strong class="c-green">${fmt(s.procPct, 2)}%</strong></td>
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+
+  // === TAB 2: 4-Segment Horizontal Stacked Bar & Processing% (Matches Slide 5!) ===
+  document.getElementById("obsTotalLabel").textContent = fmt(res.totalObsSec, 2);
+  destroyChart("fourSegChart");
+  app.charts.fourSegChart = new Chart(document.getElementById("fourSegChart"), {
+    type: "bar",
+    data: {
+      labels: res.stations.map(s => s.station_id),
+      datasets: [
+        { label: "首件開始前時間 (秒)", data: res.stations.map(s => Number(fmt(s.preSec, 2))), backgroundColor: "#94a3b8" },
+        { label: "累計加工時間 (秒)", data: res.stations.map(s => Number(fmt(s.sumProc, 2))), backgroundColor: "#22a047" },
+        { label: "加工間隔時間 (秒)", data: res.stations.map(s => Number(fmt(s.gapSec, 2))), backgroundColor: "#d97706" },
+        { label: "末件完成後時間 (秒)", data: res.stations.map(s => Number(fmt(s.postSec, 2))), backgroundColor: "#64748b" }
+      ]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, max: Number(fmt(res.totalObsSec, 1)), title: { display: true, text: "共同觀測時間（秒）" } },
+        y: { stacked: true }
+      }
+    }
+  });
+
+  document.getElementById("propBarsContainer").innerHTML = res.stations.map(s => `
+    <div class="prop-row">
+      <div class="prop-label">
+        <span>${s.station_id}</span>
+        <span>加工 ${fmt(s.procPct, 2)}% ／ 非加工 ${fmt(s.nonProcPct, 2)}%</span>
+      </div>
+      <div class="prop-track">
+        <div class="prop-proc" style="width:${fmt(s.procPct, 2)}%">${s.procPct >= 14 ? fmt(s.procPct, 2) + "%" : ""}</div>
+        <div class="prop-non" style="width:${fmt(s.nonProcPct, 2)}%">${s.nonProcPct >= 14 ? fmt(s.nonProcPct, 2) + "%" : ""}</div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("timeBreakTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>時間分類 (秒)</th>
+        ${res.stations.map(s => `<th>${s.station_id}</th>`).join("")}
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>首件開始前時間</td>${res.stations.map(s => `<td>${fmt(s.preSec, 1)}</td>`).join("")}</tr>
+      <tr><td><strong>累計加工時間</strong></td>${res.stations.map(s => `<td><strong class="c-green">${fmt(s.sumProc, 1)}</strong></td>`).join("")}</tr>
+      <tr><td>加工間隔時間</td>${res.stations.map(s => `<td>${fmt(s.gapSec, 1)}</td>`).join("")}</tr>
+      <tr><td>末件完成後時間</td>${res.stations.map(s => `<td>${fmt(s.postSec, 1)}</td>`).join("")}</tr>
+      <tr><td><strong>總非加工時間</strong></td>${res.stations.map(s => `<td><strong class="c-amber">${fmt(s.nonProcSec, 1)}</strong></td>`).join("")}</tr>
+      <tr><td>總觀測時間</td>${res.stations.map(() => `<td>${fmt(res.totalObsSec, 1)}</td>`).join("")}</tr>
+      <tr style="background:#f0fdf4;"><td><strong>加工時間%</strong></td>${res.stations.map(s => `<td><strong class="c-green">${fmt(s.procPct, 2)}%</strong></td>`).join("")}</tr>
+      <tr><td>非加工時間%</td>${res.stations.map(s => `<td>${fmt(s.nonProcPct, 2)}%</td>`).join("")}</tr>
+    </tbody>
+  `;
+
+  // === TAB 3: WIP (Buffer + Processing = Total) & Lead Time ===
+  const wipBan = document.getElementById("wipNoticeBanner");
+  if (res.wipNotice) { wipBan.classList.remove("hidden"); wipBan.textContent = res.wipNotice; }
+  else wipBan.classList.add("hidden");
+
+  document.getElementById("wipKpiCards").innerHTML = `
+    <div class="card">
+      <div class="kpi-label">平均緩衝 WIP（站間等待）</div>
+      <div class="kpi-value c-amber">${fmt(res.avgBufferWip, 2)} 件</div>
+      <div class="kpi-sub">對應 solution.png 平均緩衝 WIP</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">平均加工中 WIP（工站內）</div>
+      <div class="kpi-value c-blue">${fmt(res.avgProcWip, 2)} 件</div>
+      <div class="kpi-sub">同時正在工站加工的平均件數</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">平均產線總 WIP（加工中＋緩衝）</div>
+      <div class="kpi-value c-purple">${fmt(res.avgTotalWip, 2)} 件</div>
+      <div class="kpi-sub">峰值總 WIP：${res.maxTotalWip} 件</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">平均單件 Lead Time（加工＋等待）</div>
+      <div class="kpi-value c-green">${fmt(res.avgLeadW, 2)} 秒</div>
+      <div class="kpi-sub">其中平均站間等待 W = ${fmt(res.avgWaitW, 2)} 秒</div>
+    </div>
+  `;
+
+  destroyChart("wipStepChart");
+  const pal = ["#ea580c", "#16a34a", "#0891b2", "#db2777"];
+  const wipDatasets = res.buffers.map((b, i) => ({
+    label: `緩衝區 ${b}`,
+    data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.byBuf[b] })),
+    borderColor: pal[i % pal.length],
+    borderWidth: 2,
+    stepped: "after",
+    fill: false,
+    pointRadius: 0
+  }));
+  wipDatasets.push(
+    {
+      label: "合計緩衝 WIP（Buffer Total）",
+      data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.bufTotal })),
+      borderColor: "#d97706",
+      backgroundColor: "rgba(217,119,6,0.12)",
+      borderWidth: 2.5,
+      stepped: "after",
+      fill: true,
+      pointRadius: 0
+    },
+    {
+      label: "產線總 WIP（加工中 ＋ 緩衝區）",
+      data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.lineTotal })),
+      borderColor: "#1e3a8a",
+      borderWidth: 2.5,
+      borderDash: [6, 3],
+      stepped: "after",
+      fill: false,
+      pointRadius: 0
+    }
+  );
+  app.charts.wipStepChart = new Chart(document.getElementById("wipStepChart"), {
+    type: "line",
+    data: { datasets: wipDatasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { type: "linear", min: 0, max: Number(res.totalObsSec.toFixed(2)), title: { display: true, text: "累計觀測時間（秒）" } },
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: "在製品數量（件）" } }
+      }
+    }
+  });
+
+  document.getElementById("bufferTable").innerHTML = `
+    <thead>
+      <tr><th>緩衝區</th><th>平均緩衝 WIP (件)</th><th>最大 WIP (件)</th><th>累計時間 (件·秒)</th><th>緩衝為 0 時間%（缺料候選）</th></tr>
+    </thead>
+    <tbody>
+      ${res.bufferStats.map(b => `
+        <tr>
+          <td><strong>${b.buffer_id}</strong></td>
+          <td><strong>${fmt(b.avgWip, 3)}</strong></td>
+          <td>${b.maxWip}</td>
+          <td>${fmt(b.area, 2)}</td>
+          <td>${fmt(b.emptyPct, 1)}%</td>
+        </tr>
+      `).join("")}
+      <tr class="summary-row">
+        <td>緩衝區合計</td>
+        <td>${fmt(res.avgBufferWip, 3)} 件</td>
+        <td>—</td>
+        <td>${fmt(res.bufferStats.reduce((s, b) => s + b.area, 0), 2)}</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  `;
+
+  destroyChart("leadTimeChart");
+  app.charts.leadTimeChart = new Chart(document.getElementById("leadTimeChart"), {
+    type: "bar",
+    data: {
+      labels: res.productRows.map(p => p.product_id),
+      datasets: [
+        { label: "加工時間 (秒)", data: res.productRows.map(p => Number(fmt(p.procSec, 2))), backgroundColor: "#2563eb" },
+        { label: "緩衝等待時間 (秒)", data: res.productRows.map(p => Number(fmt(p.totalWait, 2))), backgroundColor: "#f59e0b" }
+      ]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: { stacked: true, title: { display: true, text: "秒數 (sec)" } }, y: { stacked: true } }
+    }
+  });
+
+  document.getElementById("littleLawNote").innerHTML = `
+    <strong>Little's Law 驗證：</strong> 產出率 λ ＝ ${res.outputCount} ÷ ${fmt(res.totalObsSec, 2)} ＝ <strong>${fmt(res.lambdaPerSec, 5)} 件/秒</strong>。<br>
+    ① <strong>緩衝區驗證</strong>：λ × 平均等待 (${fmt(res.avgWaitW, 2)}s) ＝ <strong>${fmt(res.littleBufL, 3)} 件</strong>（對照實測平均緩衝 WIP ＝ <strong>${fmt(res.avgBufferWip, 3)} 件</strong>）。<br>
+    ② <strong>全產線驗證</strong>：λ × 平均 Lead Time (${fmt(res.avgLeadW, 2)}s) ＝ <strong>${fmt(res.littleTotL, 3)} 件</strong>（對照實測平均總 WIP ＝ <strong>${fmt(res.avgTotalWip, 3)} 件</strong>）。
+  `;
+
+  document.getElementById("productLeadTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>產品編號</th><th>經過工站</th><th>總加工(秒)</th>
+        ${res.buffers.map(b => `<th>${b} 等待(秒)</th>`).join("")}
+        <th>總等待(秒)</th><th>Lead Time(秒)</th><th>加工增值%</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${res.productRows.map(p => `
+        <tr>
+          <td><strong>${p.product_id}</strong> ${p.isCompleted ? "" : '<span class="pill pill-amber">未完工</span>'}</td>
+          <td>${p.visited}</td>
+          <td>${fmt(p.procSec, 2)}</td>
+          ${res.buffers.map(b => `<td>${p.waits[b] === null ? "—" : fmt(p.waits[b], 2)}</td>`).join("")}
+          <td><strong class="c-amber">${fmt(p.totalWait, 2)}</strong></td>
+          <td><strong>${fmt(p.leadTime, 2)}</strong></td>
+          <td>${fmt(p.vaPct, 1)}%</td>
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+
+  // === TAB 4: Populate Empirical & Run What-if Simulation ===
+  renderEmpiricalAndWhatIf(res);
+
+  // === TAB 5: Raw Tables ===
+  document.getElementById("schemaCards").innerHTML = `
+    <div class="card"><div class="kpi-label">TA1 (event)</div><div class="kpi-value c-blue">${res.slice.ta1_events.length} 筆</div><div class="kpi-sub">本批次有效 COMPLETED：${res.validEvents.length} 筆</div></div>
+    <div class="card"><div class="kpi-label">TA2 / TA3</div><div class="kpi-value c-green">${res.slice.ta2_station_wip.length} / ${res.slice.ta3_station_flow.length} 筆</div><div class="kpi-sub">WIP 設定與工序流程表</div></div>
+    <div class="card"><div class="kpi-label">TA4 (production_run)</div><div class="kpi-value c-purple">${res.slice.ta4_production_run.length} 場</div><div class="kpi-sub">目前批次：${res.activeRunKey.slice(0, 12)}</div></div>
+    <div class="card"><div class="kpi-label">TA5 (wip_timeline)</div><div class="kpi-value c-amber">${res.slice.ta5_wip_timeline.length} 筆</div><div class="kpi-sub">${res.useRecon ? "已由 TA1 自動補全" : "原始 TA5 完整"}</div></div>
+  `;
+
+  const sortedEvs = res.validEvents.slice().sort((a, b) => a.startMs - b.startMs);
+  document.getElementById("rawEventsTable").innerHTML = `
+    <thead>
+      <tr><th>#</th><th>產品編號</th><th>工作站</th><th>開工時間</th><th>完工時間</th><th>精算秒數</th><th>duration_sec</th><th>開工前 WIP</th><th>狀態</th></tr>
+    </thead>
+    <tbody>
+      ${sortedEvs.map((e, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${e.product_id}</strong></td>
+          <td><strong>${e.station_id}</strong></td>
+          <td>${e.start_clock || fmtClock(e.startMs)}</td>
+          <td>${e.finish_clock || fmtClock(e.finishMs)}</td>
+          <td><strong>${fmt(e.calcSec, 3)}</strong></td>
+          <td>${fmt(e.duration_sec, 1)}</td>
+          <td>${e.wip_before_start >= 9000 ? "原料無限" : (e.wip_before_start ?? "—")}</td>
+          <td><span class="pill pill-green">${e.status}</span></td>
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+}
+
+function renderEmpiricalAndWhatIf(res) {
+  // Empirical distribution table & chart (binned by rounded integer second for bottleneck station)
+  const bn = res.bottleneck;
+  const binMap = {};
+  bn.samples.forEach(v => {
+    const k = Math.round(v);
+    binMap[k] = (binMap[k] || 0) + 1;
+  });
+  const binKeys = Object.keys(binMap).map(Number).sort((a, b) => a - b);
+  destroyChart("empiricalChart");
+  app.charts.empiricalChart = new Chart(document.getElementById("empiricalChart"), {
+    type: "bar",
+    data: {
+      labels: binKeys.map(k => k + " 秒"),
+      datasets: [{
+        label: `瓶頸站 ${bn.station_id} 實測經驗分布機率 (%)`,
+        data: binKeys.map(k => Number(((binMap[k] / bn.samples.length) * 100).toFixed(1))),
+        backgroundColor: "rgba(37, 99, 235, 0.82)",
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, title: { display: true, text: "發生機率 (%)" } } }
+    }
+  });
+
+  document.getElementById("empiricalTable").innerHTML = `
+    <thead>
+      <tr><th>工作站</th><th>樣本數</th><th>平均 (秒)</th><th>標準差 (秒)</th><th>實測範圍 (秒)</th><th>經驗抽樣母體 (秒)</th></tr>
+    </thead>
+    <tbody>
+      ${res.stations.map(s => {
+        const mean = s.avgProc;
+        const std = s.samples.length > 1
+          ? Math.sqrt(s.samples.reduce((a, v) => a + Math.pow(v - mean, 2), 0) / s.samples.length)
+          : 0;
+        return `
+          <tr>
+            <td><strong>${s.station_id}</strong></td>
+            <td>${s.samples.length}</td>
+            <td><strong>${fmt(mean, 2)}</strong></td>
+            <td>${fmt(std, 2)}</td>
+            <td>${fmt(s.minProc, 1)} ~ ${fmt(s.maxProc, 1)}</td>
+            <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;">[${s.samples.map(v => fmt(v, 1)).join(", ")}]</td>
+          </tr>
+        `;
+      }).join("")}
+    </tbody>
+  `;
+
+  // Populate custom station selector if needed
+  const cSel = document.getElementById("simCustomStation");
+  const oldVal = cSel.value;
+  cSel.innerHTML = res.stations.map(s => `<option value="${s.station_id}">${s.station_id}（均 ${fmt(s.avgProc, 1)}s）</option>`).join("");
+  if (res.stations.some(s => s.station_id === oldVal)) cSel.value = oldVal;
+  else cSel.value = res.bottleneck.station_id;
+
+  runWhatIfSuite();
+}
+
+function runWhatIfSuite() {
+  const res = app.lastDetailResult;
+  if (!res) return;
+
+  const numProducts = Math.max(10, parseInt(document.getElementById("simNumProducts").value) || 50);
+  const reps = Math.max(1, parseInt(document.getElementById("simReplications").value) || 30);
+  const initBuf = Math.max(0, parseInt(document.getElementById("simInitBuf").value) || 3);
+  const bufCap = Math.max(0, parseInt(document.getElementById("simBufCap").value) || 2);
+  const customSt = document.getElementById("simCustomStation").value;
+  const customMach = Math.max(1, parseInt(document.getElementById("simCustomMachines").value) || 1);
+  const customMult = Math.max(0.3, parseFloat(document.getElementById("simCustomMult").value) || 1.3);
+
+  const bnId = res.bottleneck.station_id;
+  const fastId = res.fastest.station_id;
+  const overallAvg = res.stations.reduce((s, x) => s + x.avgProc, 0) / res.stations.length;
+  const bnShiftRatio = res.bottleneck.avgProc > overallAvg
+    ? Math.max(0.6, 1 - 0.5 * ((res.bottleneck.avgProc - overallAvg) / res.bottleneck.avgProc))
+    : 0.85;
+  const fastAddRatio = res.fastest.avgProc > 0 && res.bottleneck.avgProc > overallAvg
+    ? 1 + 0.5 * ((res.bottleneck.avgProc - overallAvg) / res.fastest.avgProc)
+    : 1.05;
+
+  const makeBase = () => res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
+
+  const scenarios = [
+    {
+      name: "基準模型 (Baseline)",
+      desc: `依 ${res.group} 歷史經驗分布，各站 1 台機、初期備料 0 件、不限緩衝`,
+      isBase: true,
+      result: runMonteCarloScenario(makeBase(), numProducts, reps, 0, 0)
+    },
+    {
+      name: `情境 1：瓶頸站 ${bnId} 增設平行設備`,
+      desc: `架構 B 資源配置：將最慢瓶頸站 ${bnId} 由 1 台增為 2 台平行作業`,
+      result: runMonteCarloScenario(
+        makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s),
+        numProducts, reps, 0, 0
+      )
+    },
+    {
+      name: `情境 2：產線平衡（${bnId} 轉移工序至 ${fastId}）`,
+      desc: `Line Balancing：將 ${bnId} 超額負荷轉移 50% 給最空閒站 ${fastId}`,
+      result: runMonteCarloScenario(
+        makeBase().map(s => s.id === bnId ? { ...s, mult: bnShiftRatio } : (s.id === fastId ? { ...s, mult: fastAddRatio } : s)),
+        numProducts, reps, 0, 0
+      )
+    },
+    {
+      name: `情境 3：初期備料 ${initBuf} 件 ＋ 緩衝上限 ${bufCap || "無"}`,
+      desc: `存貨與阻塞權衡：各緩衝預置 ${initBuf} 件減少缺料，上限 ${bufCap || "不限"} 件觀察 Blocking`,
+      result: runMonteCarloScenario(makeBase(), numProducts, reps, initBuf, bufCap)
+    },
+    {
+      name: `自訂壓力測試：${customSt} × ${customMult} 倍 / ${customMach} 台`,
+      desc: `互動模擬（例如新手變慢 ${Math.round((customMult - 1) * 100)}% 或調整平行人力）`,
+      result: runMonteCarloScenario(
+        makeBase().map(s => s.id === customSt ? { ...s, machines: customMach, mult: customMult } : s),
+        numProducts, reps, 0, 0
+      )
+    }
+  ];
+
+  const baseTp = scenarios[0].result.throughputHr;
+  const bestIdx = scenarios.reduce((best, sc, i) => sc.result.throughputHr > scenarios[best].result.throughputHr ? i : best, 0);
+
+  document.getElementById("scenarioCards").innerHTML = scenarios.map((sc, i) => {
+    const r = sc.result;
+    const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
+    const diffBadge = sc.isBase
+      ? `<span class="pill pill-blue">基準</span>`
+      : `<span class="pill ${diffPct >= 0 ? "pill-green" : "pill-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</span>`;
+    return `
+      <div class="sc-card ${sc.isBase ? "base" : (i === bestIdx ? "best" : "")}">
+        <div class="sc-title">${sc.name} ${diffBadge}</div>
+        <div class="sc-desc">${sc.desc}</div>
+        <div class="sc-metric"><span>每小時產出率</span><strong>${fmt(r.throughputHr, 1)} 件/時</strong></div>
+        <div class="sc-metric"><span>平均週期 CT①</span><strong>${fmt(r.ct1, 2)} 秒/件</strong></div>
+        <div class="sc-metric"><span>平均緩衝 WIP</span><strong>${fmt(r.avgBufWip, 2)} 件</strong></div>
+        <div class="sc-metric"><span>加工 / 缺料 / 阻塞</span><strong>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</strong></div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("whatIfCompareTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>模擬情境（${numProducts} 件 × ${reps} 次平均）</th>
+        <th>總完工時間(秒)</th>
+        <th>整線 CT①(秒/件)</th>
+        <th>產出率(件/時)</th>
+        <th>較基準變化</th>
+        <th>平均緩衝 WIP</th>
+        <th>平均總 WIP</th>
+        <th>平均 Lead Time</th>
+        <th>加工% / 缺料% / 阻塞%</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${scenarios.map(sc => {
+        const r = sc.result;
+        const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
+        return `
+          <tr>
+            <td><strong>${sc.name}</strong></td>
+            <td>${fmt(r.totalTime, 1)}</td>
+            <td>${fmt(r.ct1, 2)}</td>
+            <td><strong>${fmt(r.throughputHr, 1)}</strong></td>
+            <td>${sc.isBase ? "基準" : `<strong class="${diffPct >= 0 ? "c-green" : "c-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
+            <td>${fmt(r.avgBufWip, 2)}</td>
+            <td>${fmt(r.avgTotWip, 2)}</td>
+            <td>${fmt(r.avgLead, 1)}</td>
+            <td>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</td>
+          </tr>
+        `;
+      }).join("")}
+    </tbody>
+  `;
+
+  destroyChart("whatIfBarChart");
+  app.charts.whatIfBarChart = new Chart(document.getElementById("whatIfBarChart"), {
+    type: "bar",
+    data: {
+      labels: scenarios.map((s, i) => i === 0 ? "基準" : (i <= 3 ? `情境 ${i}` : "自訂")),
+      datasets: [
+        { label: "產出率 (件/小時)", data: scenarios.map(s => Number(fmt(s.result.throughputHr, 1))), backgroundColor: "#2563eb", yAxisID: "y" },
+        { label: "平均緩衝 WIP (件)", data: scenarios.map(s => Number(fmt(s.result.avgBufWip, 2))), backgroundColor: "#f59e0b", yAxisID: "y1" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, position: "left", title: { display: true, text: "產出率 (件/時)" } },
+        y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "平均緩衝 WIP (件)" } }
+      }
+    }
+  });
+
+  // Discrete-Event Simulation Gantt Chart (first 8 items of Baseline)
+  const ganttItems = scenarios[0].result.firstRunGantt.slice(0, 8);
+  const stLabels = res.stations.map(s => s.station_id);
+  const colors = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#dc2626", "#475569"];
+  const ganttDatasets = ganttItems.map((it, idx) => ({
+    label: it.id,
+    data: stLabels.map(stId => {
+      const seg = it.gantt.find(g => g.station === stId);
+      return seg ? [Number(seg.start.toFixed(2)), Number(seg.end.toFixed(2))] : null;
+    }),
+    backgroundColor: colors[idx % colors.length],
+    borderRadius: 4,
+    barPercentage: 0.72
+  }));
+
+  destroyChart("simGanttChart");
+  app.charts.simGanttChart = new Chart(document.getElementById("simGanttChart"), {
+    type: "bar",
+    data: { labels: stLabels, datasets: ganttDatasets },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { beginAtZero: true, title: { display: true, text: "模擬時間（秒）" } },
+        y: { stacked: true }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = ctx.raw;
+              return v ? `${ctx.dataset.label}: ${v[0]}s → ${v[1]}s（耗時 ${fmt(v[1] - v[0], 1)}s）` : "";
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// === 7. UI Coordination ===
+function initSelectorsFromSnapshot() {
+  const snap = app.snapshot;
+  if (!snap) return;
+  document.getElementById("filterPanel").classList.remove("hidden");
+  document.getElementById("btnExportJson").disabled = false;
+
+  const rounds = [...new Set(snap.pairs.map(p => p.round))].sort((a, b) =>
+    a === "FORMAL" ? 1 : b === "FORMAL" ? -1 : a.localeCompare(b, undefined, { numeric: true })
+  );
+  const rSel = document.getElementById("roundSelect");
+  rSel.innerHTML = rounds.map(r => `<option value="${r}">${roundLabel(r)}</option>`).join("") + `<option value="ALL">全部場次</option>`;
+  // Auto-default to TEST3 if available (today's assignment target!)
+  if (rounds.includes("TEST3")) rSel.value = "TEST3";
+  else if (rounds.length > 0) rSel.value = rounds[0];
+
+  onRoundChanged(true);
+}
+
+function onRoundChanged(autoPickG01G02 = false) {
+  const snap = app.snapshot;
+  const round = document.getElementById("roundSelect").value;
+  app.availableGroups = [...new Set(snap.pairs.filter(p => round === "ALL" || p.round === round).map(p => p.group))]
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  if (autoPickG01G02 && app.availableGroups.includes("G01") && app.availableGroups.includes("G02")) {
+    app.selectedGroups = new Set(["G01", "G02"]);
+  } else {
+    app.selectedGroups = new Set(app.availableGroups.slice(0, Math.min(app.availableGroups.length, 6)));
+  }
+  drawGroupChips();
+  refreshAnalysis(true);
+}
+
+function drawGroupChips() {
+  const box = document.getElementById("groupChips");
+  box.innerHTML = "";
+  app.availableGroups.forEach(g => {
+    const label = document.createElement("label");
+    label.className = "chip-label" + (app.selectedGroups.has(g) ? " checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = app.selectedGroups.has(g);
+    cb.onchange = () => {
+      if (cb.checked) app.selectedGroups.add(g);
+      else app.selectedGroups.delete(g);
+      label.classList.toggle("checked", cb.checked);
+      refreshAnalysis(true);
+    };
+    label.append(cb, document.createTextNode(g));
+    box.append(label);
+  });
+}
+
+function refreshAnalysis(rebuildDetailSelector = false) {
+  const snap = app.snapshot;
+  if (!snap) return;
+  const round = document.getElementById("roundSelect").value;
+  const wipMode = document.getElementById("wipModeSelect").value;
+  const chosenGroups = app.availableGroups.filter(g => app.selectedGroups.has(g));
+
+  const results = [];
+  chosenGroups.forEach(g => {
+    const slice = getGroupRoundSlice(snap, g, round);
+    const r = analyzeGroupSlice(slice, g, round, "__AUTO__", wipMode);
+    if (r) results.push(r);
+  });
+
+  renderCrossGroupTable(results);
+
+  const dSel = document.getElementById("detailGroupSelect");
+  const prevDetail = dSel.value;
+  if (rebuildDetailSelector) {
+    dSel.innerHTML = results.map(r => `<option value="${r.group}">${r.group}（${r.outputCount} 件 / CT① ${fmt(r.ct1, 2)}s）</option>`).join("");
+    if (results.some(r => r.group === prevDetail)) dSel.value = prevDetail;
+  }
+
+  const activeGroup = dSel.value || (results[0] && results[0].group);
+  const activeRes = results.find(r => r.group === activeGroup) || results[0];
+  if (!activeRes) return;
+
+  // Populate run selector for the detail group
+  const runSel = document.getElementById("runSelect");
+  const prevRun = runSel.value;
+  const runs = activeRes.runsList;
+  if (runs.length > 1) {
+    document.getElementById("runSelectWrap").classList.remove("hidden");
+    runSel.innerHTML = runs.map((rk, i) => `<option value="${rk.id}">批次 ${i + 1}: ${rk.label} (${rk.count}筆)</option>`).join("")
+      + `<option value="__ALL__">合併全部批次</option>`;
+    if (runs.some(rk => rk.id === prevRun) || prevRun === "__ALL__") runSel.value = prevRun;
+    else runSel.value = activeRes.activeRunKey;
+  } else {
+    document.getElementById("runSelectWrap").classList.add("hidden");
+    runSel.innerHTML = `<option value="__AUTO__">單一批次</option>`;
+  }
+
+  // Re-analyze detail group with selected run if needed
+  const chosenRunKey = runs.length > 1 ? runSel.value : "__AUTO__";
+  const detailSlice = getGroupRoundSlice(snap, activeRes.group, round);
+  const finalDetail = analyzeGroupSlice(detailSlice, activeRes.group, round, chosenRunKey, wipMode);
+  renderDetailViews(finalDetail);
+}
+
+// === 8. Actions & Event Listeners ===
+async function connectSupabase() {
+  const btn = document.getElementById("btnFetchSupabase");
+  btn.disabled = true;
+  setConnStatus("busy", "連線 Supabase 讀取中…");
+  document.getElementById("statusMsg").textContent = "正在從 Supabase 雲端資料庫同步五張資料表（TA1～TA5）…";
+  try {
+    app.snapshot = await SupabaseClient.load();
+    app.sourceLabel = "Supabase 雲端即時連線";
+    const totalEv = app.snapshot.data.ta1_events.length;
+    setConnStatus("ok", `Supabase 已連線（${totalEv} 筆事件）`);
+    document.getElementById("statusMsg").textContent =
+      `✅ 成功連線 Supabase！共載入 TA1 ${totalEv} 筆、TA4 ${app.snapshot.data.ta4_production_run.length} 場、TA5 ${app.snapshot.data.ta5_wip_timeline.length} 筆，涵蓋 ${app.snapshot.pairs.length} 個組別場次組合。`;
+    initSelectorsFromSnapshot();
+  } catch (err) {
+    setConnStatus("err", "Supabase 連線失敗");
+    document.getElementById("statusMsg").innerHTML =
+      `❌ Supabase 讀取失敗：${err.message}（可點擊上方「📁 讀取本機 JSON / CSV」或「🧪 離線範例」繼續操作）。`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("btnFetchSupabase").addEventListener("click", connectSupabase);
+
+document.getElementById("btnExportJson").addEventListener("click", () => {
+  if (!app.snapshot) return;
+  const round = document.getElementById("roundSelect").value;
+  const groups = app.availableGroups.filter(g => app.selectedGroups.has(g));
+  const chosen = groups.length === app.availableGroups.length ? "ALL" : groups;
+  const json = SupabaseClient.exportJSON(app.snapshot, chosen, round);
+  const fname = (Array.isArray(chosen) ? chosen.join("-") : chosen) + "_" + round + ".json";
+  const url = URL.createObjectURL(new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = fname;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById("localFileInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const txt = ev.target.result.trim();
+      app.snapshot = (file.name.toLowerCase().endsWith(".json") || txt.startsWith("{"))
+        ? buildSnapshotFromAnyJSON(JSON.parse(txt))
+        : buildSnapshotFromCSV(txt);
+      app.sourceLabel = `本機檔案：${file.name}`;
+      setConnStatus("ok", `本機檔：${file.name}`);
+      document.getElementById("statusMsg").textContent = `✅ 已載入本機檔案「${file.name}」，共 ${app.snapshot.data.ta1_events.length} 筆事件。`;
+      initSelectorsFromSnapshot();
+    } catch (err) {
+      alert("檔案解析失敗：" + err.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+document.getElementById("btnOfflineSample").addEventListener("click", () => {
+  app.snapshot = buildSnapshotFromAnyJSON(OFFLINE_SAMPLE_V2);
+  app.sourceLabel = "內建離線範例 (G23+G24)";
+  setConnStatus("ok", "離線範例已載入");
+  document.getElementById("statusMsg").textContent = "✅ 已載入內建離線範例（G23 + G24）。";
+  initSelectorsFromSnapshot();
+});
+
+document.getElementById("roundSelect").addEventListener("change", () => onRoundChanged(true));
+document.getElementById("detailGroupSelect").addEventListener("change", () => refreshAnalysis(false));
+document.getElementById("runSelect").addEventListener("change", () => refreshAnalysis(false));
+document.getElementById("wipModeSelect").addEventListener("change", () => refreshAnalysis(false));
+
+document.getElementById("btnQuickG01G02").addEventListener("click", () => {
+  app.selectedGroups = new Set(app.availableGroups.filter(g => g === "G01" || g === "G02"));
+  if (app.selectedGroups.size === 0) alert("目前場次中沒有 G01 或 G02，請先將實驗場次切到「第 3 次實驗 (TEST3)」。");
+  drawGroupChips();
+  refreshAnalysis(true);
+});
+document.getElementById("btnSelectAllGroups").addEventListener("click", () => {
+  app.selectedGroups = new Set(app.availableGroups);
+  drawGroupChips();
+  refreshAnalysis(true);
+});
+document.getElementById("btnClearGroups").addEventListener("click", () => {
+  app.selectedGroups.clear();
+  drawGroupChips();
+  refreshAnalysis(true);
+});
+
+document.getElementById("btnRunWhatIf").addEventListener("click", runWhatIfSuite);
+["simNumProducts", "simReplications", "simInitBuf", "simBufCap", "simCustomStation", "simCustomMachines", "simCustomMult"].forEach(id => {
+  document.getElementById(id).addEventListener("change", runWhatIfSuite);
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Auto-connect to Supabase on page load!
+connectSupabase();
+</script>
+</body>
+</html>
