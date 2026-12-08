@@ -328,6 +328,49 @@
     .sc-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
     .sc-metric { font-size: 0.84rem; display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #e2e8f0; }
 
+    
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .subchart-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .subchart-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .chart-box { position: relative; height: 310px; width: 100%; }
     .formula-note {
       background: #f8fafc;
@@ -433,7 +476,7 @@
         <div class="grid-4" id="detailKpiCards"></div>
 
         <div class="card">
-          <h2>🔀 深入診斷組別流程拓樸（<span id="topoGroupLabel"></span>）</h2>
+          <h2><span>🔀 深入診斷組別流程拓樸（<span id="topoGroupLabel"></span>）</span></h2>
           <div class="flow-diagram" id="flowDiagram"></div>
         </div>
 
@@ -452,7 +495,7 @@
       <!-- TAB 2: Processing Time % & 4-Segment Time Breakdown (Matches Slide 5) -->
       <section id="tab-timebreak" class="tab-panel">
         <div class="card">
-          <h2>⏱️ 各工作站實際時間分布（共同觀測時間：<span id="obsTotalLabel"></span> 秒）</h2>
+          <h2><span>⏱️ 各工作站實際時間分布（共同觀測時間：<span id="obsTotalLabel"></span> 秒）</span></h2>
           <div class="chart-box" style="height:280px;"><canvas id="fourSegChart"></canvas></div>
           <div class="formula-note">
             <strong>口徑說明（依課程投影片定義）：</strong>以整條產線的總觀測時間作為所有工作站共同分母，將時間拆解為「首件開始前時間」、「累計加工時間」、「加工間隔時間」、「末件完成後時間」。總非加工時間 ＝ 首件前 ＋ 加工間隔 ＋ 末件後。
@@ -481,10 +524,19 @@
         <div class="grid-4" id="wipKpiCards"></div>
 
         <div class="card">
-          <h2>📈 產線 WIP 時間序列階梯圖（緩衝區 Buffer WIP vs. 加工中 WIP vs. 產線總 WIP）</h2>
-          <div class="chart-box" style="height:360px;"><canvas id="wipStepChart"></canvas></div>
-          <div class="formula-note">
-            <strong>WIP 概念對照（依課程投影片）：</strong><strong>產線總 WIP ＝ 加工中 WIP（工站內）＋ 緩衝區 WIP（站間等待）</strong>。工站內正在加工的產品屬於總 WIP，但不計入站間緩衝庫存；曲線下面積除以總觀測時間即為時間加權平均 WIP。
+          <h2>
+            <span>📈 產線 WIP 時間序列階梯圖</span>
+            <div class="seg-group" id="wipViewToggle">
+              <button class="seg-btn active" data-view="bufTotal" type="button">合計緩衝 WIP（最乾淨）</button>
+              <button class="seg-btn" data-view="split" type="button">各緩衝區分開看</button>
+              <button class="seg-btn" data-view="stacked" type="button">產線總 WIP（加工中＋緩衝）</button>
+              <button class="seg-btn" data-view="all" type="button">全部疊加</button>
+            </div>
+          </h2>
+          <div id="wipSingleChartWrap" class="chart-box" style="height:320px;"><canvas id="wipStepChart"></canvas></div>
+          <div id="wipSplitChartsWrap" class="hidden"></div>
+          <div class="formula-note" id="wipChartCaption">
+            <strong>WIP 概念對照（依課程投影片）：</strong><strong>產線總 WIP ＝ 加工中 WIP（工站內）＋ 緩衝區 WIP（站間等待）</strong>。點選右上角按鈕可自由切換單一乾淨曲線、分站獨立子圖，或加工中＋緩衝堆疊視圖。
           </div>
         </div>
 
@@ -494,7 +546,7 @@
             <div class="table-wrap"><table id="bufferTable"></table></div>
           </div>
           <div class="card">
-            <h2>⚖️ Little's Law 驗證（<i>L</i> ＝ λ × <i>W</i>）與單件 Lead Time</h2>
+            <h2><span>⚖️ Little's Law 驗證（<i>L</i> ＝ λ × <i>W</i>）與單件 Lead Time</span></h2>
             <div class="chart-box" style="height:260px;"><canvas id="leadTimeChart"></canvas></div>
             <div class="formula-note" id="littleLawNote"></div>
           </div>
@@ -734,7 +786,9 @@ const app = {
   selectedGroups: new Set(),
   availableGroups: [],
   charts: {},
-  lastDetailResult: null
+  lastDetailResult: null,
+  wipChartView: "bufTotal",
+  splitCharts: []
 };
 
 const fmt = (n, d = 2) => {
@@ -1155,13 +1209,10 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
     const bufSum = buffers.reduce((s, b) => s + bufState[b], 0);
     const lineTot = bufSum + procWip;
     maxTotalWip = Math.max(maxTotalWip, lineTot);
-    chartPoints.push({
-      x: (tMs - lineStartMs) / 1000,
-      bufTotal: bufSum,
-      proc: procWip,
-      lineTotal: lineTot,
-      byBuf: { ...bufState }
-    });
+    const ptX = (tMs - lineStartMs) / 1000;
+    const ptObj = { x: ptX, bufTotal: bufSum, proc: procWip, lineTotal: lineTot, byBuf: { ...bufState } };
+    if (chartPoints.length === 1 && ptX === 0) chartPoints[0] = ptObj;
+    else chartPoints.push(ptObj);
   }
   if (curMs < lineEndMs) {
     const dt = (lineEndMs - curMs) / 1000;
@@ -1670,51 +1721,7 @@ function renderDetailViews(res) {
     </div>
   `;
 
-  destroyChart("wipStepChart");
-  const pal = ["#ea580c", "#16a34a", "#0891b2", "#db2777"];
-  const wipDatasets = res.buffers.map((b, i) => ({
-    label: `緩衝區 ${b}`,
-    data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.byBuf[b] })),
-    borderColor: pal[i % pal.length],
-    borderWidth: 2,
-    stepped: "after",
-    fill: false,
-    pointRadius: 0
-  }));
-  wipDatasets.push(
-    {
-      label: "合計緩衝 WIP（Buffer Total）",
-      data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.bufTotal })),
-      borderColor: "#d97706",
-      backgroundColor: "rgba(217,119,6,0.12)",
-      borderWidth: 2.5,
-      stepped: "after",
-      fill: true,
-      pointRadius: 0
-    },
-    {
-      label: "產線總 WIP（加工中 ＋ 緩衝區）",
-      data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.lineTotal })),
-      borderColor: "#1e3a8a",
-      borderWidth: 2.5,
-      borderDash: [6, 3],
-      stepped: "after",
-      fill: false,
-      pointRadius: 0
-    }
-  );
-  app.charts.wipStepChart = new Chart(document.getElementById("wipStepChart"), {
-    type: "line",
-    data: { datasets: wipDatasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: { type: "linear", min: 0, max: Number(res.totalObsSec.toFixed(2)), title: { display: true, text: "累計觀測時間（秒）" } },
-        y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: "在製品數量（件）" } }
-      }
-    }
-  });
+  renderWipCharts(res);
 
   document.getElementById("bufferTable").innerHTML = `
     <thead>
@@ -1819,6 +1826,228 @@ function renderDetailViews(res) {
       `).join("")}
     </tbody>
   `;
+}
+
+
+function destroySplitCharts() {
+  app.splitCharts.forEach(c => c.destroy());
+  app.splitCharts = [];
+}
+
+function renderWipCharts(res) {
+  if (!res) return;
+  const view = app.wipChartView || "bufTotal";
+  const singleWrap = document.getElementById("wipSingleChartWrap");
+  const splitWrap = document.getElementById("wipSplitChartsWrap");
+  const caption = document.getElementById("wipChartCaption");
+  const maxX = Number(res.totalObsSec.toFixed(2));
+
+  destroyChart("wipStepChart");
+  destroySplitCharts();
+
+  const intTick = v => (Number.isInteger(v) ? v : "");
+
+  if (view === "split") {
+    singleWrap.classList.add("hidden");
+    splitWrap.classList.remove("hidden");
+    splitWrap.innerHTML = "";
+    const colors = ["#2563eb", "#16a34a", "#ea580c", "#7c3aed", "#0891b2", "#db2777"];
+
+    res.bufferStats.forEach((bStat, i) => {
+      const b = bStat.buffer_id;
+      const col = colors[i % colors.length];
+      const div = document.createElement("div");
+      div.className = "subchart-card";
+      div.innerHTML = `
+        <div class="subchart-title">
+          <span>緩衝區 ${b}</span>
+          <span>平均緩衝 WIP：<strong>${fmt(bStat.avgWip, 3)} 件</strong>｜最大：${bStat.maxWip} 件｜空檔(0件)：${fmt(bStat.emptyPct, 1)}%</span>
+        </div>
+        <div style="position:relative; height:165px; width:100%;"><canvas id="splitBufCanvas_${i}"></canvas></div>
+      `;
+      splitWrap.appendChild(div);
+
+      const yMax = Math.max(2, bStat.maxWip) + 0.4;
+      const c = new Chart(document.getElementById(`splitBufCanvas_${i}`), {
+        type: "line",
+        data: {
+          datasets: [
+            {
+              label: `${b} 即時 WIP`,
+              data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.byBuf[b] })),
+              borderColor: col,
+              backgroundColor: col + "22",
+              borderWidth: 2.2,
+              stepped: "after",
+              fill: true,
+              pointRadius: 0
+            },
+            {
+              label: `平均 WIP (${fmt(bStat.avgWip, 2)} 件)`,
+              data: [{ x: 0, y: Number(bStat.avgWip.toFixed(3)) }, { x: maxX, y: Number(bStat.avgWip.toFixed(3)) }],
+              borderColor: "#d97706",
+              borderWidth: 2,
+              borderDash: [6, 4],
+              fill: false,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { type: "linear", min: 0, max: maxX, title: { display: i === res.bufferStats.length - 1, text: "累計觀測時間（秒）" } },
+            y: { beginAtZero: true, max: yMax, ticks: { stepSize: 1, callback: intTick }, title: { display: true, text: "件數" } }
+          }
+        }
+      });
+      app.splitCharts.push(c);
+    });
+
+    caption.innerHTML = `<strong>分站獨立子圖模式：</strong>將各站間緩衝區（${res.buffers.join("、")}）拆成獨立時間軸對齊呈現，每張圖皆附橘色虛線標示該緩衝區平均 WIP，完全不重疊打架。`;
+    return;
+  }
+
+  singleWrap.classList.remove("hidden");
+  splitWrap.classList.add("hidden");
+
+  if (view === "bufTotal") {
+    const maxBufTot = Math.max(2, ...res.chartPoints.map(p => p.bufTotal));
+    app.charts.wipStepChart = new Chart(document.getElementById("wipStepChart"), {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: "合計緩衝 WIP（站間等待在製品）",
+            data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.bufTotal })),
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.14)",
+            borderWidth: 2.5,
+            stepped: "after",
+            fill: true,
+            pointRadius: 0
+          },
+          {
+            label: `平均緩衝 WIP = ${fmt(res.avgBufferWip, 2)} 件`,
+            data: [{ x: 0, y: Number(res.avgBufferWip.toFixed(3)) }, { x: maxX, y: Number(res.avgBufferWip.toFixed(3)) }],
+            borderColor: "#ea580c",
+            borderWidth: 2.2,
+            borderDash: [7, 5],
+            fill: false,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { type: "linear", min: 0, max: maxX, title: { display: true, text: "累計觀測時間（秒）" } },
+          y: { beginAtZero: true, max: maxBufTot + 0.45, ticks: { stepSize: 1, callback: intTick }, title: { display: true, text: "緩衝 WIP 數量（件）" } }
+        }
+      }
+    });
+    caption.innerHTML = `<strong>合計緩衝 WIP 視圖（對齊講義示意圖）：</strong>藍色階梯面積代表整條產線所有緩衝區的即時在製品總數，橘色水平虛線為時間加權平均緩衝 WIP（<strong>${fmt(res.avgBufferWip, 2)} 件</strong>）。想看單一緩衝區細節請點右上角「<strong>各緩衝區分開看</strong>」。`;
+  } else if (view === "stacked") {
+    const maxTot = Math.max(2, res.maxTotalWip);
+    app.charts.wipStepChart = new Chart(document.getElementById("wipStepChart"), {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: `工站加工中 WIP（均 ${fmt(res.avgProcWip, 2)} 件）`,
+            data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.proc })),
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.32)",
+            borderWidth: 2,
+            stepped: "after",
+            fill: "origin",
+            pointRadius: 0,
+            stack: "wipStack"
+          },
+          {
+            label: `緩衝區等待 WIP（均 ${fmt(res.avgBufferWip, 2)} 件）`,
+            data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.bufTotal })),
+            borderColor: "#ea580c",
+            backgroundColor: "rgba(234, 88, 12, 0.28)",
+            borderWidth: 2,
+            stepped: "after",
+            fill: "-1",
+            pointRadius: 0,
+            stack: "wipStack"
+          },
+          {
+            label: `平均產線總 WIP = ${fmt(res.avgTotalWip, 2)} 件`,
+            data: [{ x: 0, y: Number(res.avgTotalWip.toFixed(3)) }, { x: maxX, y: Number(res.avgTotalWip.toFixed(3)) }],
+            borderColor: "#0f172a",
+            borderWidth: 2,
+            borderDash: [6, 4],
+            fill: false,
+            pointRadius: 0,
+            stack: "avgLine"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { type: "linear", min: 0, max: maxX, title: { display: true, text: "累計觀測時間（秒）" } },
+          y: { stacked: true, beginAtZero: true, max: maxTot + 0.45, ticks: { stepSize: 1, callback: intTick }, title: { display: true, text: "產線總 WIP（件）" } }
+        }
+      }
+    });
+    caption.innerHTML = `<strong>產線總 WIP 堆疊構成（對齊投影片定義）：</strong>下方藍色為<strong>工站內正在加工的件數</strong>，上方橘色疊加為<strong>站間緩衝區等待件數</strong>，兩者堆疊高度即為<strong>產線總 WIP</strong>（平均 <strong>${fmt(res.avgTotalWip, 2)} 件</strong>，峰值 ${res.maxTotalWip} 件）。`;
+  } else {
+    // all overlay with distinct colors
+    const pal = ["#2563eb", "#16a34a", "#7c3aed", "#db2777"];
+    const ds = res.buffers.map((b, i) => ({
+      label: `緩衝區 ${b}`,
+      data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.byBuf[b] })),
+      borderColor: pal[i % pal.length],
+      borderWidth: 1.8,
+      stepped: "after",
+      fill: false,
+      pointRadius: 0
+    }));
+    ds.push(
+      {
+        label: "合計緩衝 WIP",
+        data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.bufTotal })),
+        borderColor: "#ea580c",
+        backgroundColor: "rgba(234, 88, 12, 0.10)",
+        borderWidth: 2.3,
+        stepped: "after",
+        fill: true,
+        pointRadius: 0
+      },
+      {
+        label: "產線總 WIP（加工中＋緩衝）",
+        data: res.chartPoints.map(p => ({ x: Number(p.x.toFixed(3)), y: p.lineTotal })),
+        borderColor: "#0f172a",
+        borderWidth: 2.2,
+        borderDash: [6, 3],
+        stepped: "after",
+        fill: false,
+        pointRadius: 0
+      }
+    );
+    const maxY = Math.max(2, res.maxTotalWip, ...res.chartPoints.map(p => p.bufTotal));
+    app.charts.wipStepChart = new Chart(document.getElementById("wipStepChart"), {
+      type: "line",
+      data: { datasets: ds },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { type: "linear", min: 0, max: maxX, title: { display: true, text: "累計觀測時間（秒）" } },
+          y: { beginAtZero: true, max: maxY + 0.45, ticks: { stepSize: 1, callback: intTick }, title: { display: true, text: "在製品數量（件）" } }
+        }
+      }
+    });
+    caption.innerHTML = `<strong>全部疊加模式：</strong>可點擊圖表上方圖例隱藏／顯示特定曲線。`;
+  }
 }
 
 function renderEmpiricalAndWhatIf(res) {
@@ -2266,6 +2495,16 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+
+document.querySelectorAll("#wipViewToggle .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#wipViewToggle .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.wipChartView = btn.dataset.view;
+    renderWipCharts(app.lastDetailResult);
   });
 });
 
