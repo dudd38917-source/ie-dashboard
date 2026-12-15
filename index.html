@@ -7,44 +7,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #070b10;
-      --bg-subtle: #0c131b;
-      --card: #101822;
-      --card-elev: #15202d;
-      --navy: #5eead4;
-      --navy-dark: #e2f1ee;
-      --primary: #2dd4bf;
-      --primary-ink: #042420;
-      --text: #e6f1ef;
-      --muted: #8ea5a0;
-      --border: #1e2d38;
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.13);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.13);
-      --green: #4ade80;
-      --green-bg: rgba(74, 222, 128, 0.12);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.13);
-      --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.14);
-      --summary-bg: rgba(251, 191, 36, 0.14);
-      --summary-ink: #fde68a;
-      --header-bg: linear-gradient(135deg, #060b11 0%, #0d1d2b 58%, #0f3a3a 100%);
-      --grid-dot: rgba(148, 163, 184, 0.16);
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
-    }
-    body.theme-light {
-      color-scheme: light;
       --bg: #f4f6fa;
-      --bg-subtle: #f8fafc;
       --card: #ffffff;
-      --card-elev: #f1f5f9;
       --navy: #0f2557;
       --navy-dark: #0b132b;
       --primary: #1d4ed8;
-      --primary-ink: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -57,12 +24,6 @@
       --blue: #2563eb;
       --blue-bg: #eff6ff;
       --purple: #6d28d9;
-      --purple-bg: #faf5ff;
-      --summary-bg: #fef9c3;
-      --summary-ink: #713f12;
-      --header-bg: linear-gradient(135deg, #0b132b 0%, #162a5c 60%, #1d4ed8 100%);
-      --grid-dot: #cbd5e1;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
@@ -73,192 +34,259 @@
       line-height: 1.5;
     }
 
-    /* Executive Control-Room Top Bar */
+    /* Executive Top Bar */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--header-bg);
+      background: linear-gradient(135deg, #0b132b 0%, #162a5c 60%, #1d4ed8 100%);
       color: #fff;
-      padding: 14px 24px;
+      padding: 16px 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 14px rgba(11, 19, 43, 0.18);
     }
-    .brand-title { margin: 0; font-size: 1.24rem; font-weight: 800; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 0.78rem; opacity: 0.8; margin-top: 2px; letter-spacing: 0.3px; }
-    .header-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand-title { margin: 0; font-size: 1.26rem; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 0.8rem; opacity: 0.82; margin-top: 2px; letter-spacing: 0.3px; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .conn-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-      font-size: 0.79rem; font-weight: 700;
-      border: 1px solid rgba(255,255,255,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.22);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .dot.busy { background: #facc15; }
     .dot.err { background: #f87171; }
     .hdr-btn {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.24);
+      border: 1px solid rgba(255,255,255,0.28);
       padding: 5px 11px;
       border-radius: 7px;
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
     }
-    .hdr-btn:hover { background: rgba(255,255,255,0.22); }
-    .hdr-btn.accent {
-      background: rgba(45, 212, 191, 0.22);
-      border-color: #2dd4bf;
-      color: #ccfbf1;
-    }
-    .hdr-btn.accent:hover { background: rgba(45, 212, 191, 0.34); }
+    .hdr-btn:hover { background: rgba(255,255,255,0.24); }
 
-    .container { max-width: 1360px; margin: 16px auto; padding: 0 16px 64px; }
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px 60px; }
 
-    /* Compact Filter Ribbon */
+    /* Sleek Control Bar */
     .control-strip {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
     }
-    .control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-    .control-item { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; color: var(--navy); }
-    select, input[type="number"], input[type="text"] {
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    select, input[type="number"] {
       padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      font-size: 0.86rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 0.87rem;
       font-weight: 600;
       color: var(--text);
     }
-    select:focus, input:focus { outline: 1.5px solid var(--primary); }
     .group-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      margin-top: 10px; padding-top: 10px;
-      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid #f1f5f9;
     }
     .group-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip-label {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border: 1.5px solid var(--border); border-radius: 7px;
-      background: var(--bg-subtle); font-size: 0.82rem; font-weight: 700; color: var(--muted);
-      cursor: pointer; user-select: none; transition: 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.12s;
     }
-    .chip-label.checked { background: var(--blue-bg); border-color: var(--primary); color: var(--navy); }
+    .chip-label.checked {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--navy);
+    }
     .chip-label input { accent-color: var(--primary); width: 14px; height: 14px; margin: 0; }
     .link-btn {
-      background: none; border: none; color: var(--primary);
-      font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 3px 7px; border-radius: 5px;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
     }
-    .link-btn:hover { background: var(--blue-bg); }
+    .link-btn:hover { background: #eff6ff; }
 
+    /* Collapsible Advanced Data Drawer */
     .adv-drawer {
-      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.84rem;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.84rem;
     }
     input[type="file"] { display: none; }
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 14px; border-radius: 8px; border: none;
-      font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: var(--primary-ink); }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-success { background: var(--green); color: #052e16; }
-    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
-    .btn-outline:hover:not(:disabled) { border-color: var(--primary); background: var(--blue-bg); }
-    .btn-sm { padding: 5px 11px; font-size: 0.8rem; border-radius: 7px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .btn-sm { padding: 5px 11px; font-size: 0.81rem; border-radius: 7px; }
 
     /* Executive Insight Banner */
     .exec-banner {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
       border-left: 5px solid var(--primary);
       border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.87rem; color: var(--text);
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #1e293b;
     }
     .exec-tag {
       display: inline-block;
-      background: var(--primary);
-      color: var(--primary-ink);
-      font-size: 0.72rem; font-weight: 800;
-      padding: 2px 8px; border-radius: 5px; margin-right: 8px; letter-spacing: 0.5px; vertical-align: middle;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-right: 8px;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
     }
 
-    /* Tabs */
+    /* Single-Row Executive Tabs */
     .tabs {
-      display: flex; flex-wrap: wrap; gap: 6px;
-      margin-bottom: 16px; padding: 5px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
     }
     .tab-btn {
-      padding: 8px 15px; border-radius: 8px; border: 1px solid transparent;
-      background: transparent; font-weight: 700; font-size: 0.88rem; color: var(--muted);
-      cursor: pointer; transition: 0.15s;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .tab-btn:hover { background: var(--card-elev); color: var(--text); }
-    .tab-btn.active { background: var(--primary); color: var(--primary-ink); box-shadow: 0 2px 10px rgba(45, 212, 191, 0.25); }
+    .tab-btn:hover { background: #e2e8f0; color: var(--navy); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 37, 87, 0.22);
+    }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-
-    /* Subtabs inside Tab 4 */
-    .subtabs {
-      display: inline-flex; flex-wrap: wrap; gap: 5px;
-      background: var(--bg-subtle); border: 1px solid var(--border); padding: 4px; border-radius: 10px; margin-bottom: 14px;
-    }
-    .subtab-btn {
-      padding: 6px 13px; border-radius: 7px; border: none; background: transparent;
-      color: var(--muted); font-size: 0.83rem; font-weight: 700; cursor: pointer;
-    }
-    .subtab-btn.active { background: var(--primary); color: var(--primary-ink); }
-    .subpane { display: none; }
-    .subpane.active { display: block; }
 
     /* Cards & Grids */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 18px 20px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       margin-bottom: 16px;
     }
     .card h2 {
-      margin: 0 0 13px; font-size: 1rem; color: var(--navy);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 14px;
+      font-size: 1.02rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(410px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .grid-4 .card, .grid-2 .card { margin-bottom: 0; }
 
-    .kpi-card { position: relative; overflow: hidden; border-top: 3px solid var(--primary); }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      border-top: 3.5px solid var(--primary);
+    }
     .kpi-card.accent-green { border-top-color: var(--green); }
     .kpi-card.accent-red { border-top-color: var(--red); }
     .kpi-card.accent-amber { border-top-color: var(--amber); }
     .kpi-card.accent-purple { border-top-color: var(--purple); }
-    .kpi-label { font-size: 0.79rem; color: var(--muted); font-weight: 700; }
-    .kpi-value { font-size: 1.58rem; font-weight: 800; margin: 5px 0 3px; color: var(--text); font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 0.77rem; color: var(--muted); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.62rem; font-weight: 800; margin: 5px 0 3px; color: var(--text); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
     .c-red { color: var(--red); }
     .c-amber { color: var(--amber); }
     .c-green { color: var(--green); }
@@ -266,171 +294,424 @@
     .c-purple { color: var(--purple); }
 
     /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-    th { background: var(--bg-subtle); color: var(--muted); font-weight: 700; font-size: 0.78rem; position: sticky; top: 0; z-index: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; position: sticky; top: 0; z-index: 1; }
     th:first-child, td:first-child { text-align: left; }
-    tr:hover td { background: var(--card-elev); }
-    tr.summary-row td { background: var(--summary-bg) !important; font-weight: 800; color: var(--summary-ink); border-top: 2px solid var(--amber); }
+    tr:hover td { background: #f8fafc; }
+    tr.summary-row td { background: #fef9c3 !important; font-weight: 800; color: #713f12; border-top: 2px solid #facc15; }
     .table-wrap { overflow-x: auto; max-height: 440px; }
 
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
-    .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
-    .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(74,222,128,0.35); }
-    .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251,191,36,0.35); }
-    .pill-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(56,189,248,0.35); }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
 
-    /* DAG Flow Topology */
+    /* DAG Flow Topology (Auto Layered Graph) */
     .dag-legend {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; background: var(--bg-subtle); border: 1px solid var(--border);
-      border-radius: 9px; margin-bottom: 12px; font-size: 0.79rem; color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 0.79rem;
+      color: #334155;
     }
-    .dag-legend-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-    .lg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
+    .dag-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
     .lg-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
-    .lg-green { background: var(--green-bg); border-color: var(--green); }
-    .lg-amber { background: var(--amber-bg); border-color: var(--amber); }
-    .lg-purple { background: var(--purple-bg); border-color: var(--purple); }
-    .lg-red { background: var(--red-bg); border-color: var(--red); }
+    .lg-green { background: #dcfce7; border-color: #16a34a; }
+    .lg-amber { background: #fef3c7; border-color: #d97706; }
+    .lg-purple { background: #f3e8ff; border-color: #7c3aed; }
+    .lg-red { background: #fee2e2; border-color: #dc2626; }
     .topo-type-badge {
-      background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(56,189,248,0.3);
-      padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.76rem;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.77rem;
     }
-    .dag-scroll { width: 100%; overflow-x: auto; padding: 6px 2px 10px; }
+    .dag-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+    }
     .dag-canvas {
-      position: relative; margin: 0 auto;
-      background: radial-gradient(var(--grid-dot) 1px, transparent 1px), var(--bg-subtle);
+      position: relative;
+      margin: 0 auto;
+      background: radial-gradient(#e2e8f0 1px, transparent 1px);
       background-size: 18px 18px;
-      border: 1px solid var(--border); border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
     }
-    .dag-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .dag-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
     .dag-node {
-      position: absolute; border-radius: 10px; padding: 9px 11px; border: 2px solid;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: var(--card); transition: transform 0.12s, box-shadow 0.12s;
+      position: absolute;
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 2px solid;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .dag-node:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28); z-index: 5; }
-    .dag-node.st-green { background: var(--green-bg); border-color: var(--green); color: var(--text); }
-    .dag-node.st-amber { background: var(--amber-bg); border-color: var(--amber); color: var(--text); }
-    .dag-node.st-purple { background: var(--purple-bg); border-color: var(--purple); color: var(--text); }
-    .dag-node.st-red { background: var(--red-bg); border-color: var(--red); border-width: 2.5px; color: var(--text); }
-    .dag-node-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .dag-st-id { font-size: 0.95rem; font-weight: 800; }
+    .dag-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      z-index: 5;
+    }
+    .dag-node.st-green { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
+    .dag-node.st-amber { background: #fffbeb; border-color: #d97706; color: #78350f; }
+    .dag-node.st-purple { background: #faf5ff; border-color: #7c3aed; color: #4c1d95; }
+    .dag-node.st-red { background: #fef2f2; border-color: #dc2626; border-width: 2.5px; color: #7f1d1d; }
+    .dag-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .dag-st-id { font-size: 0.96rem; font-weight: 800; }
     .dag-st-role {
-      font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.35); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.08);
     }
-    body.theme-light .dag-st-role { background: rgba(255,255,255,0.85); border-color: rgba(0,0,0,0.08); }
-    .dag-st-main { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 0; }
-    .dag-st-ct { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .dag-st-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 2px 0;
+    }
+    .dag-st-ct { font-size: 1.15rem; font-weight: 800; }
     .dag-st-pct { font-size: 0.74rem; font-weight: 700; opacity: 0.9; }
-    .dag-st-meta { font-size: 0.71rem; line-height: 1.38; opacity: 0.9; border-top: 1px dashed var(--border); padding-top: 4px; }
+    .dag-st-meta {
+      font-size: 0.71rem;
+      line-height: 1.38;
+      opacity: 0.92;
+      border-top: 1px dashed rgba(0,0,0,0.12);
+      padding-top: 4px;
+    }
+    .dag-edge-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      z-index: 3;
+    }
+    .dag-edge-pill.warm {
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #9a3412;
+    }
+    .dag-edge-pill.hot {
+      background: #f3e8ff;
+      border-color: #8b5cf6;
+      color: #5b21b6;
+    }
 
     /* 100% Proportion Bars */
     .prop-row { margin-bottom: 14px; }
     .prop-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; }
-    .prop-track { display: flex; height: 26px; border-radius: 7px; overflow: hidden; font-size: 0.78rem; font-weight: 700; color: #052e16; }
-    .prop-proc { background: #22c55e; display: flex; align-items: center; justify-content: center; }
-    .prop-non { background: #475569; color: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+    .prop-track { display: flex; height: 26px; border-radius: 7px; overflow: hidden; font-size: 0.78rem; font-weight: 700; color: #fff; }
+    .prop-proc { background: #22a047; display: flex; align-items: center; justify-content: center; }
+    .prop-non { background: #94a3b8; display: flex; align-items: center; justify-content: center; }
 
-    /* Segmented Toggle */
-    .seg-group { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border); padding: 3px; border-radius: 9px; }
-    .seg-btn { border: none; background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
-    .seg-btn.active { background: var(--primary); color: var(--primary-ink); }
-    .subchart-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-    .subchart-title { font-size: 0.85rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-
-    /* Animated 2D Digital Twin Factory Canvas */
-    .fac-wrap {
-      width: 100%; overflow-x: auto;
-      background: #080d12; border: 1px solid var(--border); border-radius: 12px;
-      padding: 6px;
+    /* Segmented View Toggle */
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
     }
-    #facBox { position: relative; min-width: 680px; height: 320px; }
-    #facCanvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
-    .fac-controls {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-top: 10px; font-size: 0.84rem; font-variant-numeric: tabular-nums;
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .fac-slider { width: 100%; accent-color: var(--primary); margin: 10px 0 4px; cursor: pointer; }
-    .fac-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.77rem; color: var(--muted); margin-top: 4px; }
-    .fac-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .fac-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .subchart-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .subchart-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
-    /* What-if & ESG */
+    /* What-if Simulation */
     .sim-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
-      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
-    .sim-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .sim-field label { display: block; font-size: 0.79rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
     .sim-field input, .sim-field select { width: 100%; }
-    .scenario-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .sc-card { border: 1.5px solid var(--border); border-radius: 11px; padding: 13px 15px; background: var(--bg-subtle); }
-    .sc-card.base { border-color: var(--muted); }
+
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sc-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: #fff;
+    }
+    .sc-card.base { border-color: #94a3b8; background: #f8fafc; }
     .sc-card.best { border-color: var(--green); background: var(--green-bg); }
-    .sc-title { font-weight: 800; font-size: 0.91rem; color: var(--navy); margin-bottom: 4px; }
-    .sc-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-    .sc-metric { font-size: 0.82rem; display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+    .sc-title { font-weight: 800; font-size: 0.93rem; color: var(--navy); margin-bottom: 4px; }
+    .sc-desc { font-size: 0.79rem; color: var(--muted); margin-bottom: 8px; }
+    .sc-metric { font-size: 0.83rem; display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
 
-    /* Fullscreen Executive War-Room Modal */
-    #fsBoard {
-      position: fixed; inset: 0; z-index: 90;
-      background: #06090d; color: #e8f1ee;
-      display: none; flex-direction: column; overflow: hidden;
-    }
-    #fsBoard.on { display: flex; }
-    .fs-top {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      padding: 10px 18px; background: #0f1720; border-bottom: 1px solid #1e2d38;
-    }
-    .fs-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
-    .fs-goal {
-      background: #101822; border: 1.5px solid #1e2d38; border-radius: 12px; padding: 12px 16px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .fs-goal.done { border-color: #4ade80; background: rgba(74,222,128,0.08); }
-    .fs-gbar { height: 14px; background: #1e2d38; border-radius: 999px; overflow: hidden; }
-    .fs-gbar i { display: block; height: 100%; background: #2dd4bf; border-radius: 999px; transition: width 0.35s ease; }
-    .fs-gbar i.done { background: #4ade80; }
-    .fs-gbar i.low { background: #fbbf24; }
-    .fs-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; flex: 1; align-content: stretch; }
-    .fs-st {
-      background: #101822; border: 2px solid #1e2d38; border-radius: 14px; padding: 12px 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    }
-    .fs-st.st-red { border-color: #f87171; background: linear-gradient(180deg, rgba(248,113,113,0.16), #101822 55%); }
-    .fs-st.st-amber { border-color: #fbbf24; background: linear-gradient(180deg, rgba(251,191,36,0.14), #101822 55%); }
-    .fs-st.st-purple { border-color: #c084fc; background: linear-gradient(180deg, rgba(192,132,252,0.16), #101822 55%); }
-    .fs-st.st-green { border-color: #4ade80; background: linear-gradient(180deg, rgba(74,222,128,0.12), #101822 55%); }
-    .fs-big { font-size: clamp(28px, 4.2vh, 48px); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .fs-mgr-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; flex: 1; min-height: 0; }
-    .fs-panel { background: #101822; border: 1px solid #1e2d38; border-radius: 12px; padding: 12px 16px; overflow: auto; }
-    .fs-panel h3 { margin: 0 0 10px; font-size: 0.95rem; color: #5eead4; display: flex; justify-content: space-between; }
-
+    /* Clean Collapsible Metric Definitions */
     details.info-box {
-      margin-top: 12px; background: var(--bg-subtle); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.81rem; color: var(--muted);
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #475569;
     }
-    details.info-box summary { cursor: pointer; font-weight: 700; color: var(--navy); user-select: none; }
+    details.info-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      user-select: none;
+    }
     details.info-box p { margin: 6px 0 2px; }
 
     .banner-warn {
-      background: var(--amber-bg); border: 1px solid rgba(251,191,36,0.4); color: var(--amber);
-      padding: 10px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; margin-bottom: 14px;
+      background: var(--amber-bg);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
     }
-    .banner-good {
-      background: var(--green-bg); border: 1px solid rgba(74,222,128,0.4); color: var(--green);
-      padding: 10px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 700; margin-bottom: 14px;
-    }
-    .bom-inp { width: 74px !important; padding: 4px 6px !important; font-size: 0.82rem !important; }
-    .bom-txt { width: 112px !important; padding: 4px 6px !important; font-size: 0.82rem !important; }
 
-    .chart-box { position: relative; height: 300px; width: 100%; }
+        
+    /* Live Auto-Sync Controls & Status Toast */
+    .hdr-btn.live-on {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+    .dot.live-pulse {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+      animation: livePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .live-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.82rem;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.76rem;
+    }
+    .live-badge.active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .live-badge.idle { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .live-badge.replay { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .live-canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    #liveShadowBox {
+      position: relative;
+      min-width: 720px;
+      height: 350px;
+      margin: 0 auto;
+    }
+    #liveShadowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+    #liveToast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid #22c55e;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      max-width: 360px;
+    }
+    #liveToast.show { opacity: 1; transform: translateY(0); }
+
+    /* 2D Interactive Flow Blueprint Canvas */
+    .flow-sim-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    #flowSimBox {
+      position: relative;
+      min-width: 720px;
+      height: 340px;
+      margin: 0 auto;
+    }
+    #flowSimCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+    .sim-playbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.84rem;
+    }
+    .sim-slider {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .sim-metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sim-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .sim-legend-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sim-legend-row i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-box { position: relative; height: 310px; width: 100%; }
     .hidden { display: none !important; }
-    @media (max-width: 780px) { .grid-2, .fs-mgr-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -444,9 +725,8 @@
         <span class="dot busy" id="connDot"></span>
         <span id="connText">雲端同步中…</span>
       </div>
-      <button class="hdr-btn accent" id="btnOpenFS" type="button">📺 戰情大屏</button>
-      <button class="hdr-btn" id="btnThemeToggle" type="button">☀️ 淺色</button>
-      <button class="hdr-btn" id="btnFetchSupabase" type="button">🔄 重新同步</button>
+      <button class="hdr-btn live-on" id="btnAutoSync" type="button" title="每 3 秒自動同步雲端即時狀態">🟢 自動同步 3s</button>
+      <button class="hdr-btn" id="btnFetchSupabase" type="button">🔄 立即同步</button>
       <button class="hdr-btn" id="btnToggleAdv" type="button">⚙️ 資料管理</button>
     </div>
   </header>
@@ -501,13 +781,12 @@
       <!-- Executive Management Summary -->
       <div id="execBanner" class="exec-banner"></div>
 
-      <!-- 5-Tab Executive Navigation -->
+      <!-- Clean 4-Tab Single Row Navigation -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="compare">1. 產線績效總覽</button>
         <button class="tab-btn" data-tab="timebreak">2. 工時結構與加工占比</button>
         <button class="tab-btn" data-tab="wip">3. 緩衝 WIP 與交期分析</button>
-        <button class="tab-btn" data-tab="whatif">4. 數位孿生模擬工廠</button>
-        <button class="tab-btn" data-tab="esg">5. 永續減碳與 BOM 評估</button>
+        <button class="tab-btn" data-tab="whatif">4. What-if 改善決策模擬</button>
       </div>
 
       <!-- TAB 1: Executive Overview & Cross-Line Comparison -->
@@ -527,20 +806,66 @@
 
         <div class="card">
           <h2>
-            <span>產線流程拓樸與站間緩衝現況（<span id="topoGroupLabel"></span>）</span>
-            <span class="topo-type-badge" id="topoTypeBadge"></span>
-          </h2>
-          <div class="dag-legend">
-            <div class="dag-legend-items">
-              <span class="lg-item"><span class="lg-dot lg-green"></span>流暢正常</span>
-              <span class="lg-item"><span class="lg-dot lg-amber"></span>缺料風險（站前空檔高）</span>
-              <span class="lg-item"><span class="lg-dot lg-purple"></span>堆積阻塞（站後緩衝高／達上限）</span>
-              <span class="lg-item"><span class="lg-dot lg-red"></span>瓶頸站（平均工時最長）</span>
+            <span>📡 即時 2D 產線狀態監控（<span id="topoGroupLabel"></span>）</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="topo-type-badge" id="topoTypeBadge"></span>
+              <div class="seg-group" id="topoModeToggle">
+                <button class="seg-btn active" data-tmode="live2d" type="button">即時 2D 動態</button>
+                <button class="seg-btn" data-tmode="replay2d" type="button">▶ 重播本場實測</button>
+                <button class="seg-btn" data-tmode="static" type="button">靜態拓樸卡</button>
+              </div>
             </div>
-            
+          </h2>
+
+          <!-- Mode A & B: Live 2D Blueprint Canvas (Real-Time Supabase Sync + Historical Real Replay) -->
+          <div id="liveShadowWrap">
+            <div class="live-status-strip">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="live-badge idle" id="liveStateBadge">📡 即時待命</span>
+                <span id="liveActiveSummary" style="font-weight:700;color:var(--text);">正在同步各工站即時作業狀態…</span>
+              </div>
+              <div class="sim-legend-row" style="font-size:0.78rem;">
+                <span><i style="background:#16a34a;"></i>即時作業中</span>
+                <span><i style="background:#2563eb;"></i>有料待命</span>
+                <span><i style="background:#d97706;"></i>缺料等料</span>
+                <span><i style="background:#7c3aed;"></i>下游阻塞</span>
+                <span><i style="background:#dc2626;"></i>瓶頸警示</span>
+              </div>
+            </div>
+
+            <div class="live-canvas-wrap">
+              <div id="liveShadowBox"><canvas id="liveShadowCanvas"></canvas></div>
+            </div>
+
+            <!-- Replay Controls (shown only in replay2d mode) -->
+            <div id="liveReplayBar" class="sim-playbar hidden">
+              <button class="btn btn-primary btn-sm" id="liveRepPlayBtn" type="button">⏸ 暫停</button>
+              <button class="btn btn-outline btn-sm" id="liveRepResetBtn" type="button">⟲ 重播</button>
+              <select id="liveRepSpeedSel" style="font-size:0.8rem;padding:4px 8px;">
+                <option value="1">×1</option>
+                <option value="2">×2</option>
+                <option value="5" selected>×5</option>
+                <option value="10">×10</option>
+              </select>
+              <span id="liveRepClockTxt" style="font-weight:800;color:var(--navy);min-width:112px;">⏱ 0:00 / 0:00</span>
+              <input id="liveRepSlider" class="sim-slider" type="range" min="0" max="1000" value="0" />
+              <span id="liveRepStatTxt" style="font-weight:700;color:var(--text);">實測進度</span>
+            </div>
           </div>
-          <div class="dag-scroll">
-            <div id="flowDiagram"></div>
+
+          <!-- Mode C: Static DAG Cards -->
+          <div id="staticDagWrap" class="hidden">
+            <div class="dag-legend">
+              <div class="dag-legend-items">
+                <span class="lg-item"><span class="lg-dot lg-green"></span>流暢正常</span>
+                <span class="lg-item"><span class="lg-dot lg-amber"></span>缺料風險（站前空檔高）</span>
+                <span class="lg-item"><span class="lg-dot lg-purple"></span>堆積阻塞（站後緩衝高／達上限）</span>
+                <span class="lg-item"><span class="lg-dot lg-red"></span>瓶頸站（平均工時最長）</span>
+              </div>
+            </div>
+            <div class="dag-scroll">
+              <div id="flowDiagram"></div>
+            </div>
           </div>
         </div>
 
@@ -622,205 +947,115 @@
         </div>
       </section>
 
-      <!-- TAB 4: Digital Twin Factory Animation + What-if + Buffer Sweep + Distribution Fitting -->
+      <!-- TAB 4: Empirical Distribution & What-if Decision Simulator -->
       <section id="tab-whatif" class="tab-panel">
-        <div class="subtabs" id="simSubTabs">
-          <button class="subtab-btn active" data-sub="factory" type="button">🏭 虛擬工廠與 What-if 情境</button>
-          <button class="subtab-btn" data-sub="sweep" type="button">📈 緩衝最佳化掃描</button>
-          <button class="subtab-btn" data-sub="distfit" type="button">📐 機率分布配適與 95% 信賴區間</button>
-        </div>
-
-        <!-- Subpane A: Animated Factory + What-if -->
-        <div class="subpane active" data-subpane="factory">
-          <div class="card">
-            <h2>
-              <span>🏭 2D 動態數位孿生模擬工廠（即時依真實產線拓樸驅動）</span>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <label style="font-size:0.81rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-                  <input type="checkbox" id="facAiToggle" style="accent-color:var(--primary);" /> 啟用 AI 站內即時品檢
-                </label>
-                <button class="btn btn-outline btn-sm" id="facPlayBtn" type="button">⏸ 暫停</button>
-                <button class="btn btn-outline btn-sm" id="facResetBtn" type="button">⟲ 重播</button>
-                <select id="facSpeedSel" style="padding:4px 8px;font-size:0.8rem;">
-                  <option value="1">×1</option>
-                  <option value="2">×2</option>
-                  <option value="5" selected>×5</option>
-                  <option value="10">×10</option>
-                  <option value="30">×30</option>
-                </select>
-              </div>
-            </h2>
-            <div class="fac-wrap">
-              <div id="facBox"><canvas id="facCanvas"></canvas></div>
-            </div>
-            <input id="facTimeline" class="fac-slider" type="range" min="0" max="1000" value="0" />
-            <div class="fac-controls" id="facClockBar"></div>
-            <div class="fac-legend">
-              <span><i style="background:#2dd4bf;"></i>作業中</span>
-              <span><i style="background:#fbbf24;"></i>等料（缺料）</span>
-              <span><i style="background:#f87171;"></i>瓶頸／阻塞</span>
-              <span><i style="background:#c08a4a;"></i>站間半成品</span>
-              <span><i style="background:#f87171;border-radius:50%;"></i>異常／不良品</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>
-              <span>改善決策模擬（基準模型 vs. 多重改善情境）</span>
-              <button class="btn btn-success btn-sm" id="btnRunWhatIf" type="button">▶️ 重新執行蒙地卡羅模擬</button>
-            </h2>
-
-            <div class="sim-grid">
-              <div class="sim-field">
-                <label for="simNumProducts">模擬批量（件）</label>
-                <input type="number" id="simNumProducts" value="40" min="10" max="500" step="10" />
-              </div>
-              <div class="sim-field">
-                <label for="simReplications">蒙地卡羅重複次數</label>
-                <input type="number" id="simReplications" value="30" min="1" max="200" step="5" />
-              </div>
-              <div class="sim-field">
-                <label for="simInitBuf">情境 3 初期預置備料（件/站）</label>
-                <input type="number" id="simInitBuf" value="3" min="0" max="20" step="1" />
-              </div>
-              <div class="sim-field">
-                <label for="simBufCap">情境 3 緩衝容量上限（0=不限）</label>
-                <input type="number" id="simBufCap" value="2" min="0" max="50" step="1" />
-              </div>
-              <div class="sim-field">
-                <label for="simCustomStation">壓力測試目標工站</label>
-                <select id="simCustomStation"></select>
-              </div>
-              <div class="sim-field">
-                <label for="simCustomMachines">目標站平行設備數（台）</label>
-                <input type="number" id="simCustomMachines" value="1" min="1" max="4" step="1" />
-              </div>
-              <div class="sim-field">
-                <label for="simCustomMult">目標站工時倍率（1.3=慢30%）</label>
-                <input type="number" id="simCustomMult" value="1.3" min="0.4" max="2.5" step="0.05" />
-              </div>
-            </div>
-
-            <div class="scenario-cards" id="scenarioCards"></div>
-
-            <div class="table-wrap">
-              <table id="whatIfCompareTable"></table>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <h2><span>各改善情境產出率 vs. 平均緩衝 WIP 比較</span></h2>
-              <div class="chart-box"><canvas id="whatIfBarChart"></canvas></div>
-            </div>
-            <div class="card">
-              <h2><span>離散事件模擬甘特圖（基準模型前 8 件流向）</span></h2>
-              <div class="chart-box"><canvas id="simGanttChart"></canvas></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Subpane B: Buffer Optimization Sweep -->
-        <div class="subpane" data-subpane="sweep">
-          <div class="card">
-            <h2>
-              <span>📈 站間緩衝最佳化掃描（Buffer Sensitivity Sweep）</span>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <select id="sweepEdgeSel"></select>
-                <label style="font-size:0.81rem;font-weight:700;">掃描上限 <input type="number" id="sweepMaxInput" value="10" min="4" max="30" style="width:64px;" /> 件</label>
-                <button class="btn btn-primary btn-sm" id="btnRunSweep" type="button">🔍 開始掃描最佳緩衝</button>
-              </div>
-            </h2>
-            <div id="sweepBanner" class="banner-good hidden"></div>
-            <div class="grid-2">
-              <div class="chart-box"><canvas id="sweepChart1"></canvas></div>
-              <div class="chart-box"><canvas id="sweepChart2"></canvas></div>
-            </div>
-            <div class="table-wrap" style="margin-top:12px;">
-              <table id="sweepTable"></table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Subpane C: MLE Distribution Fitting & Bootstrap CI -->
-        <div class="subpane" data-subpane="distfit">
-          <div class="card">
-            <h2>
-              <span>📐 工時機率分布配適（Gamma / Lognormal / Weibull MLE）與 Bootstrap 95% 信賴區間</span>
-              <select id="fitStationSel"></select>
-            </h2>
-            <div class="grid-4" id="fitKpiCards"></div>
-            <div class="grid-2">
-              <div class="chart-box"><canvas id="empiricalChart"></canvas></div>
-              <div>
-                <div class="table-wrap" style="margin-bottom:12px;"><table id="fitModelTable"></table></div>
-                <div class="table-wrap"><table id="empiricalTable"></table></div>
-              </div>
-            </div>
-            <details class="info-box">
-              <summary>ⓘ 統計配適與 AIC / KS 指標說明</summary>
-              <p>系統針對各工作站實測加工秒數以最大概似估計（MLE）配適 Gamma、Lognormal 與 Weibull 三種製造業常用分布，並以 AIC（越小越佳）與 KS 距離評估貼合度；同時透過 1,000 次 Bootstrap 重抽計算實測平均工時的 95% 信賴區間，避免小樣本誤判。</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: ESG Carbon Footprint & BOM Quality Impact -->
-      <section id="tab-esg" class="tab-panel">
         <div class="card">
           <h2>
-            <span>🌱 品質攔截 × 永續減碳效益評估（無早期品檢 vs. 站內即時品檢）</span>
-            <button class="btn btn-success btn-sm" id="btnRunEsg" type="button">🔄 重新估算碳排效益</button>
+            <span>🎬 2D 產線動態模擬視圖（即時對照各 What-if 情境）</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="flowSimScenario" style="font-size:0.82rem;padding:5px 9px;">
+                <option value="0">基準現況 (Baseline)</option>
+                <option value="1">情境 1：瓶頸站平行雙設備</option>
+                <option value="2">情境 2：產線平衡（負荷轉移）</option>
+                <option value="3">情境 3：初期備料 ＋ 緩衝上限</option>
+                <option value="4">自訂壓力測試</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="flowPlayBtn" type="button">⏸ 暫停</button>
+              <button class="btn btn-outline btn-sm" id="flowResetBtn" type="button">⟲ 重播</button>
+              <select id="flowSpeedSel" style="font-size:0.82rem;padding:5px 8px;">
+                <option value="1">×1</option>
+                <option value="2">×2</option>
+                <option value="5" selected>×5</option>
+                <option value="10">×10</option>
+                <option value="20">×20</option>
+              </select>
+            </div>
           </h2>
+          <div class="flow-sim-wrap">
+            <div id="flowSimBox"><canvas id="flowSimCanvas"></canvas></div>
+          </div>
+          <div class="sim-playbar">
+            <span id="flowClockTxt" style="font-weight:800;color:var(--navy);min-width:118px;">⏱ 0:00 / 0:00</span>
+            <input id="flowSlider" class="sim-slider" type="range" min="0" max="1000" value="0" />
+            <span id="flowStatTxt" style="font-weight:700;color:var(--text);">完工 0 件｜緩衝 0 件</span>
+          </div>
+          <div class="sim-metrics-strip">
+            <div class="sim-legend-row">
+              <span><i style="background:#2563eb;"></i>加工中（圓環進度）</span>
+              <span><i style="background:#d97706;"></i>等料待命中</span>
+              <span><i style="background:#7c3aed;"></i>下游滿載阻塞</span>
+              <span><i style="background:#dc2626;"></i>瓶頸工站</span>
+            </div>
+            <span id="flowScenarioHint">可透過上方選單切換不同 What-if 方案，直接觀察雙設備平行與緩衝堆積變化</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>改善決策模擬（基準模型 vs. 多重改善情境）</span>
+            <button class="btn btn-success btn-sm" id="btnRunWhatIf" type="button">▶️ 重新執行模擬</button>
+          </h2>
+
           <div class="sim-grid">
             <div class="sim-field">
-              <label for="esgDefectRate">單站基礎不良率（%）</label>
-              <input type="number" id="esgDefectRate" value="2.5" min="0.1" max="30" step="0.5" />
+              <label for="simNumProducts">模擬批量（件）</label>
+              <input type="number" id="simNumProducts" value="50" min="10" max="500" step="10" />
             </div>
             <div class="sim-field">
-              <label for="esgAiDetect">AI 站內即時檢出率（%）</label>
-              <input type="number" id="esgAiDetect" value="90" min="0" max="100" step="5" />
+              <label for="simReplications">蒙地卡羅重複次數</label>
+              <input type="number" id="simReplications" value="30" min="1" max="200" step="5" />
             </div>
             <div class="sim-field">
-              <label for="esgAiPrevent">即時提示後失誤下降（%）</label>
-              <input type="number" id="esgAiPrevent" value="30" min="0" max="100" step="5" />
+              <label for="simInitBuf">情境 3 初期預置備料（件/站）</label>
+              <input type="number" id="simInitBuf" value="3" min="0" max="20" step="1" />
             </div>
             <div class="sim-field">
-              <label for="esgQcDetect">人工終檢檢出率（%）</label>
-              <input type="number" id="esgQcDetect" value="80" min="0" max="100" step="5" />
+              <label for="simBufCap">情境 3 緩衝容量上限（0=不限）</label>
+              <input type="number" id="simBufCap" value="2" min="0" max="50" step="1" />
             </div>
             <div class="sim-field">
-              <label for="esgAnnualVol">年產量情境推估（套/年）</label>
-              <input type="number" id="esgAnnualVol" value="10000" min="100" max="1000000" step="1000" />
+              <label for="simCustomStation">壓力測試目標工站</label>
+              <select id="simCustomStation"></select>
+            </div>
+            <div class="sim-field">
+              <label for="simCustomMachines">目標站平行設備數（台）</label>
+              <input type="number" id="simCustomMachines" value="1" min="1" max="4" step="1" />
+            </div>
+            <div class="sim-field">
+              <label for="simCustomMult">目標站工時倍率（1.3=慢30%）</label>
+              <input type="number" id="simCustomMult" value="1.3" min="0.4" max="2.5" step="0.05" />
             </div>
           </div>
-          <div class="grid-4" id="esgKpiCards"></div>
-          <div class="grid-2">
-            <div class="chart-box" style="height:260px;"><canvas id="esgCompareChart"></canvas></div>
-            <div class="table-wrap"><table id="esgStationTable"></table></div>
+
+          <div class="scenario-cards" id="scenarioCards"></div>
+
+          <div class="table-wrap">
+            <table id="whatIfCompareTable"></table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2><span>各改善情境產出率 vs. 平均緩衝 WIP 比較</span></h2>
+            <div class="chart-box"><canvas id="whatIfBarChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h2><span>離散事件模擬甘特圖（基準模型前 8 件流向）</span></h2>
+            <div class="chart-box"><canvas id="simGanttChart"></canvas></div>
           </div>
         </div>
 
         <div class="card">
-          <h2>
-            <span>🧾 產品零件表（BOM）與單位碳足跡設定</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" id="btnBomAdd" type="button">＋ 新增零件</button>
-              <button class="btn btn-outline btn-sm" id="btnBomReset" type="button">↺ 還原預設值</button>
-            </div>
-          </h2>
-          <div class="table-wrap"><table id="bomTable"></table></div>
-          <details class="info-box">
-            <summary>ⓘ 碳足跡計算假設說明</summary>
-            <p>單件零件碳排（kgCO₂e）＝ 單重（g）÷ 1000 × 碳足跡係數（kgCO₂e/kg）。若不良品直到終點站才報廢，損失整張椅子的碳足跡；若於單一站內由 AI 即時檢出重工，僅損失該站耗損零件比例（預設示範係數可依環境部產品碳足跡資料庫自由調整並自動存檔）。</p>
-          </details>
+          <h2><span>各工作站實測加工時間經驗分布（Empirical Distribution）</span></h2>
+          <div class="grid-2">
+            <div class="chart-box" style="height:250px;"><canvas id="empiricalChart"></canvas></div>
+            <div class="table-wrap"><table id="empiricalTable"></table></div>
+          </div>
         </div>
       </section>
     </div>
   </div>
-
-  <!-- Full-Screen Executive War-Room Overlay -->
-  <div id="fsBoard" role="dialog" aria-label="全螢幕戰情室"></div>
+  <div id="liveToast"></div>
 
 <script>
 // === 1. Cloud Database Client (Supabase Read-Only REST) ===
@@ -968,18 +1203,22 @@ const app = {
   lastDetailResult: null,
   lastCrossResults: [],
   wipChartView: "bufTotal",
-  theme: "dark",
-  fsOpen: false,
-  fsMode: "mgr",
-  targetSets: 0
+  topoMode: "live2d",
+  autoSync: true,
+  autoSyncTimer: null,
+  isPolling: false,
+  lastDataFingerprint: "",
+  prevLiveStateBySt: {}
 };
 
-function applyChartTheme() {
-  const light = document.body.classList.contains("theme-light");
-  Chart.defaults.color = light ? "#334155" : "#cbd5e1";
-  Chart.defaults.borderColor = light ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.14)";
+function showLiveToast(msg) {
+  const el = document.getElementById("liveToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showLiveToast._t);
+  showLiveToast._t = setTimeout(() => el.classList.remove("show"), 3200);
 }
-applyChartTheme();
 
 const fmt = (n, d = 2) => {
   if (n === null || n === undefined || isNaN(n)) return "—";
@@ -1109,16 +1348,25 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
     : allTa5.filter(x => { const rk = String(x.run_uuid || x.run_id || "").trim(); return !rk || rk === activeRunKey; });
 
   const validEvents = [];
+  const activeEvents = [];
+  const nowMs = Date.now();
   rawTa1.forEach(e => {
     const st = String(e.status || "").toUpperCase();
     const sMs = Date.parse(e.start_time);
     const fMs = Date.parse(e.finish_time);
+    if (st === "IN_PROGRESS" && !isNaN(sMs)) {
+      // Ignore stale IN_PROGRESS older than 3 hours
+      if (nowMs - sMs < 3 * 3600 * 1000) {
+        activeEvents.push({ ...e, startMs: sMs });
+      }
+      return;
+    }
     if (st !== "COMPLETED" || isNaN(sMs) || isNaN(fMs) || fMs < sMs) return;
     const calcSec = (fMs - sMs) / 1000;
     const durNum = Number(e.duration_sec);
     validEvents.push({ ...e, startMs: sMs, finishMs: fMs, calcSec, duration_sec: isNaN(durNum) ? calcSec : durNum });
   });
-  if (validEvents.length === 0) return null;
+  if (validEvents.length === 0 && activeEvents.length === 0) return null;
 
   // Topology edges (TA4 flow_snapshot -> TA3 filtered -> TA5 inferred -> linear fallback)
   let flowRaw = (activeRunObj && Array.isArray(activeRunObj.flow_snapshot) && activeRunObj.flow_snapshot.length > 0)
@@ -1155,7 +1403,7 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
     });
   }
 
-  const stSet = new Set(validEvents.map(e => e.station_id));
+  const stSet = new Set([...validEvents.map(e => e.station_id), ...activeEvents.map(e => e.station_id)]);
   edges.forEach(e => { stSet.add(e.from); stSet.add(e.to); });
   const stationIds = [...stSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (edges.length === 0 && stationIds.length > 1) {
@@ -1194,8 +1442,10 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   let terminalIds = [...toSet].filter(st => !fromSet.has(st));
   if (terminalIds.length === 0) terminalIds = [stationIds[stationIds.length - 1]];
 
-  const lineStartMs = Math.min(...validEvents.map(e => e.startMs));
-  const lineEndMs = Math.max(...validEvents.map(e => e.finishMs));
+  const allStarts = [...validEvents.map(e => e.startMs), ...activeEvents.map(e => e.startMs)];
+  const allEnds = validEvents.length ? validEvents.map(e => e.finishMs) : [nowMs];
+  const lineStartMs = Math.min(...allStarts);
+  const lineEndMs = Math.max(...allEnds, lineStartMs + 1000);
   const totalObsSec = Math.max(0.001, (lineEndMs - lineStartMs) / 1000);
 
   const terminalEvents = validEvents.filter(e => terminalIds.includes(e.station_id)).sort((a, b) => a.finishMs - b.finishMs);
@@ -1233,8 +1483,13 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   });
 
   const activeStations = stations.filter(s => s.count > 0);
-  const bottleneck = activeStations.reduce((a, b) => (b.avgProc > a.avgProc ? b : a), activeStations[0]);
-  const fastest = activeStations.reduce((a, b) => (b.avgProc < a.avgProc ? b : a), activeStations[0]);
+  const fallbackSt = stations[0];
+  const bottleneck = activeStations.length
+    ? activeStations.reduce((a, b) => (b.avgProc > a.avgProc ? b : a), activeStations[0])
+    : fallbackSt;
+  const fastest = activeStations.length
+    ? activeStations.reduce((a, b) => (b.avgProc < a.avgProc ? b : a), activeStations[0])
+    : fallbackSt;
 
   // Buffer WIP Timeline Integration (Pure Buffer WIP only)
   const buffers = edges.map(e => `${e.from}_${e.to}`);
@@ -1396,13 +1651,73 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   const avgLeadW = doneProds.length ? doneProds.reduce((s, p) => s + p.leadTime, 0) / doneProds.length : 0;
   const littleBufL = lambdaPerSec * avgWaitW;
 
+  // === Live Real-Time State per Station & Buffer (combining TA1 IN_PROGRESS + TA2 + TA5) ===
+  const activeBySt = {};
+  activeEvents.sort((a, b) => a.startMs - b.startMs).forEach(ev => {
+    activeBySt[ev.station_id] = ev;
+  });
+
+  // Initial buffer seed per buffer from TA5 INIT or TA2 input_wip
+  const initBufByEdge = {};
+  buffers.forEach(b => initBufByEdge[b] = 0);
+  rawTa5.forEach(x => {
+    if (String(x.event_type || "").toUpperCase().includes("INIT") && initBufByEdge[x.buffer_id] !== undefined) {
+      initBufByEdge[x.buffer_id] += (Number(x.delta_wip) || 0);
+    }
+  });
+  // Live current buffer count: latest TA5 if complete & no active IN_PROGRESS gap, otherwise exact init + upstreamDone - downstreamStarted
+  const doneByStMap = {};
+  stations.forEach(s => { doneByStMap[s.station_id] = s.count; });
+  const liveBufNow = {};
+  edges.forEach(e => {
+    const b = `${e.from}_${e.to}`;
+    const upDone = doneByStMap[e.from] || 0;
+    const dnDone = doneByStMap[e.to] || 0;
+    const dnActive = activeBySt[e.to] ? 1 : 0;
+    const exactCount = Math.max(0, (initBufByEdge[b] || 0) + upDone - (dnDone + dnActive));
+    liveBufNow[b] = exactCount;
+  });
+
+  // Build real-time status map per station
+  const predsMap = {}, succsMap = {};
+  stationIds.forEach(id => { predsMap[id] = []; succsMap[id] = []; });
+  edges.forEach(e => { if (predsMap[e.to] && succsMap[e.from]) { predsMap[e.to].push(e.from); succsMap[e.from].push(e.to); } });
+
+  const liveStationState = {};
+  stationIds.forEach(id => {
+    const actEv = activeBySt[id] || null;
+    const ins = predsMap[id] || [];
+    const outs = succsMap[id] || [];
+    const isRoot = ins.length === 0;
+    const isBlockedNow = outs.some(v => {
+      const lim = wipLimits[v] || 0;
+      return lim > 0 && (liveBufNow[`${id}_${v}`] || 0) >= lim;
+    });
+    const isStarvedNow = !isRoot && ins.some(u => (liveBufNow[`${u}_${id}`] || 0) <= 0);
+    let liveStatus = "READY";
+    if (actEv) liveStatus = "ACTIVE";
+    else if (isBlockedNow) liveStatus = "BLOCKED";
+    else if (isStarvedNow) liveStatus = "STARVED";
+    liveStationState[id] = {
+      status: liveStatus,
+      activeEvent: actEv,
+      isRoot,
+      isBlockedNow,
+      isStarvedNow,
+      doneCount: doneByStMap[id] || 0
+    };
+  });
+
+  const isRunLive = activeEvents.length > 0 || (activeRunObj && String(activeRunObj.status || "").toUpperCase() === "ACTIVE");
+
   return {
     group, round, activeRunKey, runsList,
     edges, stationIds, terminalIds, wipLimits, topologyLabel, isParallelOrMerge,
-    totalObsSec, outputCount, ct1, ct2, throughputHr, lambdaPerSec,
+    lineStartMs, lineEndMs, totalObsSec, outputCount, ct1, ct2, throughputHr, lambdaPerSec,
     stations, bottleneck, fastest,
     buffers, bufferStats, avgBufferWip, maxBufTotal, topBuffer,
-    wipNotice, chartPoints,
+    wipNotice, chartPoints, validEvents, activeEvents,
+    liveBufNow, liveStationState, initBufByEdge, isRunLive,
     productRows, avgWaitW, avgLeadW, littleBufL
   };
 }
@@ -1413,18 +1728,8 @@ function sampleEmpirical(samples, mult = 1.0) {
   return Math.max(0.5, samples[Math.floor(Math.random() * samples.length)] * mult);
 }
 
-function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, bufferCap = 0, opts = {}) {
+function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, bufferCap = 0, record = false) {
   const cap = bufferCap > 0 ? bufferCap : Infinity;
-  const record = !!opts.record;
-  const defectRate = opts.defectRate || 0;
-  const aiOn = !!opts.aiOn;
-  const aiDetect = opts.aiDetect ?? 0.9;
-  const aiPrevent = opts.aiPrevent ?? 0.3;
-  const qcDetect = opts.qcDetect ?? 0.8;
-  const chairCarbon = opts.chairCarbon || 0;
-  const stationReworkCarbon = opts.stationReworkCarbon || {};
-  const initByEdge = opts.initByEdge || null;
-
   const stMap = {};
   const stIds = stationConfigs.map(s => s.id);
   stationConfigs.forEach(st => { stMap[st.id] = st; });
@@ -1442,11 +1747,10 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
     bufQueues[key] = [];
   });
 
-  // Seed initial buffer items
+  // Seed initial buffer items (Initial State) into every inter-station buffer
   Object.keys(bufQueues).forEach(key => {
-    const cnt = initByEdge && initByEdge[key] != null ? initByEdge[key] : initBufPerStage;
-    for (let k = 0; k < cnt; k++) {
-      bufQueues[key].push({ id: `INIT-${k + 1}`, enterSysAt: 0, def: false, gantt: [] });
+    for (let k = 0; k < initBufPerStage; k++) {
+      bufQueues[key].push({ id: `B${k + 1}`, enterSysAt: 0, gantt: [] });
     }
   });
 
@@ -1455,34 +1759,36 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
   const machineBlockTime = {};
   const blockedQueue = {};
   const startedCount = {};
-  const busyNow = {};
-  const reworkCount = {};
+  const doneCountBySt = {};
   stIds.forEach(id => {
     machineFreeAt[id] = new Array(stMap[id].machines).fill(0);
     machineBusyTime[id] = 0;
     machineBlockTime[id] = 0;
     blockedQueue[id] = [];
     startedCount[id] = 0;
-    busyNow[id] = 0;
-    reworkCount[id] = 0;
+    doneCountBySt[id] = 0;
   });
 
   const evQueue = [];
   const finishedItems = [];
-  let lastT = 0, bufArea = 0, goodCount = 0, scrapCount = 0, escCount = 0;
-  let carbonScrap = 0, carbonRework = 0;
+  let lastT = 0;
+  let bufArea = 0;
   const bufKeys = Object.keys(bufQueues);
 
+  // Animation trace containers (only populated when record === true)
   const rec = record ? [] : null;
   const svc = record ? [] : null;
   const mv = record ? [] : null;
 
-  function snap(now) {
+  function captureSnap(now) {
     if (!rec) return;
-    const sSnap = {}, qSnap = {};
-    stIds.forEach(id => { sSnap[id] = [busyNow[id], blockedQueue[id].length]; });
-    bufKeys.forEach(k => { qSnap[k] = bufQueues[k].length; });
-    rec.push({ t: now, s: sSnap, q: qSnap, good: goodCount, bad: scrapCount + escCount });
+    const qSnap = {}, blkSnap = {}, doneSnap = {};
+    bufKeys.forEach(k => { qSnap[k] = bufQueues[k].map(it => it.id); });
+    stIds.forEach(id => {
+      blkSnap[id] = blockedQueue[id].map(b => ({ mIdx: b.mIdx, pid: b.item.id }));
+      doneSnap[id] = doneCountBySt[id];
+    });
+    rec.push({ t: now, q: qSnap, blk: blkSnap, done: doneSnap, out: finishedItems.length });
   }
 
   function integrateTo(newT) {
@@ -1505,11 +1811,10 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
         startedCount[u]++;
         const pid = `P${String(startedCount[u]).padStart(2, "0")}`;
         const dur = sampleEmpirical(st.samples, st.mult);
-        const item = { id: pid, enterSysAt: now, def: false, gantt: [{ station: u, start: now, end: now + dur }] };
+        const item = { id: pid, enterSysAt: now, gantt: [{ station: u, start: now, end: now + dur }] };
         machineBusyTime[u] += dur;
         machineFreeAt[u][m] = Infinity;
-        busyNow[u]++;
-        evQueue.push({ t: now + dur, u, mIdx: m, item, seg0: now, rw: false, checked: false });
+        evQueue.push({ t: now + dur, u, mIdx: m, item, seg0: now });
       } else {
         const canKit = ins.every(edge => bufQueues[edge.key].length > 0);
         if (!canKit) break;
@@ -1517,15 +1822,13 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
         startedCount[u]++;
         const dur = sampleEmpirical(st.samples, st.mult);
         const enterSysAt = Math.min(...consumed.map(it => it.enterSysAt));
-        const hasDef = consumed.some(it => it.def);
         const mergedGantt = [];
         consumed.forEach(it => it.gantt.forEach(g => mergedGantt.push(g)));
         mergedGantt.push({ station: u, start: now, end: now + dur });
-        const item = { id: `P${String(startedCount[u]).padStart(2, "0")}`, enterSysAt, def: hasDef, gantt: mergedGantt };
+        const item = { id: `P${String(startedCount[u]).padStart(2, "0")}`, enterSysAt, gantt: mergedGantt };
         machineBusyTime[u] += dur;
         machineFreeAt[u][m] = Infinity;
-        busyNow[u]++;
-        evQueue.push({ t: now + dur, u, mIdx: m, item, seg0: now, rw: false, checked: false });
+        evQueue.push({ t: now + dur, u, mIdx: m, item, seg0: now });
         ins.forEach(edge => tryUnblockStation(edge.from, now));
       }
     }
@@ -1552,14 +1855,14 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
       machineBlockTime[u] += Math.max(0, now - blk.doneAt);
       machineFreeAt[u][blk.mIdx] = now;
       bufQueues[targetEdge.key].push(blk.item);
-      if (mv) mv.push({ t: now, key: targetEdge.key, def: blk.item.def });
+      if (mv) mv.push({ t: now, key: targetEdge.key, pid: blk.item.id });
       tryStartStation(targetEdge.to, now);
       tryStartStation(u, now);
     }
   }
 
   for (let i = stIds.length - 1; i >= 0; i--) tryStartStation(stIds[i], 0);
-  snap(0);
+  captureSnap(0);
 
   let guard = 0;
   while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 300000) {
@@ -1568,41 +1871,15 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
     const now = ev.t;
     integrateTo(now);
 
-    const { u, mIdx, item } = ev;
-    if (svc) svc.push({ u, mIdx, t0: ev.seg0, t1: now, rw: ev.rw, def: item.def });
+    const { u, mIdx, item, seg0 } = ev;
+    doneCountBySt[u]++;
+    if (svc) svc.push({ u, mIdx, t0: seg0, t1: now, pid: item.id });
 
-    // Quality / AI early detection check
-    if (!ev.checked && defectRate > 0) {
-      const effP = defectRate * (aiOn ? (1 - aiPrevent) : 1);
-      if (Math.random() < effP) {
-        if (aiOn && Math.random() < aiDetect) {
-          reworkCount[u]++;
-          carbonRework += (stationReworkCarbon[u] ?? (chairCarbon / Math.max(1, stIds.length) * 0.3));
-          const rwDur = sampleEmpirical(stMap[u].samples, stMap[u].mult) * 0.5;
-          machineBusyTime[u] += rwDur;
-          evQueue.push({ t: now + rwDur, u, mIdx, item, seg0: now, rw: true, checked: true });
-          snap(now);
-          continue;
-        } else {
-          item.def = true;
-        }
-      }
-    }
-
-    busyNow[u] = Math.max(0, busyNow[u] - 1);
     const outs = outEdges[u];
-
     if (outs.length === 0) {
       item.doneAt = now;
       finishedItems.push(item);
-      let outKind = "good";
-      if (item.def) {
-        if (Math.random() < qcDetect) { scrapCount++; carbonScrap += chairCarbon; outKind = "scrap"; }
-        else { escCount++; outKind = "esc"; }
-      } else {
-        goodCount++;
-      }
-      if (mv) mv.push({ t: now, out: outKind, u });
+      if (mv) mv.push({ t: now, out: true, u, pid: item.id });
       machineFreeAt[u][mIdx] = now;
       tryStartStation(u, now);
     } else {
@@ -1610,14 +1887,14 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
       if (targetEdge) {
         machineFreeAt[u][mIdx] = now;
         bufQueues[targetEdge.key].push(item);
-        if (mv) mv.push({ t: now, key: targetEdge.key, def: item.def });
+        if (mv) mv.push({ t: now, key: targetEdge.key, pid: item.id });
         tryStartStation(targetEdge.to, now);
         tryStartStation(u, now);
       } else {
         blockedQueue[u].push({ item, mIdx, doneAt: now });
       }
     }
-    snap(now);
+    captureSnap(now);
   }
 
   const totalTime = Math.max(0.001, lastT);
@@ -1626,7 +1903,6 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
   const lastDone = doneCount > 0 ? finishedItems[doneCount - 1].doneAt : totalTime;
   const ct1 = doneCount >= 2 ? (lastDone - firstDone) / (doneCount - 1) : totalTime / Math.max(1, doneCount);
   const throughputHr = 3600 / ct1;
-  const goodThroughputHr = doneCount > 0 ? throughputHr * (goodCount / doneCount) : 0;
   const avgBufWip = bufArea / totalTime;
   const avgLead = doneCount > 0 ? finishedItems.reduce((s, it) => s + (it.doneAt - it.enterSysAt), 0) / doneCount : 0;
   const totalMachineCap = stationConfigs.reduce((s, st) => s + st.machines * totalTime, 0);
@@ -1635,41 +1911,24 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
   const procPct = (totalBusy / totalMachineCap) * 100;
   const blockPct = (totalBlock / totalMachineCap) * 100;
   const starvPct = Math.max(0, 100 - procPct - blockPct);
-  const stationStarv = {};
-  stIds.forEach(id => {
-    const capS = stMap[id].machines * totalTime;
-    stationStarv[id] = Math.max(0, (1 - (machineBusyTime[id] + machineBlockTime[id]) / capS) * 100);
-  });
 
   return {
-    totalTime, doneCount, goodCount, scrapCount, escCount,
-    ct1, throughputHr, goodThroughputHr, avgBufWip, avgLead,
-    procPct, blockPct, starvPct, stationStarv,
-    carbonScrap, carbonRework, carbonTotal: carbonScrap + carbonRework,
-    reworkTotal: stIds.reduce((s, id) => s + reworkCount[id], 0),
-    sampleItems: finishedItems.slice(0, 8),
-    rec, svc, mv
+    totalTime, doneCount, ct1, throughputHr, avgBufWip, avgLead,
+    procPct, blockPct, starvPct, sampleItems: finishedItems.slice(0, 8),
+    rec, svc, mv, stationConfigs, bufferCap: cap === Infinity ? 0 : cap
   };
 }
 
-function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf, bufCap, opts = {}) {
-  const acc = {
-    totalTime: 0, ct1: 0, throughputHr: 0, goodThroughputHr: 0, avgBufWip: 0, avgLead: 0,
-    procPct: 0, blockPct: 0, starvPct: 0, goodCount: 0, scrapCount: 0, escCount: 0,
-    carbonScrap: 0, carbonRework: 0, carbonTotal: 0, reworkTotal: 0
-  };
+function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf, bufCap) {
+  const acc = { totalTime: 0, ct1: 0, throughputHr: 0, avgBufWip: 0, avgLead: 0, procPct: 0, blockPct: 0, starvPct: 0 };
   let firstRunGantt = [];
-  const starvAcc = {};
-  stationConfigs.forEach(s => starvAcc[s.id] = 0);
   for (let r = 0; r < reps; r++) {
-    const res = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap, opts);
+    const res = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap);
     if (r === 0) firstRunGantt = res.sampleItems;
-    Object.keys(acc).forEach(k => acc[k] += (res[k] || 0));
-    Object.keys(starvAcc).forEach(id => starvAcc[id] += (res.stationStarv[id] || 0));
+    Object.keys(acc).forEach(k => acc[k] += res[k]);
   }
   Object.keys(acc).forEach(k => acc[k] /= reps);
-  Object.keys(starvAcc).forEach(id => starvAcc[id] /= reps);
-  return { ...acc, stationStarv: starvAcc, firstRunGantt };
+  return { ...acc, firstRunGantt };
 }
 
 // === 6. Rendering ===
@@ -1737,7 +1996,7 @@ function renderCrossGroupTable(results) {
   `;
 }
 
-function renderDetailViews(res) {
+function renderDetailViews(res, isSilentPoll = false) {
   app.lastDetailResult = res;
   if (!res) return;
   document.getElementById("dashboard").classList.remove("hidden");
@@ -1790,6 +2049,7 @@ function renderDetailViews(res) {
   document.getElementById("topoGroupLabel").textContent = `${res.group} · ${roundLabel(res.round)}`;
   document.getElementById("topoTypeBadge").textContent = `架構識別：${res.topologyLabel}`;
   renderDagFlowDiagram(res);
+  syncLiveShadowPanel(res, isSilentPoll);
 
   // CT Bar Chart
   destroyChart("ctBarChart");
@@ -1981,9 +2241,567 @@ function renderDetailViews(res) {
     </tbody>
   `;
 
-  renderEmpiricalAndWhatIf(res);
+  if (!isSilentPoll || !app.latestScenarios) renderEmpiricalAndWhatIf(res);
 }
 
+
+
+// === 6A. Live 2D Digital Shadow Engine (Real-Time Supabase Polling + 1:1 Real-Data Replay) ===
+const LIVE2D = {
+  res: null, pos: {}, cols: [],
+  tickTimer: null,
+  // Real-Data Replay state
+  replayPlaying: false, replayAnimId: null, replayT0: 0, replayFt: 0,
+  replayData: null,
+  // Smooth transit capsules triggered when a real live poll detects a completion!
+  liveTransits: [] // { from, to, out, pid, startedAt }
+};
+
+function computeDagGridForLive(res) {
+  const ids = res.stations.map(s => s.station_id);
+  const preds = {}, succs = {};
+  ids.forEach(id => { preds[id] = []; succs[id] = []; });
+  res.edges.forEach(e => { if (preds[e.to] && succs[e.from]) { preds[e.to].push(e.from); succs[e.from].push(e.to); } });
+  const inDeg = {}, depth = {};
+  ids.forEach(id => { inDeg[id] = preds[id].length; depth[id] = 0; });
+  const q = ids.filter(id => inDeg[id] === 0);
+  while (q.length) {
+    q.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const u = q.shift();
+    succs[u].forEach(v => {
+      depth[v] = Math.max(depth[v], depth[u] + 1);
+      if (--inDeg[v] === 0) q.push(v);
+    });
+  }
+  const maxC = Math.max(0, ...Object.values(depth));
+  const cols = Array.from({ length: maxC + 1 }, () => []);
+  ids.forEach(id => cols[depth[id]].push(id));
+  cols.forEach(c => c.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
+  const pos = {};
+  cols.forEach((col, cIdx) => {
+    col.forEach((id, rIdx) => { pos[id] = { c: cIdx, r: rIdx, n: col.length }; });
+  });
+  return { cols, pos, preds, succs };
+}
+
+function buildRealReplayTimeline(res) {
+  // Construct 1:1 replay timeline from actual TA1 validEvents (using real startMs/finishMs!)
+  const startMs = res.lineStartMs;
+  const totalSec = res.totalObsSec;
+  const buffers = res.buffers;
+  const bufQueues = {};
+  buffers.forEach(b => {
+    bufQueues[b] = [];
+    const initN = (res.initBufByEdge && res.initBufByEdge[b]) || 0;
+    for (let k = 0; k < initN; k++) bufQueues[b].push(`B${k + 1}`);
+  });
+
+  const svcBySt = {};
+  res.stations.forEach(s => { svcBySt[s.station_id] = []; });
+  const rawEvs = [];
+
+  res.validEvents.forEach(ev => {
+    const sSec = Math.max(0, (ev.startMs - startMs) / 1000);
+    const fSec = Math.max(sSec + 0.05, (ev.finishMs - startMs) / 1000);
+    const shortPid = String(ev.product_id || "").replace(/^TEST\d*-/i, "");
+    svcBySt[ev.station_id].push({ t0: sSec, t1: fSec, pid: shortPid });
+    rawEvs.push({ t: sSec, kind: "START", st: ev.station_id, pid: shortPid });
+    rawEvs.push({ t: fSec, kind: "FINISH", st: ev.station_id, pid: shortPid });
+  });
+  Object.values(svcBySt).forEach(arr => arr.sort((a, b) => a.t0 - b.t0));
+
+  rawEvs.sort((a, b) => a.t !== b.t ? a.t - b.t : (a.kind === "FINISH" ? -1 : 1));
+
+  const doneCnt = {};
+  res.stations.forEach(s => { doneCnt[s.station_id] = 0; });
+  let outDone = 0;
+  const rec = [];
+  const mv = [];
+
+  const pushSnap = t => {
+    const qSnap = {};
+    buffers.forEach(b => { qSnap[b] = bufQueues[b].slice(); });
+    rec.push({ t, q: qSnap, done: { ...doneCnt }, out: outDone });
+  };
+  pushSnap(0);
+
+  rawEvs.forEach(ev => {
+    if (ev.kind === "START") {
+      res.edges.forEach(e => {
+        if (e.to === ev.st) {
+          const bk = `${e.from}_${e.to}`;
+          if (bufQueues[bk] && bufQueues[bk].length > 0) bufQueues[bk].shift();
+        }
+      });
+    } else {
+      doneCnt[ev.st] = (doneCnt[ev.st] || 0) + 1;
+      const outs = res.edges.filter(e => e.from === ev.st);
+      if (outs.length === 0) {
+        outDone++;
+        mv.push({ t: ev.t, out: true, u: ev.st, pid: ev.pid });
+      } else {
+        outs.forEach(e => {
+          const bk = `${e.from}_${e.to}`;
+          bufQueues[bk].push(ev.pid);
+          mv.push({ t: ev.t, key: bk, pid: ev.pid });
+        });
+      }
+    }
+    pushSnap(ev.t);
+  });
+
+  return { totalSec, rec, svcBySt, mv };
+}
+
+function syncLiveShadowPanel(res, isSilentPoll = false) {
+  if (!res) return;
+
+  // Detect state transitions between polls to fire live gliding capsules & toast!
+  if (isSilentPoll && LIVE2D.res && LIVE2D.res.group === res.group && LIVE2D.res.round === res.round) {
+    const now = performance.now();
+    res.stations.forEach(s => {
+      const id = s.station_id;
+      const prev = app.prevLiveStateBySt[id];
+      const cur = res.liveStationState[id];
+      if (!prev || !cur) return;
+      if (cur.doneCount > prev.doneCount) {
+        const latestEv = res.validEvents.filter(e => e.station_id === id).sort((a, b) => b.finishMs - a.finishMs)[0];
+        const shortPid = latestEv ? String(latestEv.product_id || "").replace(/^TEST\d*-/i, "") : `P${cur.doneCount}`;
+        const outs = res.edges.filter(e => e.from === id);
+        if (outs.length === 0) {
+          LIVE2D.liveTransits.push({ out: true, u: id, pid: shortPid, startedAt: now });
+          showLiveToast(`✅ ${id} 成品完工：${shortPid}（累計 ${res.outputCount} 件）`);
+        } else {
+          outs.forEach(e => LIVE2D.liveTransits.push({ key: `${e.from}_${e.to}`, pid: shortPid, startedAt: now }));
+          showLiveToast(`✅ ${id} 完工 ${shortPid} ➔ 送入 ${outs.map(o => o.to).join("、")}`);
+        }
+      } else if (cur.status === "ACTIVE" && prev.status !== "ACTIVE" && cur.activeEvent) {
+        const shortPid = String(cur.activeEvent.product_id || "").replace(/^TEST\d*-/i, "");
+        showLiveToast(`🟢 ${id} 開始作業：${shortPid}`);
+      }
+    });
+  }
+
+  // Record snapshot for next poll comparison
+  app.prevLiveStateBySt = {};
+  res.stations.forEach(s => {
+    const st = res.liveStationState[s.station_id];
+    app.prevLiveStateBySt[s.station_id] = { status: st.status, doneCount: st.doneCount };
+  });
+
+  LIVE2D.res = res;
+  const grid = computeDagGridForLive(res);
+  LIVE2D.cols = grid.cols;
+  LIVE2D.pos = grid.pos;
+  LIVE2D.replayData = buildRealReplayTimeline(res);
+
+  const maxRows = Math.max(1, ...grid.cols.map(c => c.length));
+  const box = document.getElementById("liveShadowBox");
+  if (box) {
+    box.style.height = Math.max(330, maxRows * 116 + 44) + "px";
+    box.style.minWidth = Math.max(700, grid.cols.length * 210 + 140) + "px";
+  }
+
+  applyTopoModeVisibility(isSilentPoll);
+}
+
+function applyTopoModeVisibility(isSilentPoll = false) {
+  const mode = app.topoMode || "live2d";
+  const liveWrap = document.getElementById("liveShadowWrap");
+  const staticWrap = document.getElementById("staticDagWrap");
+  const repBar = document.getElementById("liveReplayBar");
+
+  if (mode === "static") {
+    liveWrap.classList.add("hidden");
+    staticWrap.classList.remove("hidden");
+    stopLiveTicker();
+    setLiveReplayPlay(false);
+    return;
+  }
+
+  liveWrap.classList.remove("hidden");
+  staticWrap.classList.add("hidden");
+
+  if (mode === "replay2d") {
+    repBar.classList.remove("hidden");
+    stopLiveTicker();
+    if (!isSilentPoll) {
+      const sl = document.getElementById("liveRepSlider");
+      if (sl) sl.value = "0";
+      drawLiveShadowCanvas("replay", 0);
+      setLiveReplayPlay(true);
+    }
+  } else {
+    repBar.classList.add("hidden");
+    setLiveReplayPlay(false);
+    drawLiveShadowCanvas("live", 0);
+    startLiveTicker();
+  }
+}
+
+function startLiveTicker() {
+  if (LIVE2D.tickTimer) return;
+  // Smooth 10fps tick for live elapsed stopwatch rings, pulsing guide rails & gliding transits
+  LIVE2D.tickTimer = setInterval(() => {
+    if (app.topoMode !== "live2d" || !LIVE2D.res || document.hidden) return;
+    if (!document.getElementById("tab-compare")?.classList.contains("active")) return;
+    drawLiveShadowCanvas("live", 0);
+  }, 120);
+}
+
+function stopLiveTicker() {
+  if (LIVE2D.tickTimer) { clearInterval(LIVE2D.tickTimer); LIVE2D.tickTimer = null; }
+}
+
+function setLiveReplayPlay(on) {
+  LIVE2D.replayPlaying = on;
+  const btn = document.getElementById("liveRepPlayBtn");
+  if (btn) btn.textContent = on ? "⏸ 暫停" : "▶ 播放";
+  if (LIVE2D.replayAnimId) { cancelAnimationFrame(LIVE2D.replayAnimId); LIVE2D.replayAnimId = null; }
+  if (on && LIVE2D.replayData) {
+    const sl = document.getElementById("liveRepSlider");
+    if (sl && Number(sl.value) >= 1000) sl.value = "0";
+    LIVE2D.replayT0 = performance.now();
+    LIVE2D.replayFt = LIVE2D.replayData.totalSec * (Number(sl?.value || 0) / 1000);
+    const loop = now => {
+      if (!LIVE2D.replayPlaying || !LIVE2D.replayData) return;
+      const spd = Number(document.getElementById("liveRepSpeedSel")?.value) || 5;
+      const curT = Math.min(LIVE2D.replayData.totalSec, LIVE2D.replayFt + ((now - LIVE2D.replayT0) / 1000) * spd);
+      const slEl = document.getElementById("liveRepSlider");
+      if (slEl) slEl.value = String(Math.round((curT / LIVE2D.replayData.totalSec) * 1000));
+      drawLiveShadowCanvas("replay", curT);
+      if (curT >= LIVE2D.replayData.totalSec) { setLiveReplayPlay(false); return; }
+      LIVE2D.replayAnimId = requestAnimationFrame(loop);
+    };
+    LIVE2D.replayAnimId = requestAnimationFrame(loop);
+  }
+}
+
+function drawLiveShadowCanvas(mode, replayT) {
+  const cv = document.getElementById("liveShadowCanvas");
+  const res = LIVE2D.res;
+  if (!cv || !res) return;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (W < 20 || H < 20) return;
+
+  const dp = window.devicePixelRatio || 1;
+  cv.width = W * dp; cv.height = H * dp;
+  const g = cv.getContext("2d");
+  g.scale(dp, dp);
+
+  const nowMs = Date.now();
+  const perfNow = performance.now();
+  const animPhase = (perfNow / 1800) % 1;
+
+  // Determine frame state depending on Live vs Replay mode
+  const isReplay = mode === "replay" && LIVE2D.replayData;
+  const rep = LIVE2D.replayData;
+  const repSnap = isReplay ? rep.rec[Math.max(0, bSearchLE(rep.rec, replayT))] : null;
+
+  // Update header live status summary strip
+  const badgeEl = document.getElementById("liveStateBadge");
+  const sumEl = document.getElementById("liveActiveSummary");
+  if (isReplay) {
+    if (badgeEl) { badgeEl.className = "live-badge replay"; badgeEl.textContent = "▶ 實測過程 1:1 重播"; }
+    if (sumEl) sumEl.textContent = `依 Supabase 真實刷卡時間戳記重播（累計 ${fmtClockMMSS(replayT)} / ${fmtClockMMSS(rep.totalSec)}）`;
+  } else {
+    const activeList = res.activeEvents || [];
+    const curBufTot = Object.values(res.liveBufNow || {}).reduce((a, b) => a + b, 0);
+    if (activeList.length > 0) {
+      if (badgeEl) { badgeEl.className = "live-badge active"; badgeEl.innerHTML = `<span class="dot live-pulse"></span> 即時生產中`; }
+      if (sumEl) {
+        sumEl.innerHTML = `作業中：<strong>${activeList.map(ev => `${ev.station_id} (${Math.max(0, (nowMs - ev.startMs) / 1000).toFixed(1)}s)`).join("、")}</strong>｜即時緩衝：<strong>${curBufTot} 件</strong>｜已完工：<strong>${res.outputCount} 件</strong>`;
+      }
+    } else {
+      if (badgeEl) { badgeEl.className = "live-badge idle"; badgeEl.textContent = app.autoSync ? "📡 即時監聽中（3s）" : "⏸ 已暫停輪詢"; }
+      if (sumEl) sumEl.innerHTML = `目前無進行中刷卡｜本場已完工 <strong>${res.outputCount} 件</strong>｜站間緩衝 <strong>${curBufTot} 件</strong>（可點右上角「▶ 重播本場實測」觀看歷史動態）`;
+    }
+  }
+
+  // 1. Bright Architectural Blueprint Background
+  g.fillStyle = "#f8fafc";
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = "#cbd5e1";
+  for (let x = 16; x < W; x += 22) {
+    for (let y = 16; y < H; y += 22) g.fillRect(x, y, 1.5, 1.5);
+  }
+
+  const L = 58, Rpad = 96, nCols = LIVE2D.cols.length || 1;
+  const cw = (W - L - Rpad) / nCols;
+  const maxRows = Math.max(1, ...LIVE2D.cols.map(c => c.length));
+  const bw = Math.min(144, cw * 0.66);
+  const bh = Math.min(96, (H - 36) / maxRows - 16);
+
+  const X = id => L + LIVE2D.pos[id].c * cw + cw / 2;
+  const Y = id => { const p = LIVE2D.pos[id]; return 20 + (H - 40) * (p.r + 0.5) / p.n; };
+
+  const bezPt = (x1, y1, x2, y2, u) => {
+    const mx = (x1 + x2) / 2, a = 1 - u;
+    return [
+      a * a * a * x1 + 3 * a * a * u * mx + 3 * a * u * u * mx + u * u * u * x2,
+      a * a * a * y1 + 3 * a * a * u * y1 + 3 * a * u * u * y2 + u * u * u * y2
+    ];
+  };
+
+  const drawPill = (x, y, pid, scale = 1) => {
+    const pw = 34 * scale, ph = 15 * scale;
+    g.fillStyle = pillColor(pid);
+    g.beginPath(); g.roundRect(x - pw / 2, y - ph / 2, pw, ph, ph / 2); g.fill();
+    g.fillStyle = "#ffffff";
+    g.font = `800 ${Math.round(9 * scale)}px system-ui,sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(pid, x, y + 0.5);
+  };
+
+  const drawGuideRail = (x1, y1, x2, y2, stateCol, pulseOn) => {
+    g.lineCap = "round";
+    g.strokeStyle = "#e2e8f0";
+    g.lineWidth = 8;
+    g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
+    g.strokeStyle = stateCol;
+    g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
+    if (pulseOn) {
+      const [px, py] = bezPt(x1, y1, x2, y2, animPhase);
+      g.fillStyle = stateCol;
+      g.beginPath(); g.arc(px, py, 3.4, 0, Math.PI * 2); g.fill();
+    }
+  };
+
+  // 2. Left Raw Material Dock
+  const srcs = res.stations.map(s => s.station_id).filter(id => !res.edges.some(e => e.to === id));
+  g.fillStyle = "#eff6ff"; g.strokeStyle = "#93c5fd"; g.lineWidth = 1.6;
+  g.beginPath(); g.roundRect(10, 26, 36, H - 52, 10); g.fill(); g.stroke();
+  g.save();
+  g.translate(28, H / 2);
+  g.rotate(-Math.PI / 2);
+  g.fillStyle = "#1e40af"; g.font = "800 11px system-ui,sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("原料供應", 0, 0);
+  g.restore();
+
+  srcs.forEach(id => {
+    const activeSrc = isReplay
+      ? (rep.svcBySt[id] || []).some(s => replayT >= s.t0 && replayT < s.t1)
+      : (res.liveStationState[id]?.status === "ACTIVE");
+    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), activeSrc ? "#16a34a" : "#60a5fa", activeSrc);
+  });
+
+  // 3. Inter-Station Rails & Live Kanban Buffer Trays
+  res.edges.forEach(e => {
+    const x1 = X(e.from) + bw / 2, y1 = Y(e.from), x2 = X(e.to) - bw / 2, y2 = Y(e.to);
+    const bk = `${e.from}_${e.to}`;
+    const lim = (res.wipLimits && res.wipLimits[e.to]) || 0;
+    const qItems = isReplay ? (repSnap.q[bk] || []) : Array.from({ length: res.liveBufNow[bk] || 0 }, (_, k) => `#${k + 1}`);
+    const qLen = qItems.length;
+    const isFull = lim > 0 && qLen >= lim;
+    const toActive = isReplay
+      ? (rep.svcBySt[e.to] || []).some(s => replayT >= s.t0 && replayT < s.t1)
+      : (res.liveStationState[e.to]?.status === "ACTIVE");
+    const railCol = isFull ? "#7c3aed" : (qLen >= 2 ? "#d97706" : (toActive ? "#16a34a" : "#64748b"));
+
+    drawGuideRail(x1, y1, x2, y2, railCol, toActive || qLen > 0);
+
+    const inCnt = res.edges.filter(x => x.to === e.to).length;
+    const [mx, my] = bezPt(x1, y1, x2, y2, inCnt > 1 ? 0.36 : 0.5);
+
+    const tw = 48, th = 30;
+    g.fillStyle = isFull ? "#faf5ff" : (qLen > 0 ? "#fffbeb" : "#ffffff");
+    g.strokeStyle = isFull ? "#7c3aed" : (qLen > 0 ? "#f59e0b" : "#cbd5e1");
+    g.lineWidth = isFull ? 2 : 1.4;
+    g.beginPath(); g.roundRect(mx - tw / 2, my - th / 2, tw, th, 8); g.fill(); g.stroke();
+
+    if (qLen > 0) {
+      if (isReplay) {
+        const show = qItems.slice(0, 2);
+        show.forEach((pid, idx) => drawPill(mx, my - (show.length === 1 ? 0 : (idx === 0 ? 6 : -6)), pid, 0.78));
+      } else {
+        g.fillStyle = isFull ? "#6d28d9" : "#b45309";
+        g.font = "900 13px system-ui,sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(`${qLen} 件`, mx, my);
+      }
+    } else {
+      g.fillStyle = "#94a3b8"; g.font = "700 9px system-ui,sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("空槽", mx, my);
+    }
+
+    const capTxt = lim > 0 ? `${qLen}/${lim}` : (isReplay ? `${qLen} 件` : "即時 WIP");
+    g.fillStyle = isFull ? "#6d28d9" : (qLen > 0 ? "#b45309" : "#64748b");
+    g.font = "800 9px system-ui,sans-serif";
+    g.fillText(capTxt, mx, my + th / 2 + 9);
+  });
+
+  // 4. Gliding Product Capsules (Replay transitions OR Live poll completion transitions!)
+  if (isReplay) {
+    const transitDur = Math.max(1.2, Math.min(4.5, (res.bottleneck.avgProc || 15) * 0.16));
+    const MV = rep.mv || [];
+    for (let i = Math.max(0, bSearchLE(MV, replayT - transitDur)); i < MV.length && MV[i].t <= replayT; i++) {
+      const m = MV[i], u = (replayT - m.t) / transitDur;
+      if (u < 0 || u > 1) continue;
+      if (m.key) {
+        const [frm, to] = m.key.split("_");
+        if (!LIVE2D.pos[frm] || !LIVE2D.pos[to]) continue;
+        const inCnt = res.edges.filter(x => x.to === to).length;
+        const [px, py] = bezPt(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), (inCnt > 1 ? 0.36 : 0.5) * u);
+        drawPill(px, py - 10, m.pid, 0.85);
+      } else if (m.out && LIVE2D.pos[m.u]) {
+        const x1 = X(m.u) + bw / 2, y1 = Y(m.u), ox = W - Rpad / 2;
+        drawPill(x1 + (ox - 36 - x1) * u, y1 + (H / 2 - y1) * u, m.pid, 0.9);
+      }
+    }
+  } else {
+    LIVE2D.liveTransits = LIVE2D.liveTransits.filter(tr => perfNow - tr.startedAt < 1800);
+    LIVE2D.liveTransits.forEach(tr => {
+      const u = Math.min(1, (perfNow - tr.startedAt) / 1800);
+      if (tr.key) {
+        const [frm, to] = tr.key.split("_");
+        if (!LIVE2D.pos[frm] || !LIVE2D.pos[to]) return;
+        const inCnt = res.edges.filter(x => x.to === to).length;
+        const [px, py] = bezPt(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), (inCnt > 1 ? 0.36 : 0.5) * u);
+        drawPill(px, py - 10, tr.pid, 0.9);
+      } else if (tr.out && LIVE2D.pos[tr.u]) {
+        const x1 = X(tr.u) + bw / 2, y1 = Y(tr.u), ox = W - Rpad / 2;
+        drawPill(x1 + (ox - 36 - x1) * u, y1 + (H / 2 - y1) * u, tr.pid, 0.95);
+      }
+    });
+  }
+
+  // 5. Station Blueprint Cards with Live Circular Progress Rings
+  const bnId = res.bottleneck.station_id;
+  res.stations.forEach(s => {
+    const id = s.station_id;
+    const cx = X(id), cy = Y(id), x = cx - bw / 2, y = cy - bh / 2;
+    const isBn = id === bnId;
+    const avgCT = s.avgProc > 0 ? s.avgProc : 20;
+
+    let stStatus = "READY", activePid = "", elapsedSec = 0, prog = 0, doneNum = s.count;
+    if (isReplay) {
+      doneNum = repSnap.done[id] || 0;
+      const segs = rep.svcBySt[id] || [];
+      const ix = bSearchLE(segs, replayT, "t0");
+      const cur = ix >= 0 && replayT < segs[ix].t1 ? segs[ix] : null;
+      if (cur) {
+        stStatus = "ACTIVE";
+        activePid = cur.pid;
+        elapsedSec = replayT - cur.t0;
+        prog = Math.min(1, elapsedSec / Math.max(0.05, cur.t1 - cur.t0));
+      } else {
+        const ins = res.edges.filter(e => e.to === id);
+        const starved = ins.length > 0 && ins.some(e => (repSnap.q[`${e.from}_${e.to}`] || []).length === 0);
+        stStatus = replayT >= rep.totalSec - 0.05 ? "DONE" : (starved ? "STARVED" : "READY");
+      }
+    } else {
+      const ls = res.liveStationState[id];
+      doneNum = ls.doneCount;
+      stStatus = ls.status;
+      if (ls.status === "ACTIVE" && ls.activeEvent) {
+        activePid = String(ls.activeEvent.product_id || "").replace(/^TEST\d*-/i, "");
+        elapsedSec = Math.max(0, (nowMs - ls.activeEvent.startMs) / 1000);
+        prog = Math.min(1, elapsedSec / avgCT);
+      }
+    }
+
+    const isOvertime = stStatus === "ACTIVE" && !isReplay && elapsedSec > avgCT * 1.4;
+    const borderCol = stStatus === "ACTIVE"
+      ? (isOvertime ? "#dc2626" : "#16a34a")
+      : (stStatus === "BLOCKED" ? "#7c3aed" : (isBn ? "#dc2626" : (stStatus === "STARVED" ? "#d97706" : "#2563eb")));
+    const hdrBg = stStatus === "ACTIVE"
+      ? (isOvertime ? "#fef2f2" : "#dcfce7")
+      : (stStatus === "BLOCKED" ? "#f3e8ff" : (isBn ? "#fef2f2" : (stStatus === "STARVED" ? "#fffbeb" : "#eff6ff")));
+
+    g.save();
+    g.shadowColor = stStatus === "ACTIVE" ? "rgba(22, 163, 74, 0.22)" : "rgba(15, 23, 42, 0.08)";
+    g.shadowBlur = stStatus === "ACTIVE" ? 14 : 9;
+    g.shadowOffsetY = 3;
+    g.fillStyle = "#ffffff";
+    g.strokeStyle = borderCol;
+    g.lineWidth = (stStatus === "ACTIVE" || isBn) ? 2.4 : 1.6;
+    g.beginPath(); g.roundRect(x, y, bw, bh, 12); g.fill(); g.stroke();
+    g.restore();
+
+    // Header strip
+    g.fillStyle = hdrBg;
+    g.beginPath(); g.roundRect(x + 1, y + 1, bw - 2, 22, [11, 11, 0, 0]); g.fill();
+
+    g.fillStyle = "#0f172a"; g.font = "800 11px system-ui,sans-serif";
+    g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(id + (isBn ? " ★瓶頸" : ""), x + 8, y + 12);
+
+    const statusLbl = stStatus === "ACTIVE"
+      ? (isOvertime ? "超時作業" : "作業中")
+      : (stStatus === "BLOCKED" ? "阻塞" : (stStatus === "STARVED" ? "等料中" : (stStatus === "DONE" ? "完工" : "待命")));
+    g.fillStyle = borderCol; g.font = "800 9.5px system-ui,sans-serif";
+    g.textAlign = "right";
+    g.fillText(statusLbl, x + bw - 8, y + 12);
+
+    // Center Radial Progress Ring + Live Timer / Avg CT
+    const ringX = x + 36, ringY = y + 23 + (bh - 36) / 2, radius = Math.min(20, (bh - 42) / 2);
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 4.5;
+    g.beginPath(); g.arc(ringX, ringY, radius, 0, Math.PI * 2); g.stroke();
+
+    if (stStatus === "ACTIVE") {
+      g.strokeStyle = isOvertime ? "#dc2626" : "#16a34a";
+      g.lineWidth = 4.5; g.lineCap = "round";
+      g.beginPath(); g.arc(ringX, ringY, radius, -Math.PI / 2, -Math.PI / 2 + Math.max(0.08, prog) * Math.PI * 2); g.stroke();
+      drawPill(ringX, ringY, activePid || "RUN", 0.78);
+    } else {
+      g.fillStyle = borderCol;
+      g.font = "800 10px system-ui,sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(stStatus === "STARVED" ? "缺料" : (stStatus === "BLOCKED" ? "滿載" : "OK"), ringX, ringY);
+    }
+
+    // Right side telemetry text inside station card
+    const tx = x + 64;
+    g.textAlign = "left"; g.textBaseline = "middle";
+    if (stStatus === "ACTIVE") {
+      g.fillStyle = isOvertime ? "#dc2626" : "#15803d";
+      g.font = "900 13px system-ui,sans-serif";
+      g.fillText(`${elapsedSec.toFixed(1)}s`, tx, ringY - 8);
+      g.fillStyle = "#64748b";
+      g.font = "700 9.5px system-ui,sans-serif";
+      g.fillText(`均值 ${fmt(s.avgProc, 1)}s`, tx, ringY + 8);
+    } else {
+      g.fillStyle = "#0f172a";
+      g.font = "800 12.5px system-ui,sans-serif";
+      g.fillText(`${fmt(s.avgProc, 1)}s`, tx, ringY - 8);
+      g.fillStyle = "#64748b";
+      g.font = "700 9.5px system-ui,sans-serif";
+      g.fillText(`加工 ${fmt(s.procPct, 0)}%`, tx, ringY + 8);
+    }
+
+    // Footer counter
+    g.fillStyle = "#64748b"; g.font = "700 9.5px system-ui,sans-serif";
+    g.textAlign = "center";
+    g.fillText(s.isTerminal ? `累計成品：${doneNum} 件` : `累計完工：${doneNum} 件`, cx, y + bh - 8);
+  });
+
+  // 6. Right Finished Goods Dock
+  const ox = W - Rpad / 2;
+  const outTotal = isReplay ? repSnap.out : res.outputCount;
+  res.terminalIds.forEach(tid => {
+    if (!LIVE2D.pos[tid]) return;
+    drawGuideRail(X(tid) + bw / 2, Y(tid), ox - 36, H / 2, "#16a34a", outTotal > 0);
+  });
+  g.fillStyle = "#f0fdf4"; g.strokeStyle = "#16a34a"; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(ox - 36, H / 2 - 34, 72, 68, 12); g.fill(); g.stroke();
+  g.fillStyle = "#15803d"; g.font = "900 24px system-ui,sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(outTotal, ox, H / 2 - 7);
+  g.fillStyle = "#166534"; g.font = "700 10.5px system-ui,sans-serif";
+  g.fillText("成品入庫", ox, H / 2 + 16);
+
+  // Replay bar updates
+  if (isReplay) {
+    const curBufSum = Object.values(repSnap.q).reduce((a, arr) => a + arr.length, 0);
+    const clk = document.getElementById("liveRepClockTxt");
+    if (clk) clk.textContent = `⏱ ${fmtClockMMSS(replayT)} / ${fmtClockMMSS(rep.totalSec)}`;
+    const stt = document.getElementById("liveRepStatTxt");
+    if (stt) stt.textContent = `實測完工 ${repSnap.out} 件｜當下緩衝 ${curBufSum} 件`;
+  }
+}
 
 function renderDagFlowDiagram(res) {
   const container = document.getElementById("flowDiagram");
@@ -2291,26 +3109,42 @@ function renderWipCharts(res) {
 }
 
 
-// === 6B. Animated 2D Digital Twin Factory Canvas ===
-const FAC = { anim: null, playing: false, t0: 0, ft: 0, sim: null, pos: {}, cols: [], res: null, svcMap: {} };
+// === 6B. Original 2D Blueprint Flow Twin Animator (Radial Bays + Numbered Job Capsules + Kanban Trays) ===
+const FLOW2D = {
+  sim: null, res: null, pos: {}, cols: [], svcByBay: {},
+  playing: false, animId: null, t0: 0, ft: 0, scenarioMeta: null
+};
 
-function fmtMMSS(sec) {
+const PILL_PALETTE = ["#2563eb", "#0d9488", "#d97706", "#7c3aed", "#0284c7", "#e11d48", "#16a34a", "#4f46e5"];
+function pillColor(pid) {
+  const m = String(pid || "").match(/\d+/);
+  const n = m ? parseInt(m[0], 10) : 0;
+  return String(pid || "").startsWith("B") ? "#64748b" : PILL_PALETTE[n % PILL_PALETTE.length];
+}
+function fmtClockMMSS(sec) {
   sec = Math.max(0, Math.round(sec));
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
+function bSearchLE(arr, t, key = "t") {
+  let lo = 0, hi = arr.length - 1, ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid][key] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
 
-function buildFactorySimulation(res) {
-  if (!res) return;
-  FAC.res = res;
-  const aiOn = !!document.getElementById("facAiToggle")?.checked;
-  const numP = Math.min(30, Math.max(12, parseInt(document.getElementById("simNumProducts")?.value) || 20));
-  const defectRate = (parseFloat(document.getElementById("esgDefectRate")?.value) || 2.5) / 100;
-  const baseCfg = res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
-  FAC.sim = runSingleDES(baseCfg, res.edges, numP, 0, 0, {
-    record: true, defectRate, aiOn, aiDetect: 0.9, aiPrevent: 0.3, qcDetect: 0.8
-  });
+function buildFlowSimAnimation(res) {
+  if (!res || !app.latestScenarios || !app.latestScenarios.length) return;
+  const scIdx = Number(document.getElementById("flowSimScenario")?.value || 0);
+  const sc = app.latestScenarios[scIdx] || app.latestScenarios[0];
+  FLOW2D.res = res;
+  FLOW2D.scenarioMeta = sc;
 
-  // Compute DAG columns for Canvas layout
+  const animBatch = Math.min(24, Math.max(10, parseInt(document.getElementById("simNumProducts")?.value) || 20));
+  FLOW2D.sim = runSingleDES(sc.simCfg.stations, res.edges, animBatch, sc.simCfg.initBuf, sc.simCfg.bufCap, true);
+
+  // Compute DAG columns
   const ids = res.stations.map(s => s.station_id);
   const preds = {}, succs = {};
   ids.forEach(id => { preds[id] = []; succs[id] = []; });
@@ -2330,88 +3164,75 @@ function buildFactorySimulation(res) {
   const cols = Array.from({ length: maxC + 1 }, () => []);
   ids.forEach(id => cols[depth[id]].push(id));
   cols.forEach(c => c.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
-  FAC.cols = cols;
-  FAC.pos = {};
-  const maxRows = Math.max(1, ...cols.map(c => c.length));
-  const box = document.getElementById("facBox");
-  if (box) {
-    box.style.height = Math.max(300, maxRows * 110 + 50) + "px";
-    box.style.minWidth = Math.max(660, cols.length * 190 + 170) + "px";
-  }
+  FLOW2D.cols = cols;
+  FLOW2D.pos = {};
   cols.forEach((col, cIdx) => {
-    col.forEach((id, rIdx) => { FAC.pos[id] = { c: cIdx, r: rIdx, n: col.length, cols: cols.length }; });
+    col.forEach((id, rIdx) => { FLOW2D.pos[id] = { c: cIdx, r: rIdx, n: col.length }; });
   });
 
-  // Index service intervals by station
-  FAC.svcMap = {};
-  (FAC.sim.svc || []).forEach(s => { (FAC.svcMap[s.u] ??= []).push(s); });
-
-  const tl = document.getElementById("facTimeline");
-  if (tl) tl.value = "0";
-  drawFactoryAt(0);
-  setFactoryPlay(true);
-}
-
-function bSearch(arr, t, key = "t") {
-  let lo = 0, hi = arr.length - 1, ans = -1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (arr[mid][key] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  const maxRows = Math.max(1, ...cols.map(c => c.length));
+  const box = document.getElementById("flowSimBox");
+  if (box) {
+    box.style.height = Math.max(320, maxRows * 118 + 44) + "px";
+    box.style.minWidth = Math.max(700, cols.length * 210 + 140) + "px";
   }
-  return ans;
+
+  // Index service intervals by (station, machine bay)
+  FLOW2D.svcByBay = {};
+  (FLOW2D.sim.svc || []).forEach(seg => {
+    const key = `${seg.u}__${seg.mIdx}`;
+    (FLOW2D.svcByBay[key] ??= []).push(seg);
+  });
+
+  const hintEl = document.getElementById("flowScenarioHint");
+  if (hintEl) {
+    hintEl.textContent = `${sc.name}｜模擬 ${animBatch} 件｜穩態節拍 ${fmt(FLOW2D.sim.ct1, 1)}s/件（預估 ${fmt(FLOW2D.sim.throughputHr, 1)} 件/時）`;
+  }
+
+  const sl = document.getElementById("flowSlider");
+  if (sl) sl.value = "0";
+  drawFlowSimAt(0);
+  // Auto-play only when Tab 4 is currently visible
+  const tab4Active = document.getElementById("tab-whatif")?.classList.contains("active");
+  setFlowPlay(!!tab4Active);
 }
 
-function drawFactoryAt(t) {
-  const cv = document.getElementById("facCanvas");
-  const sim = FAC.sim, res = FAC.res;
+function drawFlowSimAt(t) {
+  const cv = document.getElementById("flowSimCanvas");
+  const sim = FLOW2D.sim, res = FLOW2D.res;
   if (!cv || !sim || !res || !sim.rec || !sim.rec.length) return;
   const W = cv.clientWidth, H = cv.clientHeight;
-  if (W < 10 || H < 10) return;
+  if (W < 20 || H < 20) return;
+
   const dp = window.devicePixelRatio || 1;
   cv.width = W * dp; cv.height = H * dp;
   const g = cv.getContext("2d");
   g.scale(dp, dp);
 
-  const sn = sim.rec[Math.max(0, bSearch(sim.rec, t))];
-  const PRI = "#2dd4bf", BAD = "#f87171", WARN = "#fbbf24", INK = "#e6f1ef", MUT = "#8ea5a0", WOOD = "#c08a4a";
+  const sn = sim.rec[Math.max(0, bSearchLE(sim.rec, t))];
+  const stCfgMap = {};
+  sim.stationConfigs.forEach(s => { stCfgMap[s.id] = s; });
 
-  // Factory dark floor grid
-  g.fillStyle = "#090f15";
+  // 1. Bright Architectural Blueprint Background
+  g.fillStyle = "#f8fafc";
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#111c26";
-  g.lineWidth = 1;
-  for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-  for (let y = 0; y < H; y += 28) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = "#cbd5e1";
+  for (let x = 16; x < W; x += 22) {
+    for (let y = 16; y < H; y += 22) {
+      g.fillRect(x, y, 1.5, 1.5);
+    }
+  }
 
-  const L = 64, Rpad = 108, nCols = FAC.cols.length || 1;
+  const L = 58, Rpad = 96, nCols = FLOW2D.cols.length || 1;
   const cw = (W - L - Rpad) / nCols;
-  const bw = Math.min(122, cw * 0.62), bh = Math.min(82, (H - 36) / Math.max(1, ...FAC.cols.map(c => c.length)) - 18);
-  const X = id => L + FAC.pos[id].c * cw + cw / 2;
-  const Y = id => { const p = FAC.pos[id]; return 22 + (H - 44) * (p.r + 0.5) / p.n; };
+  const maxRows = Math.max(1, ...FLOW2D.cols.map(c => c.length));
+  const bw = Math.min(138, cw * 0.64);
+  const bh = Math.min(92, (H - 36) / maxRows - 16);
 
-  const drawBox = (x, y, s, col, def) => {
-    g.fillStyle = col;
-    g.fillRect(x - s / 2, y - s / 2, s, s);
-    g.strokeStyle = "rgba(0,0,0,0.45)";
-    g.lineWidth = 1;
-    g.strokeRect(x - s / 2 + 0.5, y - s / 2 + 0.5, s - 1, s - 1);
-    if (def) { g.fillStyle = BAD; g.beginPath(); g.arc(x + s / 2 - 1, y - s / 2 + 1, 3.2, 0, Math.PI * 2); g.fill(); }
-  };
+  const X = id => L + FLOW2D.pos[id].c * cw + cw / 2;
+  const Y = id => { const p = FLOW2D.pos[id]; return 20 + (H - 40) * (p.r + 0.5) / p.n; };
 
-  const drawBelt = (x1, y1, x2, y2, active) => {
-    g.lineCap = "round";
-    g.strokeStyle = "#172530";
-    g.lineWidth = 12;
-    g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
-    g.strokeStyle = "#263b4b";
-    g.lineWidth = 8;
-    g.setLineDash([4, 8]);
-    g.lineDashOffset = active ? -((t * 8) % 12) : 0;
-    g.stroke();
-    g.setLineDash([]);
-  };
-
-  const bez = (x1, y1, x2, y2, u) => {
+  const bezPt = (x1, y1, x2, y2, u) => {
     const mx = (x1 + x2) / 2, a = 1 - u;
     return [
       a * a * a * x1 + 3 * a * a * u * mx + 3 * a * u * u * mx + u * u * u * x2,
@@ -2419,722 +3240,266 @@ function drawFactoryAt(t) {
     ];
   };
 
-  g.textAlign = "center"; g.textBaseline = "middle";
+  const drawPill = (x, y, pid, scale = 1) => {
+    const pw = 32 * scale, ph = 15 * scale;
+    g.fillStyle = pillColor(pid);
+    g.beginPath(); g.roundRect(x - pw / 2, y - ph / 2, pw, ph, ph / 2); g.fill();
+    g.fillStyle = "#ffffff";
+    g.font = `800 ${Math.round(9 * scale)}px system-ui,sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(pid, x, y + 0.5);
+  };
 
-  // Raw Material zone on left
+  const drawGuideRail = (x1, y1, x2, y2, stateCol, pulseOn) => {
+    // Soft outer track
+    g.lineCap = "round";
+    g.strokeStyle = "#e2e8f0";
+    g.lineWidth = 8;
+    g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
+    // Inner directional rail
+    g.strokeStyle = stateCol;
+    g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
+    // Animated flowing pulse dot along active rail
+    if (pulseOn) {
+      const phase = ((t * 0.45) % 1);
+      const [px, py] = bezPt(x1, y1, x2, y2, phase);
+      g.fillStyle = stateCol;
+      g.beginPath(); g.arc(px, py, 3.2, 0, Math.PI * 2); g.fill();
+    }
+  };
+
+  // 2. Left Material Entry Node
   const srcs = res.stations.map(s => s.station_id).filter(id => !res.edges.some(e => e.to === id));
-  srcs.forEach(id => {
-    const y = Y(id);
-    drawBelt(40, y, X(id) - bw / 2, y, (sn.s[id] && sn.s[id][0] > 0));
-    g.fillStyle = "#16232e"; g.fillRect(8, y - 14, 30, 28);
-    for (let k = 0; k < 4; k++) drawBox(16 + (k % 2) * 12, y - 6 + Math.floor(k / 2) * 12, 9, "#7d6a52", false);
-  });
-  if (srcs.length) { g.fillStyle = MUT; g.font = "700 10px system-ui,sans-serif"; g.fillText("原料", 23, Math.max(12, Y(srcs[0]) - 22)); }
+  g.fillStyle = "#eff6ff"; g.strokeStyle = "#93c5fd"; g.lineWidth = 1.6;
+  g.beginPath(); g.roundRect(10, 26, 36, H - 52, 10); g.fill(); g.stroke();
+  g.save();
+  g.translate(28, H / 2);
+  g.rotate(-Math.PI / 2);
+  g.fillStyle = "#1e40af"; g.font = "800 11px system-ui,sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("原料投入", 0, 0);
+  g.restore();
 
-  // Belts & Buffer Trays
+  srcs.forEach(id => {
+    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), "#60a5fa", t < sim.totalTime);
+  });
+
+  // 3. Inter-Station Guide Rails & Kanban Buffer Trays
+  const bufCap = sim.bufferCap || 0;
   res.edges.forEach(e => {
     const x1 = X(e.from) + bw / 2, y1 = Y(e.from), x2 = X(e.to) - bw / 2, y2 = Y(e.to);
-    const key = `${e.from}_${e.to}`, q = sn.q[key] || 0;
-    drawBelt(x1, y1, x2, y2, (sn.s[e.to] && sn.s[e.to][0] > 0));
+    const key = `${e.from}_${e.to}`;
+    const qItems = sn.q[key] || [];
+    const qLen = qItems.length;
+    const isFull = bufCap > 0 && qLen >= bufCap;
+    const isBusyRail = qLen > 0 || (FLOW2D.svcByBay[`${e.to}__0`] || []).some(s => t >= s.t0 && t < s.t1);
+    const railCol = isFull ? "#7c3aed" : (qLen >= 2 ? "#d97706" : "#64748b");
+
+    drawGuideRail(x1, y1, x2, y2, railCol, isBusyRail && t < sim.totalTime);
+
     const inCnt = res.edges.filter(x => x.to === e.to).length;
-    const [mx, my] = bez(x1, y1, x2, y2, inCnt > 1 ? 0.35 : 0.5);
-    g.fillStyle = "rgba(11, 18, 26, 0.88)";
-    g.strokeStyle = q >= 3 ? WARN : "#223442";
-    g.lineWidth = 1.4;
-    g.beginPath(); g.roundRect(mx - 22, my - 18, 44, 30, 6); g.fill(); g.stroke();
-    const showN = Math.min(q, 6);
-    for (let k = 0; k < showN; k++) drawBox(mx - 11 + (k % 3) * 11, my + 3 - Math.floor(k / 3) * 11, 9, WOOD, false);
-    g.fillStyle = q > 0 ? "#fde68a" : MUT;
-    g.font = "700 10px system-ui,sans-serif";
-    g.fillText(`${q}`, mx, my + 20);
+    const [mx, my] = bezPt(x1, y1, x2, y2, inCnt > 1 ? 0.36 : 0.5);
+
+    // Kanban Buffer Tray Card
+    const tw = 48, th = 30;
+    g.fillStyle = isFull ? "#faf5ff" : (qLen > 0 ? "#fffbeb" : "#ffffff");
+    g.strokeStyle = isFull ? "#7c3aed" : (qLen > 0 ? "#f59e0b" : "#cbd5e1");
+    g.lineWidth = isFull ? 2 : 1.4;
+    g.beginPath(); g.roundRect(mx - tw / 2, my - th / 2, tw, th, 8); g.fill(); g.stroke();
+
+    if (qLen > 0) {
+      const show = qItems.slice(0, 2);
+      show.forEach((pid, idx) => {
+        drawPill(mx, my - (show.length === 1 ? 0 : (idx === 0 ? 6 : -6)), pid, 0.78);
+      });
+    } else {
+      g.fillStyle = "#94a3b8"; g.font = "700 9px system-ui,sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("空槽", mx, my);
+    }
+
+    // Queue count badge below tray
+    const capTxt = bufCap > 0 ? `${qLen}/${bufCap}` : `${qLen} 件`;
+    g.fillStyle = isFull ? "#6d28d9" : (qLen > 0 ? "#b45309" : "#64748b");
+    g.font = "800 9.5px system-ui,sans-serif";
+    g.fillText(capTxt, mx, my + th / 2 + 9);
   });
 
-  // Moving boxes along belts
-  const transit = Math.max(1.5, Math.min(6, (res.bottleneck.avgProc || 15) * 0.2));
+  // 4. Gliding Product Capsules along Rails
+  const transitDur = Math.max(1.2, Math.min(4.5, (res.bottleneck.avgProc || 15) * 0.16));
   const MV = sim.mv || [];
-  for (let i = Math.max(0, bSearch(MV, t - transit)); i < MV.length && MV[i].t <= t; i++) {
-    const m = MV[i], u = (t - m.t) / transit;
+  for (let i = Math.max(0, bSearchLE(MV, t - transitDur)); i < MV.length && MV[i].t <= t; i++) {
+    const m = MV[i], u = (t - m.t) / transitDur;
     if (u < 0 || u > 1) continue;
     if (m.key) {
       const [frm, to] = m.key.split("_");
-      if (!FAC.pos[frm] || !FAC.pos[to]) continue;
-      const [px, py] = bez(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), u * 0.5);
-      drawBox(px, py - 5, 11, WOOD, m.def);
-    } else if (m.u && FAC.pos[m.u]) {
-      const x1 = X(m.u) + bw / 2, y1 = Y(m.u), ty = m.out === "good" ? H * 0.34 : H * 0.7;
-      drawBox(x1 + (W - Rpad / 2 - x1) * u, y1 + (ty - y1) * u, 11, m.out === "good" ? WOOD : BAD, m.out !== "good");
+      if (!FLOW2D.pos[frm] || !FLOW2D.pos[to]) continue;
+      const inCnt = res.edges.filter(x => x.to === to).length;
+      const targetU = (inCnt > 1 ? 0.36 : 0.5) * u;
+      const [px, py] = bezPt(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), targetU);
+      drawPill(px, py - 10, m.pid, 0.85);
+    } else if (m.out && FLOW2D.pos[m.u]) {
+      const x1 = X(m.u) + bw / 2, y1 = Y(m.u), ox = W - Rpad / 2;
+      drawPill(x1 + (ox - 34 - x1) * u, y1 + (H / 2 - y1) * u, m.pid, 0.9);
     }
   }
 
-  // Stations
+  // 5. Station Modules with Circular Progress Rings (Multi-Bay support for Parallel Equipment!)
   const bnId = res.bottleneck.station_id;
-  const aiOn = !!document.getElementById("facAiToggle")?.checked;
   const doneAll = t >= sim.totalTime - 0.01;
   res.stations.forEach(s => {
-    const id = s.station_id, cx = X(id), cy = Y(id), x = cx - bw / 2, y = cy - bh / 2;
-    const [b, blk] = sn.s[id] || [0, 0];
-    const segs = FAC.svcMap[id] || [];
-    const ix = bSearch(segs, t, "t0");
-    const curSeg = ix >= 0 && t < segs[ix].t1 ? segs[ix] : null;
-    const col = curSeg ? (curSeg.rw ? BAD : PRI) : blk > 0 ? BAD : doneAll ? "#475569" : WARN;
+    const id = s.station_id;
+    const cfgSt = stCfgMap[id] || { machines: 1 };
+    const nBays = cfgSt.machines || 1;
+    const cx = X(id), cy = Y(id), x = cx - bw / 2, y = cy - bh / 2;
+    const blks = sn.blk[id] || [];
+    const stDone = sn.done[id] || 0;
 
-    if (id === bnId) { g.shadowColor = BAD; g.shadowBlur = 14; }
-    g.fillStyle = "#111b24"; g.strokeStyle = col; g.lineWidth = id === bnId ? 2.4 : 1.8;
-    g.beginPath(); g.roundRect(x, y, bw, bh, 10); g.fill(); g.stroke();
-    g.shadowBlur = 0;
-
-    // Top accent strip
-    g.fillStyle = col;
-    g.beginPath(); g.roundRect(x, y, bw, 5, [10, 10, 0, 0]); g.fill();
-
-    // Station label + Bottleneck tag
-    g.fillStyle = INK; g.font = "800 11px system-ui,sans-serif";
-    g.fillText(id, id === bnId ? cx - 14 : cx, y + 16);
-    if (id === bnId) {
-      g.fillStyle = BAD;
-      g.beginPath(); g.roundRect(x + bw - 34, y + 8, 30, 15, 7); g.fill();
-      g.fillStyle = "#fff"; g.font = "700 9px system-ui,sans-serif"; g.fillText("瓶頸", x + bw - 19, y + 15.5);
+    // Inspect each bay's active segment
+    const bayStates = [];
+    let anyBusy = false;
+    for (let m = 0; m < nBays; m++) {
+      const segs = FLOW2D.svcByBay[`${id}__${m}`] || [];
+      const ix = bSearchLE(segs, t, "t0");
+      const cur = ix >= 0 && t < segs[ix].t1 ? segs[ix] : null;
+      const blkItem = blks.find(b => b.mIdx === m);
+      if (cur) anyBusy = true;
+      bayStates.push({ cur, blkItem });
     }
+    const anyBlk = blks.length > 0;
+    const isBn = id === bnId;
 
-    // Worker + workbench + progress bar
-    const wy = cy + 3;
-    g.fillStyle = curSeg ? (curSeg.rw ? BAD : PRI) : blk > 0 ? BAD : "#475569";
-    g.beginPath(); g.arc(cx - 18, wy - 4, 6, 0, Math.PI * 2); g.fill();
-    g.fillRect(cx - 24, wy + 3, 12, 10);
-    if (curSeg) {
-      drawBox(cx + 12, wy + 4, 14, curSeg.rw ? BAD : WOOD, curSeg.def);
-      const u = Math.min(1, (t - curSeg.t0) / Math.max(0.01, curSeg.t1 - curSeg.t0));
-      g.fillStyle = "#1e2d38"; g.fillRect(x + 10, y + bh - 20, bw - 20, 5);
-      g.fillStyle = curSeg.rw ? BAD : PRI; g.fillRect(x + 10, y + bh - 20, (bw - 20) * u, 5);
-    }
+    // Card Border & Soft Shadow
+    const borderCol = anyBlk ? "#7c3aed" : (isBn ? "#dc2626" : (anyBusy ? "#2563eb" : (doneAll ? "#94a3b8" : "#d97706")));
+    g.save();
+    g.shadowColor = "rgba(15, 23, 42, 0.09)";
+    g.shadowBlur = 10;
+    g.shadowOffsetY = 3;
+    g.fillStyle = "#ffffff";
+    g.strokeStyle = borderCol;
+    g.lineWidth = isBn || anyBlk ? 2.2 : 1.6;
+    g.beginPath(); g.roundRect(x, y, bw, bh, 12); g.fill(); g.stroke();
+    g.restore();
 
-    if (aiOn) {
-      const fl = curSeg && curSeg.rw && Math.floor(t * 4) % 2 === 0;
-      g.fillStyle = fl ? BAD : "#1d3240";
-      g.beginPath(); g.roundRect(x + bw - 22, y + 26, 15, 10, 3); g.fill();
-      g.fillStyle = fl ? "#fff" : PRI;
-      g.beginPath(); g.arc(x + bw - 14.5, y + 31, 2.6, 0, Math.PI * 2); g.fill();
-    }
+    // Header bar inside card
+    g.fillStyle = anyBlk ? "#f3e8ff" : (isBn ? "#fef2f2" : (anyBusy ? "#eff6ff" : "#fffbeb"));
+    g.beginPath(); g.roundRect(x + 1, y + 1, bw - 2, 22, [11, 11, 0, 0]); g.fill();
 
-    g.fillStyle = col; g.font = "700 10px system-ui,sans-serif";
-    g.fillText(curSeg ? (curSeg.rw ? "AI攔截重工" : "作業中") : blk > 0 ? "阻塞" : doneAll ? "完工" : "等料中", cx, y + bh - 8);
+    g.fillStyle = "#0f172a"; g.font = "800 11px system-ui,sans-serif";
+    g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(id, x + 9, y + 12);
+
+    const badgeTxt = anyBlk ? "阻塞" : (nBays > 1 ? `${nBays}機平行` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : (doneAll ? "完工" : "待料"))));
+    const badgeCol = anyBlk ? "#6d28d9" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#b45309"));
+    g.fillStyle = badgeCol; g.font = "800 9.5px system-ui,sans-serif";
+    g.textAlign = "right";
+    g.fillText(badgeTxt, x + bw - 9, y + 12);
+
+    // Circular Radial Gauge Bays
+    const bayAreaY = y + 24 + (bh - 38) / 2;
+    const radius = Math.min(20, (bh - 42) / 2, (bw / nBays) * 0.36);
+    bayStates.forEach((bs, m) => {
+      const bx = x + (bw / nBays) * (m + 0.5);
+      // Track ring
+      g.strokeStyle = "#e2e8f0";
+      g.lineWidth = 4.5;
+      g.beginPath(); g.arc(bx, bayAreaY, radius, 0, Math.PI * 2); g.stroke();
+
+      if (bs.cur) {
+        const prog = Math.min(1, (t - bs.cur.t0) / Math.max(0.01, bs.cur.t1 - bs.cur.t0));
+        g.strokeStyle = isBn ? "#dc2626" : "#2563eb";
+        g.lineWidth = 4.5;
+        g.lineCap = "round";
+        g.beginPath();
+        g.arc(bx, bayAreaY, radius, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+        g.stroke();
+        drawPill(bx, bayAreaY, bs.cur.pid, nBays > 1 ? 0.72 : 0.84);
+      } else if (bs.blkItem) {
+        g.strokeStyle = "#7c3aed";
+        g.lineWidth = 4.5;
+        g.beginPath(); g.arc(bx, bayAreaY, radius, 0, Math.PI * 2); g.stroke();
+        drawPill(bx, bayAreaY, bs.blkItem.pid, nBays > 1 ? 0.72 : 0.84);
+      } else {
+        g.fillStyle = "#94a3b8"; g.font = "700 9px system-ui,sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(doneAll ? "✓" : "待料", bx, bayAreaY);
+      }
+    });
+
+    // Footer counter inside station card
+    g.fillStyle = "#64748b"; g.font = "700 9.5px system-ui,sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(`累計完工：${stDone} 件`, cx, y + bh - 8);
   });
 
-  // Output boxes (Good vs Scrap/Escaped)
+  // 6. Right Finished Goods Dock
   const ox = W - Rpad / 2;
   res.terminalIds.forEach(tid => {
-    if (!FAC.pos[tid]) return;
-    g.strokeStyle = "#172530"; g.lineWidth = 7;
-    g.beginPath(); g.moveTo(X(tid) + bw / 2, Y(tid)); g.lineTo(ox - 42, H * 0.34); g.stroke();
+    if (!FLOW2D.pos[tid]) return;
+    drawGuideRail(X(tid) + bw / 2, Y(tid), ox - 36, H / 2, "#16a34a", sn.out > 0 && !doneAll);
   });
-  [[`良品`, sn.good, H * 0.34, "#4ade80"], [`不良/報廢`, sn.bad, H * 0.7, BAD]].forEach(([lbl, val, y, c]) => {
-    g.fillStyle = "#111b24"; g.strokeStyle = c; g.lineWidth = 1.6;
-    g.beginPath(); g.roundRect(ox - 40, y - 22, 80, 44, 9); g.fill(); g.stroke();
-    g.fillStyle = c; g.font = "800 18px system-ui,sans-serif"; g.fillText(val, ox, y - 4);
-    g.fillStyle = MUT; g.font = "700 10px system-ui,sans-serif"; g.fillText(lbl, ox, y + 13);
-  });
+  g.fillStyle = "#f0fdf4"; g.strokeStyle = "#16a34a"; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(ox - 36, H / 2 - 34, 72, 68, 12); g.fill(); g.stroke();
+  g.fillStyle = "#15803d"; g.font = "900 24px system-ui,sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(sn.out, ox, H / 2 - 7);
+  g.fillStyle = "#166534"; g.font = "700 10.5px system-ui,sans-serif";
+  g.fillText("成品入庫", ox, H / 2 + 16);
 
-  const bar = document.getElementById("facClockBar");
-  if (bar) {
-    const curBufSum = Object.values(sn.q).reduce((a, b) => a + b, 0);
-    bar.innerHTML = `
-      <span>⏱ 模擬時鐘：<strong>${fmtMMSS(t)} / ${fmtMMSS(sim.totalTime)}</strong></span>
-      <span>良品產出：<strong class="c-green">${sn.good}</strong> 件</span>
-      <span>不良品：<strong class="${sn.bad ? "c-red" : "c-green"}">${sn.bad}</strong> 件</span>
-      <span>即時緩衝存量：<strong class="c-amber">${curBufSum}</strong> 件</span>
-    `;
-  }
+  // Update playbar text
+  const curBufSum = Object.values(sn.q).reduce((sum, arr) => sum + arr.length, 0);
+  const clk = document.getElementById("flowClockTxt");
+  if (clk) clk.textContent = `⏱ ${fmtClockMMSS(t)} / ${fmtClockMMSS(sim.totalTime)}`;
+  const stt = document.getElementById("flowStatTxt");
+  if (stt) stt.textContent = `已完工 ${sn.out} 件｜即時緩衝 ${curBufSum} 件`;
 }
 
-function setFactoryPlay(on) {
-  FAC.playing = on;
-  const btn = document.getElementById("facPlayBtn");
+function setFlowPlay(on) {
+  FLOW2D.playing = on;
+  const btn = document.getElementById("flowPlayBtn");
   if (btn) btn.textContent = on ? "⏸ 暫停" : "▶ 播放";
-  if (FAC.anim) { cancelAnimationFrame(FAC.anim); FAC.anim = null; }
-  if (on && FAC.sim) {
-    const tl = document.getElementById("facTimeline");
-    if (tl && Number(tl.value) >= 1000) tl.value = "0";
-    FAC.t0 = performance.now();
-    FAC.ft = FAC.sim.totalTime * (Number(tl?.value || 0) / 1000);
-    const loop = now => {
-      if (!FAC.playing || !FAC.sim) return;
-      const spd = Number(document.getElementById("facSpeedSel")?.value) || 5;
-      const curT = Math.min(FAC.sim.totalTime, FAC.ft + ((now - FAC.t0) / 1000) * spd);
-      const tlEl = document.getElementById("facTimeline");
-      if (tlEl) tlEl.value = String(Math.round((curT / FAC.sim.totalTime) * 1000));
-      drawFactoryAt(curT);
-      if (curT >= FAC.sim.totalTime) { setFactoryPlay(false); return; }
-      FAC.anim = requestAnimationFrame(loop);
+  if (FLOW2D.animId) { cancelAnimationFrame(FLOW2D.animId); FLOW2D.animId = null; }
+  if (on && FLOW2D.sim) {
+    const sl = document.getElementById("flowSlider");
+    if (sl && Number(sl.value) >= 1000) sl.value = "0";
+    FLOW2D.t0 = performance.now();
+    FLOW2D.ft = FLOW2D.sim.totalTime * (Number(sl?.value || 0) / 1000);
+    const step = now => {
+      if (!FLOW2D.playing || !FLOW2D.sim) return;
+      const spd = Number(document.getElementById("flowSpeedSel")?.value) || 5;
+      const curT = Math.min(FLOW2D.sim.totalTime, FLOW2D.ft + ((now - FLOW2D.t0) / 1000) * spd);
+      const slEl = document.getElementById("flowSlider");
+      if (slEl) slEl.value = String(Math.round((curT / FLOW2D.sim.totalTime) * 1000));
+      drawFlowSimAt(curT);
+      if (curT >= FLOW2D.sim.totalTime) { setFlowPlay(false); return; }
+      FLOW2D.animId = requestAnimationFrame(step);
     };
-    FAC.anim = requestAnimationFrame(loop);
+    FLOW2D.animId = requestAnimationFrame(step);
   }
-}
-
-// === 6C. Buffer Sensitivity Sweep ===
-function populateSweepEdges(res) {
-  const sel = document.getElementById("sweepEdgeSel");
-  if (!sel || !res) return;
-  const old = sel.value;
-  sel.innerHTML = res.edges.map(e => {
-    const k = `${e.from}_${e.to}`;
-    return `<option value="${k}">緩衝區 ${e.from} ➔ ${e.to}</option>`;
-  }).join("");
-  if (res.edges.some(e => `${e.from}_${e.to}` === old)) sel.value = old;
-  else if (res.topBuffer) sel.value = res.topBuffer.buffer_id;
-}
-
-function runBufferSweep() {
-  const res = app.lastDetailResult;
-  if (!res || !res.edges.length) return;
-  const edgeKey = document.getElementById("sweepEdgeSel").value || `${res.edges[0].from}_${res.edges[0].to}`;
-  const [, toSt] = edgeKey.split("_");
-  const maxVal = Math.max(4, Math.min(30, parseInt(document.getElementById("sweepMaxInput").value) || 10));
-  const numP = Math.max(15, parseInt(document.getElementById("simNumProducts").value) || 40);
-  const reps = Math.max(8, Math.min(25, parseInt(document.getElementById("simReplications").value) || 20));
-  const baseCfg = res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
-
-  const pts = [];
-  for (let v = 0; v <= maxVal; v++) {
-    const r = runMonteCarloScenario(baseCfg, res.edges, numP, reps, 0, 0, { initByEdge: { [edgeKey]: v } });
-    pts.push({ v, th: r.throughputHr, wip: r.avgBufWip, lead: r.avgLead, starv: r.stationStarv[toSt] || r.starvPct });
-  }
-  const maxTh = Math.max(...pts.map(p => p.th));
-  const best = pts.find(p => p.th >= 0.98 * maxTh) || pts[0];
-  const base = pts[0];
-  const gainPct = base.th > 0 ? ((best.th - base.th) / base.th) * 100 : 0;
-
-  const ban = document.getElementById("sweepBanner");
-  ban.classList.remove("hidden");
-  ban.innerHTML = `✅ 最佳化建議：緩衝區 <strong>${edgeKey}</strong> 建議預置 <strong>${best.v} 件</strong>半成品——產出率達 <strong>${fmt(best.th, 1)} 件/時</strong>（已達極限產能 ${fmt((best.th / maxTh) * 100, 1)}%，較零備料 ${gainPct >= 0.1 ? `提升 +${fmt(gainPct, 1)}%` : "持平"}），且不造成多餘在製品堆積。`;
-
-  destroyChart("sweepChart1");
-  app.charts.sweepChart1 = new Chart(document.getElementById("sweepChart1"), {
-    type: "line",
-    data: {
-      labels: pts.map(p => p.v + " 件"),
-      datasets: [
-        { label: "產出率 (件/小時)", data: pts.map(p => Number(fmt(p.th, 1))), borderColor: "#2dd4bf", backgroundColor: "rgba(45,212,191,0.16)", tension: 0.2, fill: true, yAxisID: "y" },
-        { label: `${toSt} 等料比例 (%)`, data: pts.map(p => Number(fmt(p.starv, 1))), borderColor: "#fbbf24", borderDash: [5, 4], tension: 0.2, yAxisID: "y1" }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      scales: {
-        y: { position: "left", title: { display: true, text: "產出率 (件/時)" } },
-        y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "下游等料 (%)" } }
-      }
-    }
-  });
-
-  destroyChart("sweepChart2");
-  app.charts.sweepChart2 = new Chart(document.getElementById("sweepChart2"), {
-    type: "line",
-    data: {
-      labels: pts.map(p => p.v + " 件"),
-      datasets: [
-        { label: "平均緩衝 WIP (件)", data: pts.map(p => Number(fmt(p.wip, 2))), borderColor: "#f87171", backgroundColor: "rgba(248,113,113,0.14)", tension: 0.2, fill: true, yAxisID: "y" },
-        { label: "平均 Lead Time (秒)", data: pts.map(p => Number(fmt(p.lead, 1))), borderColor: "#38bdf8", tension: 0.2, yAxisID: "y1" }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      scales: {
-        y: { position: "left", beginAtZero: true, title: { display: true, text: "平均緩衝 WIP (件)" } },
-        y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Lead Time (秒)" } }
-      }
-    }
-  });
-
-  document.getElementById("sweepTable").innerHTML = `
-    <thead>
-      <tr><th>預置半成品 (${edgeKey})</th><th>產出率 (件/時)</th><th>${toSt} 等料 (%)</th><th>平均緩衝 WIP (件)</th><th>平均 Lead Time (秒)</th><th>建議標記</th></tr>
-    </thead>
-    <tbody>
-      ${pts.map(p => `
-        <tr class="${p.v === best.v ? "summary-row" : ""}">
-          <td><strong>${p.v} 件</strong></td>
-          <td>${fmt(p.th, 1)}</td>
-          <td>${fmt(p.starv, 1)}%</td>
-          <td>${fmt(p.wip, 2)}</td>
-          <td>${fmt(p.lead, 1)}</td>
-          <td>${p.v === best.v ? "⭐ 最佳平衡點" : "—"}</td>
-        </tr>
-      `).join("")}
-    </tbody>
-  `;
-}
-
-// === 6D. MLE Distribution Fitting (Gamma / Lognormal / Weibull) + Bootstrap 95% CI ===
-function lgamma(x) {
-  const c = [0.9999999999998099, 676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905, -0.13857109526572012, 9.984369578019572e-6, 1.5056327351493116e-7];
-  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
-  x -= 1; let a = c[0]; const t = x + 7.5;
-  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
-  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
-}
-function digamma(x) { let r = 0; while (x < 8) { r -= 1 / x; x++; } const inv = 1 / x, i2 = inv * inv; return r + Math.log(x) - 0.5 * inv - i2 * (1 / 12 - i2 * (1 / 120 - i2 / 252)); }
-function trigamma(x) { let r = 0; while (x < 8) { r += 1 / (x * x); x++; } const inv = 1 / x, i2 = inv * inv; return r + inv + 0.5 * i2 + inv * i2 * (1 / 6 - i2 * (1 / 30 - i2 / 42)); }
-function erfApprox(x) {
-  const t = 1 / (1 + 0.3275911 * Math.abs(x));
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
-  return x < 0 ? -y : y;
-}
-function gammaCdf(x, k, th) {
-  if (x <= 0) return 0;
-  const z = x / th;
-  if (z < k + 1) {
-    let term = 1 / k, sum = term;
-    for (let n = 1; n < 200; n++) { term *= z / (k + n); sum += term; if (term < sum * 1e-10) break; }
-    return Math.min(1, sum * Math.exp(-z + k * Math.log(z) - lgamma(k)));
-  }
-  let b = z + 1 - k, c = 1e300, d = 1 / b, h = d;
-  for (let i = 1; i < 200; i++) {
-    const an = -i * (i - k); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
-    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
-    d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-10) break;
-  }
-  return Math.max(0, 1 - Math.exp(-z + k * Math.log(z) - lgamma(k)) * h);
-}
-
-function fitDistributionsMLE(rawSamples) {
-  const d = rawSamples.filter(x => x > 0).slice().sort((a, b) => a - b);
-  const n = d.length;
-  if (n < 2) return [];
-  const m = d.reduce((a, b) => a + b, 0) / n;
-  const lm = d.reduce((a, x) => a + Math.log(x), 0) / n;
-  const out = [];
-
-  // Gamma MLE
-  const s0 = Math.log(m) - lm;
-  if (s0 > 1e-8) {
-    let k = (3 - s0 + Math.sqrt((s0 - 3) * (s0 - 3) + 24 * s0)) / (12 * s0);
-    for (let i = 0; i < 40; i++) {
-      const f = Math.log(k) - digamma(k) - s0, fp = 1 / k - trigamma(k);
-      const nk = k - f / fp;
-      if (!(nk > 0)) break;
-      if (Math.abs(nk - k) < 1e-8) { k = nk; break; }
-      k = nk;
-    }
-    const th = m / k;
-    const ll = (k - 1) * d.reduce((a, x) => a + Math.log(x), 0) - d.reduce((a, x) => a + x, 0) / th - n * k * Math.log(th) - n * lgamma(k);
-    out.push({
-      name: "Gamma", par: `k=${fmt(k, 2)}, θ=${fmt(th, 2)}`, ll,
-      pdf: x => x > 0 ? Math.exp((k - 1) * Math.log(x) - x / th - k * Math.log(th) - lgamma(k)) : 0,
-      cdf: x => gammaCdf(x, k, th)
-    });
-  }
-
-  // Lognormal MLE
-  const sg = Math.sqrt(d.reduce((a, x) => a + Math.pow(Math.log(x) - lm, 2), 0) / n);
-  if (sg > 1e-8) {
-    const ll = -d.reduce((a, x) => a + Math.log(x), 0) - n * Math.log(sg * Math.sqrt(2 * Math.PI))
-      - d.reduce((a, x) => a + Math.pow(Math.log(x) - lm, 2), 0) / (2 * sg * sg);
-    out.push({
-      name: "Lognormal", par: `μ=${fmt(lm, 3)}, σ=${fmt(sg, 3)}`, ll,
-      pdf: x => x > 0 ? Math.exp(-Math.pow(Math.log(x) - lm, 2) / (2 * sg * sg)) / (x * sg * Math.sqrt(2 * Math.PI)) : 0,
-      cdf: x => x > 0 ? 0.5 * (1 + erfApprox((Math.log(x) - lm) / (sg * Math.SQRT2))) : 0
-    });
-  }
-
-  // Weibull MLE
-  let kw = 2.0;
-  for (let i = 0; i < 50; i++) {
-    let sk = 0, skl = 0, skll = 0;
-    d.forEach(x => { const xk = Math.pow(x, kw), lx = Math.log(x); sk += xk; skl += xk * lx; skll += xk * lx * lx; });
-    const f = 1 / kw + lm - skl / sk, fp = -1 / (kw * kw) - (skll * sk - skl * skl) / (sk * sk);
-    const nk = kw - f / fp;
-    if (!(nk > 0.1 && nk < 80)) break;
-    if (Math.abs(nk - kw) < 1e-8) { kw = nk; break; }
-    kw = nk;
-  }
-  const lam = Math.pow(d.reduce((a, x) => a + Math.pow(x, kw), 0) / n, 1 / kw);
-  const llw = n * Math.log(kw) - n * kw * Math.log(lam) + (kw - 1) * d.reduce((a, x) => a + Math.log(x), 0)
-    - d.reduce((a, x) => a + Math.pow(x / lam, kw), 0);
-  out.push({
-    name: "Weibull", par: `k=${fmt(kw, 2)}, λ=${fmt(lam, 1)}`, ll: llw,
-    pdf: x => x > 0 ? (kw / lam) * Math.pow(x / lam, kw - 1) * Math.exp(-Math.pow(x / lam, kw)) : 0,
-    cdf: x => x > 0 ? 1 - Math.exp(-Math.pow(x / lam, kw)) : 0
-  });
-
-  out.forEach(f => {
-    f.aic = 4 - 2 * f.ll;
-    f.ks = Math.max(...d.map((x, i) => Math.max(Math.abs((i + 1) / n - f.cdf(x)), Math.abs(f.cdf(x) - i / n))));
-  });
-  out.sort((a, b) => a.aic - b.aic);
-  return out;
-}
-
-function bootstrapMeanCI(samples, B = 800) {
-  const n = samples.length;
-  if (n < 2) return [samples[0] || 0, samples[0] || 0];
-  const means = [];
-  for (let b = 0; b < B; b++) {
-    let s = 0;
-    for (let i = 0; i < n; i++) s += samples[Math.floor(Math.random() * n)];
-    means.push(s / n);
-  }
-  means.sort((a, b) => a - b);
-  return [means[Math.floor(0.025 * B)], means[Math.min(B - 1, Math.floor(0.975 * B))]];
-}
-
-function renderDistFitPanel(res) {
-  if (!res) return;
-  const sel = document.getElementById("fitStationSel");
-  if (!sel) return;
-  const old = sel.value;
-  sel.innerHTML = res.stations.map(s => `<option value="${s.station_id}">${s.station_id}（樣本 ${s.samples.length} 筆｜均 ${fmt(s.avgProc, 1)}s）</option>`).join("");
-  if (res.stations.some(s => s.station_id === old)) sel.value = old;
-  else sel.value = res.bottleneck.station_id;
-
-  const st = res.stations.find(s => s.station_id === sel.value) || res.bottleneck;
-  const samples = st.samples;
-  const mean = st.avgProc;
-  const std = samples.length > 1 ? Math.sqrt(samples.reduce((a, v) => a + Math.pow(v - mean, 2), 0) / (samples.length - 1)) : 0;
-  const cv = mean > 0 ? std / mean : 0;
-  const [ciLo, ciHi] = bootstrapMeanCI(samples, 800);
-  const fits = fitDistributionsMLE(samples);
-  const best = fits[0] || null;
-
-  document.getElementById("fitKpiCards").innerHTML = `
-    <div class="card kpi-card"><div class="kpi-label">${st.station_id} 實測平均工時</div><div class="kpi-value c-blue">${fmt(mean, 2)} 秒</div><div class="kpi-sub">有效樣本數：${samples.length} 筆</div></div>
-    <div class="card kpi-card accent-amber"><div class="kpi-label">95% Bootstrap 信賴區間</div><div class="kpi-value c-amber">${fmt(ciLo, 1)} ~ ${fmt(ciHi, 1)}s</div><div class="kpi-sub">小樣本不確定範圍評估</div></div>
-    <div class="card kpi-card accent-purple"><div class="kpi-label">標準差 / 變異係數 (CV)</div><div class="kpi-value c-purple">${fmt(std, 2)}s / ${fmt(cv, 2)}</div><div class="kpi-sub">${cv > 0.3 ? "工時波動偏大，建議標準化" : "工時穩定度良好"}</div></div>
-    <div class="card kpi-card accent-green"><div class="kpi-label">最佳配適機率分布</div><div class="kpi-value c-green">${best ? best.name : "樣本不足"}</div><div class="kpi-sub">${best ? `AIC ${fmt(best.aic, 1)}｜KS ${fmt(best.ks, 3)}` : "需 ≥ 2 筆實測"}</div></div>
-  `;
-
-  document.getElementById("fitModelTable").innerHTML = `
-    <thead><tr><th>候選分布</th><th>MLE 參數</th><th>AIC (越小越佳)</th><th>KS 距離</th><th>判定</th></tr></thead>
-    <tbody>
-      ${fits.map((f, i) => `
-        <tr class="${i === 0 ? "summary-row" : ""}">
-          <td><strong>${f.name}</strong></td>
-          <td>${f.par}</td>
-          <td>${fmt(f.aic, 2)}</td>
-          <td>${fmt(f.ks, 3)}</td>
-          <td>${i === 0 ? "✓ 最佳配適" : "候選"}</td>
-        </tr>
-      `).join("") || '<tr><td colspan="5" style="text-align:center;">樣本不足，無法執行 MLE 配適</td></tr>'}
-    </tbody>
-  `;
-
-  // Histogram + Best-fit PDF overlay
-  const lo = Math.min(...samples), hi = Math.max(...samples);
-  const nBins = Math.max(4, Math.min(10, Math.round(Math.sqrt(samples.length) * 1.6)));
-  const span = Math.max(1, hi - lo);
-  const bw = span / nBins;
-  const counts = new Array(nBins).fill(0);
-  samples.forEach(x => { counts[Math.min(nBins - 1, Math.floor((x - lo) / bw))]++; });
-  const centers = counts.map((_, i) => lo + (i + 0.5) * bw);
-
-  destroyChart("empiricalChart");
-  const ds = [{
-    type: "bar",
-    label: `${st.station_id} 實測直方圖 (%)`,
-    data: counts.map(c => Number(((c / samples.length) * 100).toFixed(1))),
-    backgroundColor: "rgba(45, 212, 191, 0.55)",
-    borderColor: "#2dd4bf",
-    borderWidth: 1,
-    borderRadius: 5
-  }];
-  if (best) {
-    ds.push({
-      type: "line",
-      label: `${best.name} 擬合曲線 (%)`,
-      data: centers.map(cx => Number((best.pdf(cx) * bw * 100).toFixed(1))),
-      borderColor: "#f87171",
-      borderWidth: 2.5,
-      tension: 0.35,
-      pointRadius: 3
-    });
-  }
-  app.charts.empiricalChart = new Chart(document.getElementById("empiricalChart"), {
-    data: { labels: centers.map(c => fmt(c, 1) + "s"), datasets: ds },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: "機率占比 (%)" } } } }
-  });
-}
-
-// === 6E. ESG Carbon Footprint & Editable Chair BOM ===
-const BOM_KEY = "ie_digital_twin_bom_v1";
-const DEFAULT_BOM = () => [
-  { id: "P001", name: "椅腳組件 A-D", mat: "再生塑膠/木材", g: 180, ef: 2.0, scr: 15, qty: 4 },
-  { id: "P002", name: "椅面與背板", mat: "合板/塑鋼", g: 420, ef: 1.8, scr: 10, qty: 1 },
-  { id: "P003", name: "椅架連接件", mat: "工程塑膠", g: 24, ef: 3.0, scr: 50, qty: 4 },
-  { id: "P004", name: "緊固插銷/小件", mat: "工程塑膠", g: 8, ef: 3.0, scr: 100, qty: 8 },
-  { id: "P-01S", name: "金屬螺絲組", mat: "碳鋼", g: 4, ef: 2.2, scr: 100, qty: 12 }
-];
-let bomParts = (() => {
-  try { const x = JSON.parse(localStorage.getItem(BOM_KEY) || "null"); if (Array.isArray(x) && x.length) return x; } catch {}
-  return DEFAULT_BOM();
-})();
-const saveBom = () => { try { localStorage.setItem(BOM_KEY, JSON.stringify(bomParts)); } catch {} };
-
-function calcBomTotals() {
-  let totalKg = 0, rwLossKg = 0;
-  bomParts.forEach(p => {
-    const kg = ((Number(p.g) || 0) / 1000) * (Number(p.ef) || 0) * (Number(p.qty) || 0);
-    totalKg += kg;
-    rwLossKg += kg * ((Number(p.scr) || 0) / 100);
-  });
-  return { totalKg, rwLossKg };
-}
-
-function renderBomTable() {
-  const tbl = document.getElementById("bomTable");
-  if (!tbl) return;
-  const totals = calcBomTotals();
-  tbl.innerHTML = `
-    <thead>
-      <tr><th>料號</th><th>零件名稱</th><th>材質</th><th>單重 (g)</th><th>碳足跡係數 (kgCO₂e/kg)</th><th>重工報廢 (%)</th><th>每張用量</th><th>每張碳排 (gCO₂e)</th><th>操作</th></tr>
-    </thead>
-    <tbody>
-      ${bomParts.map((p, i) => {
-        const gCO2 = ((Number(p.g) || 0) * (Number(p.ef) || 0) * (Number(p.qty) || 0));
-        return `
-          <tr>
-            <td><input type="text" class="bom-inp" data-bi="${i}" data-bf="id" value="${p.id}" /></td>
-            <td><input type="text" class="bom-txt" data-bi="${i}" data-bf="name" value="${p.name}" /></td>
-            <td><input type="text" class="bom-txt" data-bi="${i}" data-bf="mat" value="${p.mat}" /></td>
-            <td><input type="number" class="bom-inp" min="0" step="1" data-bi="${i}" data-bf="g" value="${p.g}" /></td>
-            <td><input type="number" class="bom-inp" min="0" step="0.1" data-bi="${i}" data-bf="ef" value="${p.ef}" /></td>
-            <td><input type="number" class="bom-inp" min="0" max="100" step="5" data-bi="${i}" data-bf="scr" value="${p.scr}" /></td>
-            <td><input type="number" class="bom-inp" min="0" step="1" data-bi="${i}" data-bf="qty" value="${p.qty}" /></td>
-            <td><strong>${fmt(gCO2, 1)} g</strong></td>
-            <td><button class="btn btn-outline btn-sm" data-bdel="${i}" type="button">✕</button></td>
-          </tr>
-        `;
-      }).join("")}
-      <tr class="summary-row">
-        <td colspan="7">單張產品完整碳足跡（終檢整張報廢損失）</td>
-        <td><strong>${fmt(totals.totalKg * 1000, 1)} g</strong></td>
-        <td>${fmt(totals.totalKg, 3)} kg</td>
-      </tr>
-    </tbody>
-  `;
-  tbl.querySelectorAll("[data-bi]").forEach(inp => {
-    inp.onchange = () => {
-      const i = Number(inp.dataset.bi), f = inp.dataset.bf;
-      bomParts[i][f] = inp.type === "number" ? Math.max(0, Number(inp.value) || 0) : inp.value.trim();
-      saveBom();
-      renderBomTable();
-      runEsgComparison();
-    };
-  });
-  tbl.querySelectorAll("[data-bdel]").forEach(btn => {
-    btn.onclick = () => { bomParts.splice(Number(btn.dataset.bdel), 1); saveBom(); renderBomTable(); runEsgComparison(); };
-  });
-}
-
-function runEsgComparison() {
-  const res = app.lastDetailResult;
-  if (!res) return;
-  const totals = calcBomTotals();
-  const defectRate = Math.max(0, (parseFloat(document.getElementById("esgDefectRate")?.value) || 2.5) / 100);
-  const aiDetect = Math.max(0, Math.min(1, (parseFloat(document.getElementById("esgAiDetect")?.value) || 90) / 100));
-  const aiPrevent = Math.max(0, Math.min(1, (parseFloat(document.getElementById("esgAiPrevent")?.value) || 30) / 100));
-  const qcDetect = Math.max(0, Math.min(1, (parseFloat(document.getElementById("esgQcDetect")?.value) || 80) / 100));
-  const annualVol = Math.max(100, parseInt(document.getElementById("esgAnnualVol")?.value) || 10000);
-
-  const baseCfg = res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
-  const stRwCarbon = {};
-  res.stations.forEach(s => { stRwCarbon[s.station_id] = totals.rwLossKg / Math.max(1, res.stations.length); });
-
-  const numP = 50, reps = 20;
-  const offRes = runMonteCarloScenario(baseCfg, res.edges, numP, reps, 0, 0, {
-    defectRate, aiOn: false, qcDetect, chairCarbon: totals.totalKg, stationReworkCarbon: stRwCarbon
-  });
-  const onRes = runMonteCarloScenario(baseCfg, res.edges, numP, reps, 0, 0, {
-    defectRate, aiOn: true, aiDetect, aiPrevent, qcDetect, chairCarbon: totals.totalKg, stationReworkCarbon: stRwCarbon
-  });
-
-  const yieldOff = (offRes.goodCount / numP) * 100;
-  const yieldOn = (onRes.goodCount / numP) * 100;
-  const perOffG = (offRes.carbonTotal / numP) * 1000;
-  const perOnG = (onRes.carbonTotal / numP) * 1000;
-  const savedPerG = Math.max(0, perOffG - perOnG);
-  const savedAnnualKg = (savedPerG / 1000) * annualVol;
-
-  document.getElementById("esgKpiCards").innerHTML = `
-    <div class="card kpi-card accent-green"><div class="kpi-label">一次良率提升（無 AI ➔ 有 AI）</div><div class="kpi-value c-green">${fmt(yieldOff, 1)}% ➔ ${fmt(yieldOn, 1)}%</div><div class="kpi-sub">終檢報廢由 ${fmt(offRes.scrapCount, 1)} 件降至 ${fmt(onRes.scrapCount, 1)} 件</div></div>
-    <div class="card kpi-card accent-amber"><div class="kpi-label">每套不良碳排（gCO₂e）</div><div class="kpi-value c-amber">${fmt(perOffG, 1)} ➔ ${fmt(perOnG, 1)} g</div><div class="kpi-sub">單張椅子完整碳足跡 ${fmt(totals.totalKg * 1000, 0)} g</div></div>
-    <div class="card kpi-card"><div class="kpi-label">單套減碳效益</div><div class="kpi-value c-blue">−${fmt(savedPerG, 1)} gCO₂e</div><div class="kpi-sub">當站攔截重工 ${fmt(onRes.reworkTotal, 1)} 次／50 套</div></div>
-    <div class="card kpi-card accent-green"><div class="kpi-label">年產 ${annualVol.toLocaleString()} 套預估減碳</div><div class="kpi-value c-green">${fmt(savedAnnualKg, 1)} kgCO₂e</div><div class="kpi-sub">約相當於 ${fmt(savedAnnualKg / 12, 1)} 棵樹一年吸碳量</div></div>
-  `;
-
-  destroyChart("esgCompareChart");
-  app.charts.esgCompareChart = new Chart(document.getElementById("esgCompareChart"), {
-    type: "bar",
-    data: {
-      labels: ["終檢報廢 (件/50套)", "流出客戶不良 (件/50套)", "每套不良碳排 (×10g)"],
-      datasets: [
-        { label: "無站內 AI 品檢", data: [Number(fmt(offRes.scrapCount, 2)), Number(fmt(offRes.escCount, 2)), Number(fmt(perOffG / 10, 2))], backgroundColor: "#f87171", borderRadius: 6 },
-        { label: "導入站內即時品檢", data: [Number(fmt(onRes.scrapCount, 2)), Number(fmt(onRes.escCount, 2)), Number(fmt(perOnG / 10, 2))], backgroundColor: "#2dd4bf", borderRadius: 6 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-  });
-
-  document.getElementById("esgStationTable").innerHTML = `
-    <thead><tr><th>情境對照（50 套 × 20 次模擬平均）</th><th>良品 (套)</th><th>終檢報廢</th><th>流出不良</th><th>站內重工</th><th>總不良碳排 (kg)</th></tr></thead>
-    <tbody>
-      <tr><td><strong>無站內 AI 品檢</strong></td><td>${fmt(offRes.goodCount, 1)}</td><td class="c-red">${fmt(offRes.scrapCount, 1)}</td><td class="c-amber">${fmt(offRes.escCount, 1)}</td><td>0.0</td><td><strong>${fmt(offRes.carbonTotal, 3)}</strong></td></tr>
-      <tr class="summary-row"><td><strong>導入站內即時品檢</strong></td><td>${fmt(onRes.goodCount, 1)}</td><td>${fmt(onRes.scrapCount, 1)}</td><td>${fmt(onRes.escCount, 1)}</td><td>${fmt(onRes.reworkTotal, 1)}</td><td><strong>${fmt(onRes.carbonTotal, 3)}</strong></td></tr>
-    </tbody>
-  `;
-}
-
-// === 6F. Fullscreen Executive War-Room Board ===
-function openFS(mode) {
-  if (mode) app.fsMode = mode;
-  app.fsOpen = true;
-  const el = document.getElementById("fsBoard");
-  el.classList.add("on");
-  document.body.style.overflow = "hidden";
-  renderFS();
-}
-
-function closeFS() {
-  app.fsOpen = false;
-  document.getElementById("fsBoard").classList.remove("on");
-  document.body.style.overflow = "";
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-}
-
-function renderFS() {
-  const el = document.getElementById("fsBoard");
-  const res = app.lastDetailResult;
-  if (!app.fsOpen || !el || !res) return;
-
-  const target = app.targetSets || 0;
-  const goalPct = target > 0 ? Math.min(100, Math.round((res.outputCount / target) * 100)) : 0;
-  const remSets = target > 0 ? Math.max(0, target - res.outputCount) : 0;
-  const etaSec = remSets > 0 && res.ct1 > 0 ? remSets * res.ct1 : 0;
-  const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-
-  const topHtml = `
-    <div class="fs-top">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <strong style="font-size:1.05rem;">🏭 戰情大屏・${res.group}（${roundLabel(res.round)}）</strong>
-        <span class="topo-type-badge">${res.topologyLabel}</span>
-        <span style="font-size:0.8rem;color:#8ea5a0;"><span class="dot ok"></span> 已同步 ${nowStr}</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="seg-group">
-          <button class="seg-btn ${app.fsMode === "mgr" ? "active" : ""}" data-fsm="mgr" type="button">管理者決策視角</button>
-          <button class="seg-btn ${app.fsMode === "op" ? "active" : ""}" data-fsm="op" type="button">現場作業員看板</button>
-        </div>
-        <button class="hdr-btn" id="fsNativeBtn" type="button">${document.fullscreenElement ? "退出全螢幕" : "⛶ 全螢幕"}</button>
-        <button class="hdr-btn" id="fsCloseBtn" type="button">✕ 關閉</button>
-      </div>
-    </div>
-  `;
-
-  const goalHtml = `
-    <div class="fs-goal ${target > 0 && res.outputCount >= target ? "done" : ""}">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:1.02rem;">
-          <span>目標產量：<strong>${target > 0 ? target + " 件" : "未設定"}</strong></span>
-          <span>已完成：<strong style="color:#4ade80;font-size:1.35rem;">${res.outputCount}</strong> 件</span>
-          ${target > 0 ? `<span class="pill ${remSets ? "pill-amber" : "pill-green"}">${remSets ? `尚差 ${remSets} 件｜預估剩餘 ${fmtMMSS(etaSec)}` : "🎉 已達成目標"}</span>` : ""}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="number" id="fsTargetInput" min="0" max="9999" value="${target || ""}" placeholder="目標件數" style="width:96px;text-align:center;" />
-          <button class="btn btn-primary btn-sm" id="fsTargetApply" type="button">設定目標</button>
-          ${target > 0 ? `<strong style="font-size:1.5rem;color:${goalPct >= 100 ? "#4ade80" : "#2dd4bf"};">${goalPct}%</strong>` : ""}
-        </div>
-      </div>
-      ${target > 0 ? `<div class="fs-gbar"><i class="${goalPct >= 100 ? "done" : goalPct < 50 ? "low" : ""}" style="width:${goalPct}%;"></i></div>` : ""}
-    </div>
-  `;
-
-  let bodyContent = "";
-  if (app.fsMode === "op") {
-    bodyContent = `
-      ${goalHtml}
-      <div class="fs-strip">
-        ${res.stations.map(s => {
-          const isBn = s.station_id === res.bottleneck.station_id;
-          const cls = isBn ? "st-red" : (s.procPct < 45 ? "st-amber" : "st-green");
-          const stPct = target > 0 ? Math.min(100, Math.round((s.count / target) * 100)) : Math.round(s.procPct);
-          return `
-            <div class="fs-st ${cls}">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:1.15rem;">${s.station_id}</strong>
-                <span class="pill ${isBn ? "pill-red" : "pill-green"}">${isBn ? "瓶頸站" : (s.isTerminal ? "終點站" : "作業正常")}</span>
-              </div>
-              <div class="fs-big">${s.count}<small style="font-size:0.95rem;color:#8ea5a0;">${target ? "/" + target : " 件"}</small></div>
-              <div class="fs-gbar"><i class="${stPct >= 100 ? "done" : ""}" style="width:${stPct}%;"></i></div>
-              <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:#cbd5e1;">
-                <span>平均工時 <strong>${fmt(s.avgProc, 1)}s</strong></span>
-                <span>加工占比 <strong>${fmt(s.procPct, 1)}%</strong></span>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `;
-  } else {
-    bodyContent = `
-      ${goalHtml}
-      <div class="grid-4" style="margin-bottom:0;">
-        <div class="card kpi-card"><div class="kpi-label">整線 CT①（穩態節拍）</div><div class="kpi-value c-blue">${fmt(res.ct1, 2)} s/件</div><div class="kpi-sub">全線 CT②：${fmt(res.ct2, 2)} s/件</div></div>
-        <div class="card kpi-card accent-green"><div class="kpi-label">每小時產出率</div><div class="kpi-value c-green">${fmt(res.throughputHr, 1)} 件/時</div><div class="kpi-sub">總觀測時間：${fmt(res.totalObsSec, 1)} 秒</div></div>
-        <div class="card kpi-card accent-red"><div class="kpi-label">當前瓶頸工站</div><div class="kpi-value c-red">${res.bottleneck.station_id}｜${fmt(res.bottleneck.avgProc, 1)}s</div><div class="kpi-sub">加工占比：${fmt(res.bottleneck.procPct, 1)}%</div></div>
-        <div class="card kpi-card accent-amber"><div class="kpi-label">平均緩衝 WIP</div><div class="kpi-value c-amber">${fmt(res.avgBufferWip, 2)} 件</div><div class="kpi-sub">峰值：${res.maxBufTotal} 件｜平均等待：${fmt(res.avgWaitW, 1)}s</div></div>
-      </div>
-      <div class="fs-mgr-grid">
-        <div class="fs-panel">
-          <h3><span>各工作站工時與加工占比</span><span>${res.stations.length} 站</span></h3>
-          <table>
-            <thead><tr><th>工站</th><th>完工</th><th>平均工時</th><th>加工時間%</th><th>狀態</th></tr></thead>
-            <tbody>
-              ${res.stations.map(s => `
-                <tr>
-                  <td><strong>${s.station_id}</strong></td>
-                  <td>${s.count} 件</td>
-                  <td><strong>${fmt(s.avgProc, 2)}s</strong></td>
-                  <td>${fmt(s.procPct, 1)}%</td>
-                  <td>${s.station_id === res.bottleneck.station_id ? '<span class="pill pill-red">瓶頸</span>' : '<span class="pill pill-green">正常</span>'}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="fs-panel">
-          <h3><span>各緩衝區在製品存量</span><span>共 ${res.bufferStats.length} 緩衝區</span></h3>
-          ${res.bufferStats.map(b => {
-            const pctW = Math.min(100, (b.avgWip / Math.max(1, res.maxBufTotal)) * 100);
-            return `
-              <div style="margin-bottom:10px;">
-                <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:3px;">
-                  <strong>${b.buffer_id}</strong>
-                  <span>平均 <strong>${fmt(b.avgWip, 2)}</strong> 件（最大 ${b.maxWip}）</span>
-                </div>
-                <div class="fs-gbar" style="height:10px;"><i style="width:${pctW}%;background:${b.maxWip >= 2 ? "#fbbf24" : "#2dd4bf"};"></i></div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-  }
-
-  el.innerHTML = topHtml + `<div class="fs-body">${bodyContent}</div>`;
-  el.querySelectorAll("[data-fsm]").forEach(b => b.onclick = () => { app.fsMode = b.dataset.fsm; renderFS(); });
-  document.getElementById("fsCloseBtn").onclick = closeFS;
-  document.getElementById("fsNativeBtn").onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else document.documentElement.requestFullscreen?.().catch(() => {});
-  };
-  const applyTarget = () => {
-    app.targetSets = Math.max(0, parseInt(document.getElementById("fsTargetInput").value) || 0);
-    saveCurrentPrefs();
-    renderFS();
-  };
-  document.getElementById("fsTargetApply").onclick = applyTarget;
-  document.getElementById("fsTargetInput").onkeydown = e => { if (e.key === "Enter") applyTarget(); };
 }
 
 function renderEmpiricalAndWhatIf(res) {
+  const bn = res.bottleneck;
+  const binMap = {};
+  bn.samples.forEach(v => { const k = Math.round(v); binMap[k] = (binMap[k] || 0) + 1; });
+  const binKeys = Object.keys(binMap).map(Number).sort((a, b) => a - b);
+
+  destroyChart("empiricalChart");
+  app.charts.empiricalChart = new Chart(document.getElementById("empiricalChart"), {
+    type: "bar",
+    data: {
+      labels: binKeys.map(k => k + " 秒"),
+      datasets: [{
+        label: `瓶頸站 ${bn.station_id} 實測工時經驗機率 (%)`,
+        data: binKeys.map(k => Number(((binMap[k] / bn.samples.length) * 100).toFixed(1))),
+        backgroundColor: "rgba(37, 99, 235, 0.82)",
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: "發生機率 (%)" } } } }
+  });
+
   document.getElementById("empiricalTable").innerHTML = `
     <thead>
       <tr><th>工作站</th><th>樣本數</th><th>平均 (秒)</th><th>標準差 (秒)</th><th>實測區間 (秒)</th></tr>
@@ -3142,7 +3507,7 @@ function renderEmpiricalAndWhatIf(res) {
     <tbody>
       ${res.stations.map(s => {
         const std = s.samples.length > 1
-          ? Math.sqrt(s.samples.reduce((a, v) => a + Math.pow(v - s.avgProc, 2), 0) / (s.samples.length - 1))
+          ? Math.sqrt(s.samples.reduce((a, v) => a + Math.pow(v - s.avgProc, 2), 0) / s.samples.length)
           : 0;
         return `
           <tr>
@@ -3159,17 +3524,11 @@ function renderEmpiricalAndWhatIf(res) {
 
   const cSel = document.getElementById("simCustomStation");
   const oldVal = cSel.value;
-  cSel.innerHTML = res.stations.map(s => `<option value="${s.station_id}">${s.station_id}（${fmt(s.avgProc, 1)}s）</option>`).join("");
+  cSel.innerHTML = res.stations.map(s => `<option value="${s.station_id}">${s.station_id}（均 ${fmt(s.avgProc, 1)}s）</option>`).join("");
   if (res.stations.some(s => s.station_id === oldVal)) cSel.value = oldVal;
   else cSel.value = res.bottleneck.station_id;
 
-  populateSweepEdges(res);
-  renderDistFitPanel(res);
-  renderBomTable();
   runWhatIfSuite();
-  runEsgComparison();
-  buildFactorySimulation(res);
-  if (app.fsOpen) renderFS();
 }
 
 function runWhatIfSuite() {
@@ -3196,40 +3555,55 @@ function runWhatIfSuite() {
 
   const makeBase = () => res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
 
+  const cfgBase = makeBase();
+  const cfgS1 = makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s);
+  const cfgS2 = makeBase().map(s => s.id === bnId ? { ...s, mult: bnShiftRatio } : (s.id === fastId ? { ...s, mult: fastAddRatio } : s));
+  const cfgS3 = makeBase();
+  const cfgS4 = makeBase().map(s => s.id === customSt ? { ...s, machines: customMach, mult: customMult } : s);
+
   const scenarios = [
     {
       name: "基準現況 (Baseline)",
       desc: `依 ${res.group} 真實拓樸（${res.topologyLabel}）與歷史經驗分布模擬`,
       isBase: true,
-      result: runMonteCarloScenario(makeBase(), res.edges, numProducts, reps, 0, 0)
+      simCfg: { stations: cfgBase, initBuf: 0, bufCap: 0 },
+      result: runMonteCarloScenario(cfgBase, res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 1：瓶頸站 ${bnId} 平行雙設備`,
       desc: `資源配置擴充：${bnId} 增設平行設備以突破產能瓶頸`,
-      result: runMonteCarloScenario(makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s), res.edges, numProducts, reps, 0, 0)
+      simCfg: { stations: cfgS1, initBuf: 0, bufCap: 0 },
+      result: runMonteCarloScenario(cfgS1, res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 2：產線平衡（${bnId} ➔ ${fastId}）`,
       desc: `Line Balancing：將 ${bnId} 超額負荷轉移 50% 至低負荷站 ${fastId}`,
-      result: runMonteCarloScenario(
-        makeBase().map(s => s.id === bnId ? { ...s, mult: bnShiftRatio } : (s.id === fastId ? { ...s, mult: fastAddRatio } : s)),
-        res.edges, numProducts, reps, 0, 0
-      )
+      simCfg: { stations: cfgS2, initBuf: 0, bufCap: 0 },
+      result: runMonteCarloScenario(cfgS2, res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 3：初期備料 ${initBuf} 件 ＋ 緩衝上限 ${bufCap || "無"}`,
       desc: `緩衝庫存與阻塞權衡：預置半成品減少缺料並設定容量上限`,
-      result: runMonteCarloScenario(makeBase(), res.edges, numProducts, reps, initBuf, bufCap)
+      simCfg: { stations: cfgS3, initBuf, bufCap },
+      result: runMonteCarloScenario(cfgS3, res.edges, numProducts, reps, initBuf, bufCap)
     },
     {
       name: `壓力測試：${customSt} × ${customMult} 倍 / ${customMach} 台`,
       desc: `人員熟練度變動（新手變慢 ${Math.round((customMult - 1) * 100)}%）或設備調整模擬`,
-      result: runMonteCarloScenario(
-        makeBase().map(s => s.id === customSt ? { ...s, machines: customMach, mult: customMult } : s),
-        res.edges, numProducts, reps, 0, 0
-      )
+      simCfg: { stations: cfgS4, initBuf: 0, bufCap: 0 },
+      result: runMonteCarloScenario(cfgS4, res.edges, numProducts, reps, 0, 0)
     }
   ];
+
+  // Store latest scenarios for the 2D Blueprint Flow Replay and update selector labels
+  app.latestScenarios = scenarios;
+  const scSel = document.getElementById("flowSimScenario");
+  if (scSel) {
+    const prevIdx = scSel.value || "0";
+    scSel.innerHTML = scenarios.map((sc, i) => `<option value="${i}">${sc.name}</option>`).join("");
+    scSel.value = scenarios[Number(prevIdx)] ? prevIdx : "0";
+  }
+  buildFlowSimAnimation(res);
 
   const baseTp = scenarios[0].result.throughputHr;
   const bestIdx = scenarios.reduce((best, sc, i) => sc.result.throughputHr > scenarios[best].result.throughputHr ? i : best, 0);
@@ -3365,8 +3739,7 @@ function saveCurrentPrefs() {
       wipMode: document.getElementById("wipModeSelect").value,
       activeTab: activeTabBtn ? activeTabBtn.dataset.tab : "compare",
       wipChartView: app.wipChartView || "bufTotal",
-      theme: app.theme || "dark",
-      targetSets: app.targetSets || 0
+      topoMode: app.topoMode || "live2d"
     };
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {
@@ -3399,17 +3772,17 @@ function applySavedViewPrefs() {
       app.wipChartView = saved.wipChartView;
     }
   }
-  if (saved.theme === "light") {
-    app.theme = "light";
-    document.body.classList.add("theme-light");
-    const tb = document.getElementById("btnThemeToggle");
-    if (tb) tb.textContent = "🌙 深色";
-    applyChartTheme();
+  if (saved.topoMode) {
+    const tBtn = document.querySelector(`#topoModeToggle .seg-btn[data-tmode="${saved.topoMode}"]`);
+    if (tBtn) {
+      document.querySelectorAll("#topoModeToggle .seg-btn").forEach(b => b.classList.remove("active"));
+      tBtn.classList.add("active");
+      app.topoMode = saved.topoMode;
+    }
   }
-  if (typeof saved.targetSets === "number") app.targetSets = saved.targetSets;
 }
 
-function initSelectorsFromSnapshot(preserveSelection = true) {
+function initSelectorsFromSnapshot(preserveSelection = true, isSilentPoll = false) {
   const snap = app.snapshot;
   if (!snap) return;
   document.getElementById("filterPanel").classList.remove("hidden");
@@ -3450,7 +3823,7 @@ function initSelectorsFromSnapshot(preserveSelection = true) {
     rSel.value = rounds[0];
   }
 
-  onRoundChanged(true, { targetGroups, targetDetail, targetRun });
+  onRoundChanged(true, { targetGroups, targetDetail, targetRun, isSilentPoll });
 }
 
 function onRoundChanged(autoPickDefault = false, restore = null) {
@@ -3472,7 +3845,7 @@ function onRoundChanged(autoPickDefault = false, restore = null) {
   }
 
   drawGroupChips();
-  refreshAnalysis(true, restore ? restore.targetDetail : null, restore ? restore.targetRun : null);
+  refreshAnalysis(true, restore ? restore.targetDetail : null, restore ? restore.targetRun : null, !!(restore && restore.isSilentPoll));
 }
 
 function drawGroupChips() {
@@ -3495,7 +3868,7 @@ function drawGroupChips() {
   });
 }
 
-function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, preferredRun = null) {
+function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, preferredRun = null, isSilentPoll = false) {
   const snap = app.snapshot;
   if (!snap) return;
   const round = document.getElementById("roundSelect").value;
@@ -3542,31 +3915,80 @@ function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, 
   const chosenRunKey = runs.length > 1 ? runSel.value : "__AUTO__";
   const detailSlice = CloudDataClient.exportJSON(snap, activeRes.group, round);
   const finalDetail = analyzeGroupSlice(detailSlice, activeRes.group, round, chosenRunKey, wipMode);
-  renderDetailViews(finalDetail);
+  renderDetailViews(finalDetail, isSilentPoll);
   saveCurrentPrefs();
 }
 
 // === 8. Events ===
-async function connectCloud() {
+function computeSnapshotFingerprint(snap) {
+  if (!snap || !snap.data) return "";
+  const evs = snap.data.ta1_events || [];
+  const wips = snap.data.ta2_station_wip || [];
+  const tl = snap.data.ta5_wip_timeline || [];
+  const inProg = evs.filter(e => String(e.status || "").toUpperCase() === "IN_PROGRESS")
+    .map(e => `${e.group_id}:${e.station_id}:${e.product_id}:${e.start_time}`).join("|");
+  const lastEv = evs.length ? `${evs[evs.length - 1].id}:${evs[evs.length - 1].status}:${evs[evs.length - 1].finish_time}` : "";
+  const wipSig = wips.map(w => `${w.group_id}:${w.station_id}:${w.input_wip}:${w.output_wip}`).join(",");
+  return `${evs.length}#${lastEv}#${inProg}#${tl.length}#${wipSig.length}`;
+}
+
+async function connectCloud(isSilentPoll = false) {
+  if (app.isPolling) return;
+  app.isPolling = true;
   const btn = document.getElementById("btnFetchSupabase");
-  btn.disabled = true;
-  setConnStatus("busy", "雲端同步中…");
+  if (!isSilentPoll) {
+    btn.disabled = true;
+    setConnStatus("busy", "雲端同步中…");
+  }
   try {
-    app.snapshot = await CloudDataClient.load();
+    const nextSnap = await CloudDataClient.load();
+    const nextFp = computeSnapshotFingerprint(nextSnap);
     const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-    setConnStatus("ok", `雲端已同步 ${nowStr}`);
-    initSelectorsFromSnapshot(true);
+    const changed = nextFp !== app.lastDataFingerprint;
+    app.snapshot = nextSnap;
+    app.lastDataFingerprint = nextFp;
+
+    const dotCls = app.autoSync ? "live-pulse" : "ok";
+    document.getElementById("connDot").className = "dot " + dotCls;
+    document.getElementById("connText").textContent = app.autoSync ? `即時同步 ${nowStr}` : `雲端已同步 ${nowStr}`;
+
+    if (!isSilentPoll || changed) {
+      initSelectorsFromSnapshot(true, isSilentPoll);
+    }
   } catch (err) {
-    setConnStatus("err", "雲端連線失敗");
-    const st = document.getElementById("statusMsg");
-    st.classList.remove("hidden");
-    st.textContent = `雲端資料庫連線失敗：${err.message}（請點右上角「⚙️ 資料管理」匯入本機檔案或重試）`;
+    if (!isSilentPoll) {
+      setConnStatus("err", "雲端連線失敗");
+      const st = document.getElementById("statusMsg");
+      st.classList.remove("hidden");
+      st.textContent = `雲端資料庫連線失敗：${err.message}（請點右上角「⚙️ 資料管理」匯入本機檔案或重試）`;
+    }
   } finally {
-    btn.disabled = false;
+    app.isPolling = false;
+    if (!isSilentPoll) btn.disabled = false;
   }
 }
 
-document.getElementById("btnFetchSupabase").addEventListener("click", connectCloud);
+function setAutoSync(enabled) {
+  app.autoSync = !!enabled;
+  const btn = document.getElementById("btnAutoSync");
+  if (btn) {
+    btn.classList.toggle("live-on", app.autoSync);
+    btn.textContent = app.autoSync ? "🟢 自動同步 3s" : "⏸ 自動同步已停";
+  }
+  clearInterval(app.autoSyncTimer);
+  app.autoSyncTimer = null;
+  if (app.autoSync) {
+    app.autoSyncTimer = setInterval(() => {
+      if (document.hidden) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
+      connectCloud(true);
+    }, 3000);
+  }
+  if (LIVE2D.res && app.topoMode === "live2d") drawLiveShadowCanvas("live", 0);
+}
+
+document.getElementById("btnFetchSupabase").addEventListener("click", () => connectCloud(false));
 document.getElementById("btnToggleAdv").addEventListener("click", () => {
   document.getElementById("advDrawer").classList.toggle("hidden");
 });
@@ -3646,87 +4068,110 @@ document.querySelectorAll("#wipViewToggle .seg-btn").forEach(btn => {
 });
 
 
-// Theme toggle (Dark Control Room <-> Light Print Mode)
-document.getElementById("btnThemeToggle").addEventListener("click", () => {
-  app.theme = app.theme === "dark" ? "light" : "dark";
-  document.body.classList.toggle("theme-light", app.theme === "light");
-  document.getElementById("btnThemeToggle").textContent = app.theme === "light" ? "🌙 深色" : "☀️ 淺色";
-  applyChartTheme();
-  saveCurrentPrefs();
-  if (app.lastDetailResult) renderDetailViews(app.lastDetailResult);
+// 2D Blueprint Flow Twin Controls
+document.getElementById("flowSimScenario").addEventListener("change", () => {
+  if (app.lastDetailResult) buildFlowSimAnimation(app.lastDetailResult);
 });
-
-// Fullscreen War-Room
-document.getElementById("btnOpenFS").addEventListener("click", () => openFS());
-document.addEventListener("keydown", e => { if (e.key === "Escape" && app.fsOpen) closeFS(); });
-
-// Tab 4 Subtabs
-document.querySelectorAll("#simSubTabs .subtab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#simSubTabs .subtab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll("#tab-whatif .subpane").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelector(`#tab-whatif .subpane[data-subpane="${btn.dataset.sub}"]`)?.classList.add("active");
-    if (btn.dataset.sub === "sweep" && !document.getElementById("sweepTable").innerHTML) runBufferSweep();
-    if (btn.dataset.sub === "factory" && FAC.sim) drawFactoryAt(FAC.sim.totalTime * (Number(document.getElementById("facTimeline").value) / 1000));
-  });
+document.getElementById("flowPlayBtn").addEventListener("click", () => setFlowPlay(!FLOW2D.playing));
+document.getElementById("flowResetBtn").addEventListener("click", () => {
+  document.getElementById("flowSlider").value = "0";
+  setFlowPlay(true);
 });
-
-// Factory Canvas Controls
-document.getElementById("facPlayBtn").addEventListener("click", () => setFactoryPlay(!FAC.playing));
-document.getElementById("facResetBtn").addEventListener("click", () => {
-  document.getElementById("facTimeline").value = "0";
-  setFactoryPlay(true);
-});
-document.getElementById("facSpeedSel").addEventListener("change", () => {
-  if (FAC.playing && FAC.sim) {
-    FAC.ft = FAC.sim.totalTime * (Number(document.getElementById("facTimeline").value) / 1000);
-    FAC.t0 = performance.now();
+document.getElementById("flowSpeedSel").addEventListener("change", () => {
+  if (FLOW2D.playing && FLOW2D.sim) {
+    FLOW2D.ft = FLOW2D.sim.totalTime * (Number(document.getElementById("flowSlider").value) / 1000);
+    FLOW2D.t0 = performance.now();
   }
 });
-document.getElementById("facTimeline").addEventListener("input", e => {
-  setFactoryPlay(false);
-  if (FAC.sim) drawFactoryAt(FAC.sim.totalTime * (Number(e.target.value) / 1000));
-});
-document.getElementById("facAiToggle").addEventListener("change", () => {
-  if (app.lastDetailResult) buildFactorySimulation(app.lastDetailResult);
+document.getElementById("flowSlider").addEventListener("input", e => {
+  setFlowPlay(false);
+  if (FLOW2D.sim) drawFlowSimAt(FLOW2D.sim.totalTime * (Number(e.target.value) / 1000));
 });
 if (typeof ResizeObserver !== "undefined") {
   new ResizeObserver(() => {
-    if (FAC.sim) drawFactoryAt(FAC.sim.totalTime * (Number(document.getElementById("facTimeline").value) / 1000));
-  }).observe(document.getElementById("facBox"));
+    if (FLOW2D.sim) drawFlowSimAt(FLOW2D.sim.totalTime * (Number(document.getElementById("flowSlider").value) / 1000));
+  }).observe(document.getElementById("flowSimBox"));
 }
-
-// Buffer Sweep & Distribution Fit Controls
-document.getElementById("btnRunSweep").addEventListener("click", runBufferSweep);
-document.getElementById("sweepEdgeSel").addEventListener("change", runBufferSweep);
-document.getElementById("fitStationSel").addEventListener("change", () => {
-  if (app.lastDetailResult) renderDistFitPanel(app.lastDetailResult);
-});
-
-// ESG & BOM Controls
-document.getElementById("btnRunEsg").addEventListener("click", runEsgComparison);
-["esgDefectRate", "esgAiDetect", "esgAiPrevent", "esgQcDetect", "esgAnnualVol"].forEach(id => {
-  document.getElementById(id).addEventListener("change", runEsgComparison);
-});
-document.getElementById("btnBomAdd").addEventListener("click", () => {
-  bomParts.push({ id: `P00${bomParts.length + 1}`, name: "新零件", mat: "塑膠", g: 20, ef: 2.0, scr: 50, qty: 1 });
-  saveBom(); renderBomTable(); runEsgComparison();
-});
-document.getElementById("btnBomReset").addEventListener("click", () => {
-  bomParts = DEFAULT_BOM(); saveBom(); renderBomTable(); runEsgComparison();
-});
-
-// Pause canvas animation when leaving Tab 4 to save battery
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    if (btn.dataset.tab !== "whatif") setFactoryPlay(false);
-    else if (FAC.sim) setTimeout(() => drawFactoryAt(FAC.sim.totalTime * (Number(document.getElementById("facTimeline").value) / 1000)), 50);
+    if (btn.dataset.tab === "whatif") {
+      setTimeout(() => {
+        if (FLOW2D.sim) {
+          drawFlowSimAt(FLOW2D.sim.totalTime * (Number(document.getElementById("flowSlider").value) / 1000));
+          if (Number(document.getElementById("flowSlider").value) === 0) setFlowPlay(true);
+        }
+      }, 40);
+    } else {
+      setFlowPlay(false);
+    }
+  });
+});
+
+
+// Auto-Sync Toggle (3s live Supabase polling)
+document.getElementById("btnAutoSync").addEventListener("click", () => {
+  setAutoSync(!app.autoSync);
+  showLiveToast(app.autoSync ? "🟢 已開啟每 3 秒即時同步" : "⏸ 已暫停自動輪詢");
+});
+
+// Tab 1 Topology Mode Switcher (Live 2D / Real-Data Replay / Static Cards)
+document.querySelectorAll("#topoModeToggle .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#topoModeToggle .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.topoMode = btn.dataset.tmode;
+    applyTopoModeVisibility(false);
+    saveCurrentPrefs();
+  });
+});
+
+// Real-Data Replay Controls on Tab 1
+document.getElementById("liveRepPlayBtn").addEventListener("click", () => setLiveReplayPlay(!LIVE2D.replayPlaying));
+document.getElementById("liveRepResetBtn").addEventListener("click", () => {
+  document.getElementById("liveRepSlider").value = "0";
+  setLiveReplayPlay(true);
+});
+document.getElementById("liveRepSpeedSel").addEventListener("change", () => {
+  if (LIVE2D.replayPlaying && LIVE2D.replayData) {
+    LIVE2D.replayFt = LIVE2D.replayData.totalSec * (Number(document.getElementById("liveRepSlider").value) / 1000);
+    LIVE2D.replayT0 = performance.now();
+  }
+});
+document.getElementById("liveRepSlider").addEventListener("input", e => {
+  setLiveReplayPlay(false);
+  if (LIVE2D.replayData) drawLiveShadowCanvas("replay", LIVE2D.replayData.totalSec * (Number(e.target.value) / 1000));
+});
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(() => {
+    if (!LIVE2D.res) return;
+    if (app.topoMode === "live2d") drawLiveShadowCanvas("live", 0);
+    else if (app.topoMode === "replay2d" && LIVE2D.replayData) {
+      drawLiveShadowCanvas("replay", LIVE2D.replayData.totalSec * (Number(document.getElementById("liveRepSlider").value) / 1000));
+    }
+  }).observe(document.getElementById("liveShadowBox"));
+}
+
+// Refresh immediately when returning to browser tab
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && app.autoSync && app.snapshot) connectCloud(true);
+});
+
+// Pause replay when leaving Tab 1, resume live canvas when returning
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.tab === "compare") {
+      setTimeout(() => {
+        if (LIVE2D.res && app.topoMode === "live2d") drawLiveShadowCanvas("live", 0);
+      }, 40);
+    } else {
+      setLiveReplayPlay(false);
+    }
   });
 });
 
 applySavedViewPrefs();
-connectCloud();
+setAutoSync(true);
+connectCloud(false);
 </script>
 </body>
 </html>
