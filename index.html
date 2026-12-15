@@ -661,7 +661,7 @@
               <span class="lg-item"><span class="lg-dot lg-purple"></span>堆積阻塞（站後緩衝高／達上限）</span>
               <span class="lg-item"><span class="lg-dot lg-red"></span>瓶頸站（平均工時最長）</span>
             </div>
-            <span style="font-size:0.76rem;color:var(--muted);">連線氣泡顯示各緩衝區「均／峰」在製品件數</span>
+            
           </div>
           <div class="dag-scroll">
             <div id="flowDiagram"></div>
@@ -1924,13 +1924,13 @@ function renderDagFlowDiagram(res) {
   stationIds.forEach(id => { cols[depth[id]].push(id); });
   cols.forEach(c => c.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
 
-  // Responsive compact dimensions: 4 columns fit comfortably without horizontal scroll on desktop/iPad
-  const NODE_W = cols.length <= 4 ? 196 : 182;
-  const NODE_H = 112;
-  const COL_GAP = cols.length <= 4 ? 128 : 112;
-  const ROW_GAP = 18;
-  const PAD_X = 20;
-  const PAD_Y = 20;
+  // Compact dimensions so 4 columns fit cleanly on iPad/desktop without horizontal clipping
+  const NODE_W = cols.length <= 4 ? 178 : 166;
+  const NODE_H = 104;
+  const COL_GAP = cols.length <= 4 ? 62 : 54;
+  const ROW_GAP = 16;
+  const PAD_X = 16;
+  const PAD_Y = 18;
 
   const maxRows = Math.max(1, ...cols.map(c => c.length));
   const totalW = PAD_X * 2 + cols.length * NODE_W + Math.max(0, cols.length - 1) * COL_GAP;
@@ -1952,13 +1952,7 @@ function renderDagFlowDiagram(res) {
     succs[id].sort((a, b) => pos[a].y - pos[b].y);
   });
 
-  const evalCubic = (p0, p1, p2, p3, t) => {
-    const mt = 1 - t;
-    return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
-  };
-
   let svgPaths = "";
-  let edgePillsHtml = "";
 
   res.edges.forEach(e => {
     const pU = pos[e.from];
@@ -1973,13 +1967,13 @@ function renderDagFlowDiagram(res) {
     const x1 = pU.x + NODE_W;
     const y1 = outCnt === 1
       ? pU.y + NODE_H / 2
-      : pU.y + 18 + (outIdx + 0.5) * ((NODE_H - 36) / outCnt);
+      : pU.y + 16 + (outIdx + 0.5) * ((NODE_H - 32) / outCnt);
     const x2 = pV.x - 5;
     const y2 = inCnt === 1
       ? pV.y + NODE_H / 2
-      : pV.y + 16 + (inIdx + 0.5) * ((NODE_H - 32) / inCnt);
+      : pV.y + 14 + (inIdx + 0.5) * ((NODE_H - 28) / inCnt);
 
-    const dx = Math.max(40, x2 - x1);
+    const dx = Math.max(30, x2 - x1);
     const c1x = x1 + dx * 0.48;
     const c1y = y1;
     const c2x = x2 - dx * 0.48;
@@ -1994,16 +1988,6 @@ function renderDagFlowDiagram(res) {
     const markerId = isHot ? "arrPurple" : (isWarm ? "arrAmber" : "arrSlate");
 
     svgPaths += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${isHot || isWarm ? 2.2 : 1.8}" marker-end="url(#${markerId})" />`;
-
-    if (bs) {
-      // Place badge where converging/diverging curves are well separated vertically
-      const tPos = inCnt > 1 ? 0.34 : (outCnt > 1 ? 0.66 : 0.50);
-      const bx = evalCubic(x1, c1x, c2x, x2, tPos);
-      const by = evalCubic(y1, c1y, c2y, y2, tPos);
-      const pillCls = isHot ? "hot" : (isWarm ? "warm" : "");
-      const tip = `${bk}｜平均緩衝 ${fmt(bs.avgWip, 2)} 件｜峰值 ${bs.maxWip} 件｜空檔率 ${fmt(bs.emptyPct, 1)}%`;
-      edgePillsHtml += `<div class="dag-edge-pill ${pillCls}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;" title="${tip}">均 ${fmt(bs.avgWip, 2)}｜峰 ${bs.maxWip}</div>`;
-    }
   });
 
   // Build Station Nodes
@@ -2042,19 +2026,16 @@ function renderDagFlowDiagram(res) {
     if (inList.length === 0) {
       line1 = `原料供應：無限供應`;
     } else if (inList.length > 1) {
-      const sumInAvg = inBufs.reduce((s, b) => s + b.avgWip, 0);
-      line1 = `齊套合流：${inList.length} 站（均 ${fmt(sumInAvg, 2)} 件）`;
+      line1 = `上游合流：${inList.length} 站進料`;
     } else {
-      const ib = inBufs[0];
-      line1 = ib ? `站前緩衝：均 ${fmt(ib.avgWip, 2)} 件（峰 ${ib.maxWip}）` : `上游：${inList[0]}`;
+      line1 = `上游來源：${inList[0]}`;
     }
 
     let line2 = "";
     if (outList.length === 0) {
       line2 = `累計成品：<strong>${st.count} 件</strong>`;
     } else {
-      const outAvg = outBufs.reduce((s, b) => s + b.avgWip, 0);
-      line2 = `累計完工：${st.count} 件｜站後均 ${fmt(outAvg, 2)}`;
+      line2 = `累計完工：${st.count} 件`;
     }
 
     nodesHtml += `
@@ -2091,7 +2072,6 @@ function renderDagFlowDiagram(res) {
         </defs>
         ${svgPaths}
       </svg>
-      ${edgePillsHtml}
       ${nodesHtml}
     </div>
   `;
