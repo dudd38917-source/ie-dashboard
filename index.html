@@ -2027,38 +2027,127 @@ function runWhatIfSuite() {
   });
 }
 
-// === 7. UI Coordination ===
-function initSelectorsFromSnapshot() {
+// === 7. State Persistence & UI Coordination ===
+const PREFS_KEY = "ie_digital_twin_prefs_v1";
+
+function loadSavedPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCurrentPrefs() {
+  try {
+    const activeTabBtn = document.querySelector(".tab-btn.active");
+    const prefs = {
+      round: document.getElementById("roundSelect").value,
+      selectedGroups: [...app.selectedGroups],
+      detailGroup: document.getElementById("detailGroupSelect").value,
+      run: document.getElementById("runSelect").value,
+      wipMode: document.getElementById("wipModeSelect").value,
+      activeTab: activeTabBtn ? activeTabBtn.dataset.tab : "compare",
+      wipChartView: app.wipChartView || "bufTotal"
+    };
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
+function applySavedViewPrefs() {
+  const saved = loadSavedPrefs();
+  if (!saved) return;
+  if (saved.wipMode) {
+    const wSel = document.getElementById("wipModeSelect");
+    if ([...wSel.options].some(o => o.value === saved.wipMode)) wSel.value = saved.wipMode;
+  }
+  if (saved.activeTab) {
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${saved.activeTab}"]`);
+    if (targetBtn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      targetBtn.classList.add("active");
+      const panel = document.getElementById("tab-" + saved.activeTab);
+      if (panel) panel.classList.add("active");
+    }
+  }
+  if (saved.wipChartView) {
+    const segBtn = document.querySelector(`#wipViewToggle .seg-btn[data-view="${saved.wipChartView}"]`);
+    if (segBtn) {
+      document.querySelectorAll("#wipViewToggle .seg-btn").forEach(b => b.classList.remove("active"));
+      segBtn.classList.add("active");
+      app.wipChartView = saved.wipChartView;
+    }
+  }
+}
+
+function initSelectorsFromSnapshot(preserveSelection = true) {
   const snap = app.snapshot;
   if (!snap) return;
   document.getElementById("filterPanel").classList.remove("hidden");
   document.getElementById("statusMsg").classList.add("hidden");
   document.getElementById("btnExportJson").disabled = false;
 
+  const rSel = document.getElementById("roundSelect");
+  const dSel = document.getElementById("detailGroupSelect");
+  const runSel = document.getElementById("runSelect");
+
+  // Capture current in-memory selection (for 🔄 重新同步), or restore from localStorage (for browser reload)
+  const hasCurrentUI = rSel.options.length > 0;
+  const saved = loadSavedPrefs();
+
+  const targetRound = preserveSelection
+    ? (hasCurrentUI ? rSel.value : (saved && saved.round))
+    : null;
+  const targetGroups = preserveSelection
+    ? (hasCurrentUI ? [...app.selectedGroups] : (saved && Array.isArray(saved.selectedGroups) ? saved.selectedGroups : null))
+    : null;
+  const targetDetail = preserveSelection
+    ? (hasCurrentUI ? dSel.value : (saved && saved.detailGroup))
+    : null;
+  const targetRun = preserveSelection
+    ? (hasCurrentUI ? runSel.value : (saved && saved.run))
+    : null;
+
   const rounds = [...new Set(snap.pairs.map(p => p.round))].sort((a, b) =>
     a === "FORMAL" ? 1 : b === "FORMAL" ? -1 : a.localeCompare(b, undefined, { numeric: true })
   );
-  const rSel = document.getElementById("roundSelect");
   rSel.innerHTML = rounds.map(r => `<option value="${r}">${roundLabel(r)}</option>`).join("") + `<option value="ALL">全部場次</option>`;
-  if (rounds.includes("TEST3")) rSel.value = "TEST3";
-  else if (rounds.length > 0) rSel.value = rounds[0];
 
-  onRoundChanged(true);
+  if (targetRound && (rounds.includes(targetRound) || targetRound === "ALL")) {
+    rSel.value = targetRound;
+  } else if (rounds.includes("TEST3")) {
+    rSel.value = "TEST3";
+  } else if (rounds.length > 0) {
+    rSel.value = rounds[0];
+  }
+
+  onRoundChanged(true, { targetGroups, targetDetail, targetRun });
 }
 
-function onRoundChanged(autoPickDefault = false) {
+function onRoundChanged(autoPickDefault = false, restore = null) {
   const snap = app.snapshot;
   const round = document.getElementById("roundSelect").value;
   app.availableGroups = [...new Set(snap.pairs.filter(p => round === "ALL" || p.round === round).map(p => p.group))]
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-  if (autoPickDefault && app.availableGroups.includes("G01") && app.availableGroups.includes("G02")) {
+  const validRestored = restore && Array.isArray(restore.targetGroups)
+    ? restore.targetGroups.filter(g => app.availableGroups.includes(g))
+    : [];
+
+  if (validRestored.length > 0) {
+    app.selectedGroups = new Set(validRestored);
+  } else if (autoPickDefault && app.availableGroups.includes("G01") && app.availableGroups.includes("G02")) {
     app.selectedGroups = new Set(["G01", "G02"]);
   } else {
     app.selectedGroups = new Set(app.availableGroups.slice(0, Math.min(app.availableGroups.length, 6)));
   }
+
   drawGroupChips();
-  refreshAnalysis(true);
+  refreshAnalysis(true, restore ? restore.targetDetail : null, restore ? restore.targetRun : null);
 }
 
 function drawGroupChips() {
@@ -2081,7 +2170,7 @@ function drawGroupChips() {
   });
 }
 
-function refreshAnalysis(rebuildDetailSelector = false) {
+function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, preferredRun = null) {
   const snap = app.snapshot;
   if (!snap) return;
   const round = document.getElementById("roundSelect").value;
@@ -2098,24 +2187,27 @@ function refreshAnalysis(rebuildDetailSelector = false) {
   renderCrossGroupTable(results);
 
   const dSel = document.getElementById("detailGroupSelect");
-  const prevDetail = dSel.value;
+  const wantDetail = preferredDetail || dSel.value;
   if (rebuildDetailSelector) {
     dSel.innerHTML = results.map(r => `<option value="${r.group}">${r.group}（${r.outputCount} 件 / CT① ${fmt(r.ct1, 2)}s）</option>`).join("");
-    if (results.some(r => r.group === prevDetail)) dSel.value = prevDetail;
+    if (results.some(r => r.group === wantDetail)) dSel.value = wantDetail;
   }
 
   const activeGroup = dSel.value || (results[0] && results[0].group);
   const activeRes = results.find(r => r.group === activeGroup) || results[0];
-  if (!activeRes) return;
+  if (!activeRes) {
+    saveCurrentPrefs();
+    return;
+  }
 
   const runSel = document.getElementById("runSelect");
-  const prevRun = runSel.value;
+  const wantRun = preferredRun || runSel.value;
   const runs = activeRes.runsList;
   if (runs.length > 1) {
     document.getElementById("runSelectWrap").classList.remove("hidden");
     runSel.innerHTML = runs.map((rk, i) => `<option value="${rk.id}">批次 ${i + 1}: ${rk.label}</option>`).join("")
       + `<option value="__ALL__">合併全部批次</option>`;
-    if (runs.some(rk => rk.id === prevRun) || prevRun === "__ALL__") runSel.value = prevRun;
+    if (runs.some(rk => rk.id === wantRun) || wantRun === "__ALL__") runSel.value = wantRun;
     else runSel.value = activeRes.activeRunKey;
   } else {
     document.getElementById("runSelectWrap").classList.add("hidden");
@@ -2126,6 +2218,7 @@ function refreshAnalysis(rebuildDetailSelector = false) {
   const detailSlice = CloudDataClient.exportJSON(snap, activeRes.group, round);
   const finalDetail = analyzeGroupSlice(detailSlice, activeRes.group, round, chosenRunKey, wipMode);
   renderDetailViews(finalDetail);
+  saveCurrentPrefs();
 }
 
 // === 8. Events ===
@@ -2137,7 +2230,7 @@ async function connectCloud() {
     app.snapshot = await CloudDataClient.load();
     const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false });
     setConnStatus("ok", `雲端已同步 ${nowStr}`);
-    initSelectorsFromSnapshot();
+    initSelectorsFromSnapshot(true);
   } catch (err) {
     setConnStatus("err", "雲端連線失敗");
     const st = document.getElementById("statusMsg");
@@ -2178,7 +2271,7 @@ document.getElementById("localFileInput").addEventListener("change", e => {
         ? buildSnapshotFromAnyJSON(JSON.parse(txt))
         : buildSnapshotFromCSV(txt);
       setConnStatus("ok", `本機資料：${file.name}`);
-      initSelectorsFromSnapshot();
+      initSelectorsFromSnapshot(true);
     } catch (err) {
       alert("檔案解析失敗：" + err.message);
     }
@@ -2213,6 +2306,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    saveCurrentPrefs();
   });
 });
 
@@ -2222,9 +2316,11 @@ document.querySelectorAll("#wipViewToggle .seg-btn").forEach(btn => {
     btn.classList.add("active");
     app.wipChartView = btn.dataset.view;
     renderWipCharts(app.lastDetailResult);
+    saveCurrentPrefs();
   });
 });
 
+applySavedViewPrefs();
 connectCloud();
 </script>
 </body>
