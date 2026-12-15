@@ -314,35 +314,134 @@
     .pill-amber { background: #fef3c7; color: #92400e; }
     .pill-blue { background: #dbeafe; color: #1e40af; }
 
-    /* Flow Topology */
-    .flow-diagram {
+    /* DAG Flow Topology (Auto Layered Graph) */
+    .dag-legend {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 12px 6px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 0.79rem;
+      color: #334155;
     }
-    .flow-station {
-      min-width: 152px;
-      border-radius: 10px;
-      padding: 12px 14px;
-      border: 2px solid;
-      text-align: center;
+    .dag-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
     }
-    .st-red { background: var(--red-bg); border-color: var(--red); color: #991b1b; }
-    .st-green { background: var(--green-bg); border-color: var(--green); color: #166534; }
-    .st-blue { background: var(--blue-bg); border-color: var(--blue); color: #1e40af; }
-    .flow-buffer { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 112px; }
-    .flow-buffer-box {
-      background: #fff7ed;
-      border: 1.5px solid #fb923c;
-      color: #9a3412;
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.75rem;
+    .lg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .lg-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+    .lg-green { background: #dcfce7; border-color: #16a34a; }
+    .lg-amber { background: #fef3c7; border-color: #d97706; }
+    .lg-purple { background: #f3e8ff; border-color: #7c3aed; }
+    .lg-red { background: #fee2e2; border-color: #dc2626; }
+    .topo-type-badge {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 10px;
+      border-radius: 999px;
       font-weight: 700;
-      text-align: center;
+      font-size: 0.77rem;
+    }
+    .dag-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+    }
+    .dag-canvas {
+      position: relative;
+      margin: 0 auto;
+      background: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .dag-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .dag-node {
+      position: absolute;
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 2px solid;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .dag-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      z-index: 5;
+    }
+    .dag-node.st-green { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
+    .dag-node.st-amber { background: #fffbeb; border-color: #d97706; color: #78350f; }
+    .dag-node.st-purple { background: #faf5ff; border-color: #7c3aed; color: #4c1d95; }
+    .dag-node.st-red { background: #fef2f2; border-color: #dc2626; border-width: 2.5px; color: #7f1d1d; }
+    .dag-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .dag-st-id { font-size: 0.96rem; font-weight: 800; }
+    .dag-st-role {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .dag-st-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 2px 0;
+    }
+    .dag-st-ct { font-size: 1.15rem; font-weight: 800; }
+    .dag-st-pct { font-size: 0.74rem; font-weight: 700; opacity: 0.9; }
+    .dag-st-meta {
+      font-size: 0.71rem;
+      line-height: 1.38;
+      opacity: 0.92;
+      border-top: 1px dashed rgba(0,0,0,0.12);
+      padding-top: 4px;
+    }
+    .dag-edge-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      z-index: 3;
+    }
+    .dag-edge-pill.warm {
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #9a3412;
+    }
+    .dag-edge-pill.hot {
+      background: #f3e8ff;
+      border-color: #8b5cf6;
+      color: #5b21b6;
     }
 
     /* 100% Proportion Bars */
@@ -551,8 +650,22 @@
         </div>
 
         <div class="card">
-          <h2><span>產線流程拓樸與站間緩衝現況（<span id="topoGroupLabel"></span>）</span></h2>
-          <div class="flow-diagram" id="flowDiagram"></div>
+          <h2>
+            <span>產線流程拓樸與站間緩衝現況（<span id="topoGroupLabel"></span>）</span>
+            <span class="topo-type-badge" id="topoTypeBadge"></span>
+          </h2>
+          <div class="dag-legend">
+            <div class="dag-legend-items">
+              <span class="lg-item"><span class="lg-dot lg-green"></span>流暢正常</span>
+              <span class="lg-item"><span class="lg-dot lg-amber"></span>缺料風險（站前空檔高）</span>
+              <span class="lg-item"><span class="lg-dot lg-purple"></span>堆積阻塞（站後緩衝高／達上限）</span>
+              <span class="lg-item"><span class="lg-dot lg-red"></span>瓶頸站（平均工時最長）</span>
+            </div>
+            <span style="font-size:0.76rem;color:var(--muted);">連線氣泡顯示各緩衝區「均／峰」在製品件數</span>
+          </div>
+          <div class="dag-scroll">
+            <div id="flowDiagram"></div>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -941,6 +1054,7 @@ const getRunKey = r => String(r.run_uuid || r.run_id || r.id || "").trim();
 
 function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wipMode = "auto") {
   const allTa1 = slice.ta1_events || [];
+  const allTa2 = slice.ta2_station_wip || [];
   const allTa4 = slice.ta4_production_run || [];
   const allTa5 = slice.ta5_wip_timeline || [];
   const allTa3 = slice.ta3_station_flow || [];
@@ -987,24 +1101,73 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   });
   if (validEvents.length === 0) return null;
 
-  // Topology edges
-  const flowRaw = (activeRunObj && Array.isArray(activeRunObj.flow_snapshot) && activeRunObj.flow_snapshot.length > 0)
+  // Topology edges (TA4 flow_snapshot -> TA3 filtered -> TA5 inferred -> linear fallback)
+  let flowRaw = (activeRunObj && Array.isArray(activeRunObj.flow_snapshot) && activeRunObj.flow_snapshot.length > 0)
     ? activeRunObj.flow_snapshot
-    : allTa3;
+    : [];
+  if (flowRaw.length === 0 && allTa3.length > 0) {
+    const activeFk = activeRunObj && (activeRunObj.flow_key || activeRunObj.run_code);
+    const byRun = allTa3.filter(f => {
+      const rk = String(f.run_uuid || f.run_id || "").trim();
+      return (activeRunKey !== "__ALL__" && rk && rk === activeRunKey) || (activeFk && (f.flow_key === activeFk || f.run_code === activeFk));
+    });
+    flowRaw = byRun.length > 0 ? byRun : allTa3;
+  }
+
   const edgeSeen = new Set();
   const edges = [];
+  const addEdge = (u, v) => {
+    const from = String(u || "").trim();
+    const to = String(v || "").trim();
+    if (!from || !to || from === to || to.toUpperCase() === "NULL") return;
+    const k = `${from}->${to}`;
+    if (!edgeSeen.has(k)) { edgeSeen.add(k); edges.push({ from, to }); }
+  };
+
   (flowRaw || []).forEach(f => {
     if (f.station_id && f.next_station_id) {
-      const k = `${f.station_id}->${f.next_station_id}`;
-      if (!edgeSeen.has(k)) { edgeSeen.add(k); edges.push({ from: f.station_id, to: f.next_station_id }); }
+      String(f.next_station_id).split(/[,;/]+/).forEach(nxt => addEdge(f.station_id, nxt));
     }
   });
+  // Fallback: infer edges directly from TA5 from_station -> to_station if TA4/TA3 lacked edges
+  if (edges.length === 0 && rawTa5.length > 0) {
+    rawTa5.forEach(x => {
+      if (x.from_station && x.to_station) addEdge(x.from_station, x.to_station);
+    });
+  }
 
   const stSet = new Set(validEvents.map(e => e.station_id));
   edges.forEach(e => { stSet.add(e.from); stSet.add(e.to); });
   const stationIds = [...stSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (edges.length === 0 && stationIds.length > 1) {
-    for (let i = 0; i < stationIds.length - 1; i++) edges.push({ from: stationIds[i], to: stationIds[i + 1] });
+    for (let i = 0; i < stationIds.length - 1; i++) addEdge(stationIds[i], stationIds[i + 1]);
+  }
+
+  // Extract configured WIP limits from TA2 (e.g. ST05_LIMIT -> limit for incoming buffer to ST05)
+  const wipLimits = {};
+  allTa2.forEach(row => {
+    const sid = String(row.station_id || "").trim().toUpperCase();
+    const m = sid.match(/^(ST\d+)_LIMIT$/);
+    if (m && Number(row.input_wip) > 0) wipLimits[m[1]] = Number(row.input_wip);
+  });
+
+  // Classify topology structure automatically
+  const inCountMap = {}, outCountMap = {};
+  stationIds.forEach(s => { inCountMap[s] = 0; outCountMap[s] = 0; });
+  edges.forEach(e => { outCountMap[e.from] = (outCountMap[e.from] || 0) + 1; inCountMap[e.to] = (inCountMap[e.to] || 0) + 1; });
+  const sourceStations = stationIds.filter(s => inCountMap[s] === 0);
+  const mergeStations = stationIds.filter(s => inCountMap[s] > 1);
+  const splitStations = stationIds.filter(s => outCountMap[s] > 1);
+  const isParallelOrMerge = sourceStations.length > 1 || mergeStations.length > 0 || splitStations.length > 0;
+  let topologyLabel = `${stationIds.length} 站串聯產線`;
+  if (mergeStations.length > 0 && splitStations.length > 0) {
+    topologyLabel = `分流合流複合產線（${stationIds.length} 站｜${edges.length} 緩衝區）`;
+  } else if (mergeStations.length > 0) {
+    topologyLabel = `${sourceStations.length} 路平行合流 ➔ 串聯組裝（${stationIds.length} 站｜${edges.length} 緩衝區）`;
+  } else if (splitStations.length > 0) {
+    topologyLabel = `分支平行作業產線（${stationIds.length} 站｜${edges.length} 緩衝區）`;
+  } else if (sourceStations.length > 1) {
+    topologyLabel = `${sourceStations.length} 條獨立平行產線（${stationIds.length} 站）`;
   }
 
   const fromSet = new Set(edges.map(e => e.from));
@@ -1198,12 +1361,13 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
         waits[b] = null;
       }
     });
-    const leadTime = procSec + totalWait;
+    const wallLeadTime = Math.max(0.001, (Math.max(...pEvs.map(e => e.finishMs)) - Math.min(...pEvs.map(e => e.startMs))) / 1000);
+    const leadTime = isParallelOrMerge ? wallLeadTime : (procSec + totalWait);
     return {
       product_id: pid,
       visited: pEvs.map(e => e.station_id).join(" → "),
-      procSec, waits, totalWait, leadTime,
-      vaPct: leadTime > 0 ? (procSec / leadTime) * 100 : 0,
+      procSec, waits, totalWait, leadTime, wallLeadTime,
+      vaPct: leadTime > 0 ? Math.min(100, (procSec / (isParallelOrMerge ? (procSec + totalWait) : leadTime)) * 100) : 0,
       isCompleted: completedProductIds.includes(pid)
     };
   });
@@ -1215,7 +1379,7 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
 
   return {
     group, round, activeRunKey, runsList,
-    edges, stationIds, terminalIds,
+    edges, stationIds, terminalIds, wipLimits, topologyLabel, isParallelOrMerge,
     totalObsSec, outputCount, ct1, ct2, throughputHr, lambdaPerSec,
     stations, bottleneck, fastest,
     buffers, bufferStats, avgBufferWip, maxBufTotal, topBuffer,
@@ -1224,103 +1388,159 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   };
 }
 
-// === 5. Discrete-Event Simulation Engine (Empirical Distribution) ===
+// === 5. True DAG Discrete-Event Simulation Engine (Empirical Distribution + Kitting Merge + Blocking) ===
 function sampleEmpirical(samples, mult = 1.0) {
   if (!samples || samples.length === 0) return 10 * mult;
   return Math.max(0.5, samples[Math.floor(Math.random() * samples.length)] * mult);
 }
 
-function runSingleDES(stationConfigs, numProducts, initBufPerStage = 0, bufferCap = 0) {
-  const K = stationConfigs.length;
+function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, bufferCap = 0) {
   const cap = bufferCap > 0 ? bufferCap : Infinity;
-  const machineFreeAt = stationConfigs.map(st => new Array(st.machines).fill(0));
-  const machineBusyTime = stationConfigs.map(() => 0);
-  const machineBlockTime = stationConfigs.map(() => 0);
-  const queues = stationConfigs.map(() => []);
-  const blockedQueue = stationConfigs.map(() => []);
+  const stMap = {};
+  const stIds = stationConfigs.map(s => s.id);
+  stationConfigs.forEach(st => { stMap[st.id] = st; });
 
-  let nextItemId = 1;
-  for (let s = 1; s < K; s++) {
+  const inEdges = {};
+  const outEdges = {};
+  stIds.forEach(id => { inEdges[id] = []; outEdges[id] = []; });
+
+  const validEdges = (edges || []).filter(e => stMap[e.from] && stMap[e.to]);
+  const bufQueues = {};
+  validEdges.forEach(e => {
+    const key = `${e.from}_${e.to}`;
+    inEdges[e.to].push({ key, from: e.from, to: e.to });
+    outEdges[e.from].push({ key, from: e.from, to: e.to });
+    bufQueues[key] = [];
+  });
+
+  // Seed initial buffer items (Initial State) into every inter-station buffer
+  Object.keys(bufQueues).forEach(key => {
     for (let k = 0; k < initBufPerStage; k++) {
-      queues[s].push({ id: `INIT-${s}-${k + 1}`, arrivedAt: 0, enterSysAt: 0, gantt: [] });
+      bufQueues[key].push({ id: `INIT-${k + 1}`, enterSysAt: 0, gantt: [] });
     }
-  }
-  const totalRaw = Math.max(1, numProducts - initBufPerStage * Math.max(0, K - 1)) + initBufPerStage * K;
-  for (let i = 0; i < totalRaw; i++) {
-    queues[0].push({ id: `P${String(nextItemId++).padStart(2, "0")}`, arrivedAt: 0, enterSysAt: 0, gantt: [] });
-  }
+  });
+
+  const machineFreeAt = {};
+  const machineBusyTime = {};
+  const machineBlockTime = {};
+  const blockedQueue = {};
+  const startedCount = {};
+  stIds.forEach(id => {
+    machineFreeAt[id] = new Array(stMap[id].machines).fill(0);
+    machineBusyTime[id] = 0;
+    machineBlockTime[id] = 0;
+    blockedQueue[id] = [];
+    startedCount[id] = 0;
+  });
 
   const evQueue = [];
   const finishedItems = [];
-  let lastT = 0, bufArea = 0, inProcCount = 0;
+  let lastT = 0;
+  let bufArea = 0;
+  const bufKeys = Object.keys(bufQueues);
 
   function integrateTo(newT) {
     const dt = Math.max(0, newT - lastT);
     if (dt > 0) {
       let bSum = 0;
-      for (let s = 1; s < K; s++) bSum += queues[s].length;
+      for (let i = 0; i < bufKeys.length; i++) bSum += bufQueues[bufKeys[i]].length;
       bufArea += bSum * dt;
       lastT = newT;
     }
   }
 
-  function tryStartStation(s, now) {
-    const st = stationConfigs[s];
+  function tryStartStation(u, now) {
+    const st = stMap[u];
+    const ins = inEdges[u];
     for (let m = 0; m < st.machines; m++) {
-      if (machineFreeAt[s][m] <= now && queues[s].length > 0) {
-        if (s === 0 && (finishedItems.length + inProcCount + queues.slice(1).reduce((a, q) => a + q.length, 0)) >= numProducts) break;
-        const item = queues[s].shift();
-        if (s === 0 && item.gantt.length === 0) item.enterSysAt = now;
+      if (machineFreeAt[u][m] > now) continue;
+      if (ins.length === 0) {
+        // Source station with unlimited raw supply (produce up to numProducts)
+        if (startedCount[u] >= numProducts) break;
+        startedCount[u]++;
+        const pid = `P${String(startedCount[u]).padStart(2, "0")}`;
         const dur = sampleEmpirical(st.samples, st.mult);
-        item.gantt.push({ station: st.id, start: now, end: now + dur });
-        machineBusyTime[s] += dur;
-        machineFreeAt[s][m] = Infinity;
-        inProcCount++;
-        evQueue.push({ t: now + dur, s, mIdx: m, item });
+        const item = { id: pid, enterSysAt: now, gantt: [{ station: u, start: now, end: now + dur }] };
+        machineBusyTime[u] += dur;
+        machineFreeAt[u][m] = Infinity;
+        evQueue.push({ t: now + dur, u, mIdx: m, item });
+      } else {
+        // Downstream or Kitting Merge station: requires 1 unit from EVERY upstream buffer
+        const canKit = ins.every(edge => bufQueues[edge.key].length > 0);
+        if (!canKit) break;
+        const consumed = ins.map(edge => bufQueues[edge.key].shift());
+        startedCount[u]++;
+        const dur = sampleEmpirical(st.samples, st.mult);
+        // Merge earliest enterSysAt and combined gantt trail from upstream components
+        const enterSysAt = Math.min(...consumed.map(it => it.enterSysAt));
+        const mergedGantt = [];
+        consumed.forEach(it => it.gantt.forEach(g => mergedGantt.push(g)));
+        mergedGantt.push({ station: u, start: now, end: now + dur });
+        const item = { id: `P${String(startedCount[u]).padStart(2, "0")}`, enterSysAt, gantt: mergedGantt };
+        machineBusyTime[u] += dur;
+        machineFreeAt[u][m] = Infinity;
+        evQueue.push({ t: now + dur, u, mIdx: m, item });
+        // Pulling from incoming buffers may unblock upstream stations!
+        ins.forEach(edge => tryUnblockStation(edge.from, now));
       }
     }
   }
 
-  function tryUnblockUpstream(s, now) {
-    if (s <= 0) return;
-    while (blockedQueue[s - 1].length > 0 && queues[s].length < cap) {
-      const blk = blockedQueue[s - 1].shift();
-      machineBlockTime[s - 1] += Math.max(0, now - blk.doneAt);
-      machineFreeAt[s - 1][blk.mIdx] = now;
-      blk.item.arrivedAt = now;
-      queues[s].push(blk.item);
-      tryStartStation(s, now);
-      tryStartStation(s - 1, now);
-      tryUnblockUpstream(s - 1, now);
+  function pickTargetBuffer(u) {
+    const outs = outEdges[u];
+    if (outs.length === 0) return null;
+    if (outs.length === 1) return bufQueues[outs[0].key].length < cap ? outs[0] : null;
+    // Fan-out split: route to shortest available downstream buffer
+    let best = null;
+    outs.forEach(edge => {
+      if (bufQueues[edge.key].length < cap) {
+        if (!best || bufQueues[edge.key].length < bufQueues[best.key].length) best = edge;
+      }
+    });
+    return best;
+  }
+
+  function tryUnblockStation(u, now) {
+    while (blockedQueue[u].length > 0) {
+      const targetEdge = pickTargetBuffer(u);
+      if (!targetEdge) break;
+      const blk = blockedQueue[u].shift();
+      machineBlockTime[u] += Math.max(0, now - blk.doneAt);
+      machineFreeAt[u][blk.mIdx] = now;
+      bufQueues[targetEdge.key].push(blk.item);
+      tryStartStation(targetEdge.to, now);
+      tryStartStation(u, now);
     }
   }
 
-  for (let s = K - 1; s >= 0; s--) tryStartStation(s, 0);
+  // Kick off all stations at t = 0 (reverse order so downstream can consume any INIT buffer immediately)
+  for (let i = stIds.length - 1; i >= 0; i--) tryStartStation(stIds[i], 0);
 
   let guard = 0;
-  while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 200000) {
+  while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 300000) {
     evQueue.sort((a, b) => a.t - b.t);
     const ev = evQueue.shift();
     const now = ev.t;
     integrateTo(now);
-    const { s, mIdx, item } = ev;
-    inProcCount = Math.max(0, inProcCount - 1);
 
-    if (s === K - 1) {
+    const { u, mIdx, item } = ev;
+    const outs = outEdges[u];
+
+    if (outs.length === 0) {
       item.doneAt = now;
       finishedItems.push(item);
-      machineFreeAt[s][mIdx] = now;
-      tryStartStation(s, now);
-      tryUnblockUpstream(s, now);
-    } else if (queues[s + 1].length < cap) {
-      machineFreeAt[s][mIdx] = now;
-      item.arrivedAt = now;
-      queues[s + 1].push(item);
-      tryStartStation(s + 1, now);
-      tryStartStation(s, now);
-      tryUnblockUpstream(s, now);
+      machineFreeAt[u][mIdx] = now;
+      tryStartStation(u, now);
     } else {
-      blockedQueue[s].push({ item, mIdx, doneAt: now });
+      const targetEdge = pickTargetBuffer(u);
+      if (targetEdge) {
+        machineFreeAt[u][mIdx] = now;
+        bufQueues[targetEdge.key].push(item);
+        tryStartStation(targetEdge.to, now);
+        tryStartStation(u, now);
+      } else {
+        blockedQueue[u].push({ item, mIdx, doneAt: now });
+      }
     }
   }
 
@@ -1333,18 +1553,20 @@ function runSingleDES(stationConfigs, numProducts, initBufPerStage = 0, bufferCa
   const avgBufWip = bufArea / totalTime;
   const avgLead = doneCount > 0 ? finishedItems.reduce((s, it) => s + (it.doneAt - it.enterSysAt), 0) / doneCount : 0;
   const totalMachineCap = stationConfigs.reduce((s, st) => s + st.machines * totalTime, 0);
-  const procPct = (machineBusyTime.reduce((a, b) => a + b, 0) / totalMachineCap) * 100;
-  const blockPct = (machineBlockTime.reduce((a, b) => a + b, 0) / totalMachineCap) * 100;
+  const totalBusy = stIds.reduce((s, id) => s + machineBusyTime[id], 0);
+  const totalBlock = stIds.reduce((s, id) => s + machineBlockTime[id], 0);
+  const procPct = (totalBusy / totalMachineCap) * 100;
+  const blockPct = (totalBlock / totalMachineCap) * 100;
   const starvPct = Math.max(0, 100 - procPct - blockPct);
 
   return { totalTime, ct1, throughputHr, avgBufWip, avgLead, procPct, blockPct, starvPct, sampleItems: finishedItems.slice(0, 8) };
 }
 
-function runMonteCarloScenario(stationConfigs, numProducts, reps, initBuf, bufCap) {
+function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf, bufCap) {
   const acc = { totalTime: 0, ct1: 0, throughputHr: 0, avgBufWip: 0, avgLead: 0, procPct: 0, blockPct: 0, starvPct: 0 };
   let firstRunGantt = [];
   for (let r = 0; r < reps; r++) {
-    const res = runSingleDES(stationConfigs, numProducts, initBuf, bufCap);
+    const res = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap);
     if (r === 0) firstRunGantt = res.sampleItems;
     Object.keys(acc).forEach(k => acc[k] += res[k]);
   }
@@ -1466,36 +1688,10 @@ function renderDetailViews(res) {
     </div>
   `;
 
-  // Flow Topology
+  // Flow Topology (True Layered DAG with SVG Arrows & Buffer Pills)
   document.getElementById("topoGroupLabel").textContent = `${res.group} · ${roundLabel(res.round)}`;
-  const bufMap = {};
-  res.bufferStats.forEach(b => bufMap[b.buffer_id] = b);
-  const flowHtml = [];
-  res.stations.forEach((st, idx) => {
-    const cls = st.station_id === res.bottleneck.station_id ? "st-red" : (st.station_id === res.fastest.station_id ? "st-blue" : "st-green");
-    const tag = st.station_id === res.bottleneck.station_id ? "🔴 瓶頸站" : (st.isTerminal ? "🏁 終點站" : "🟢 加工站");
-    flowHtml.push(`
-      <div class="flow-station ${cls}">
-        <div style="font-weight:800;font-size:1.02rem;">${st.station_id}</div>
-        <div style="font-weight:800;font-size:1.22rem;margin:2px 0;">${fmt(st.avgProc, 2)}s</div>
-        <div style="font-size:0.75rem;font-weight:700;">${tag}</div>
-        <div style="font-size:0.74rem;opacity:0.9;">加工時間%：${fmt(st.procPct, 1)}%（${st.count} 件）</div>
-      </div>
-    `);
-    if (idx < res.stations.length - 1) {
-      const bk = `${st.station_id}_${res.stations[idx + 1].station_id}`;
-      const bs = bufMap[bk];
-      if (bs) {
-        flowHtml.push(`
-          <div class="flow-buffer">
-            <div style="font-weight:800;color:#64748b;">──▶</div>
-            <div class="flow-buffer-box">${bk}<br>均 ${fmt(bs.avgWip, 2)} 件｜峰值 ${bs.maxWip}</div>
-          </div>
-        `);
-      } else flowHtml.push(`<div style="font-weight:800;color:#64748b;">──▶</div>`);
-    }
-  });
-  document.getElementById("flowDiagram").innerHTML = flowHtml.join("");
+  document.getElementById("topoTypeBadge").textContent = `架構識別：${res.topologyLabel}`;
+  renderDagFlowDiagram(res);
 
   // CT Bar Chart
   destroyChart("ctBarChart");
@@ -1688,6 +1884,217 @@ function renderDetailViews(res) {
   `;
 
   renderEmpiricalAndWhatIf(res);
+}
+
+
+function renderDagFlowDiagram(res) {
+  const container = document.getElementById("flowDiagram");
+  const stMap = {};
+  res.stations.forEach(s => { stMap[s.station_id] = s; });
+  const bufMap = {};
+  res.bufferStats.forEach(b => { bufMap[b.buffer_id] = b; });
+
+  const stationIds = res.stations.map(s => s.station_id);
+  const preds = {}, succs = {};
+  stationIds.forEach(id => { preds[id] = []; succs[id] = []; });
+  res.edges.forEach(e => {
+    if (preds[e.to] && succs[e.from]) {
+      preds[e.to].push(e.from);
+      succs[e.from].push(e.to);
+    }
+  });
+
+  // Topological longest-path layer assignment (Kahn's algorithm)
+  const inDeg = {}, depth = {};
+  stationIds.forEach(id => { inDeg[id] = preds[id].length; depth[id] = 0; });
+  const queue = stationIds.filter(id => inDeg[id] === 0);
+  const visited = new Set();
+  while (queue.length > 0) {
+    queue.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const u = queue.shift();
+    visited.add(u);
+    succs[u].forEach(v => {
+      depth[v] = Math.max(depth[v], depth[u] + 1);
+      inDeg[v]--;
+      if (inDeg[v] === 0) queue.push(v);
+    });
+  }
+  const maxCol = Math.max(0, ...Object.values(depth));
+  const cols = Array.from({ length: maxCol + 1 }, () => []);
+  stationIds.forEach(id => { cols[depth[id]].push(id); });
+  cols.forEach(c => c.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
+
+  // Responsive compact dimensions: 4 columns fit comfortably without horizontal scroll on desktop/iPad
+  const NODE_W = cols.length <= 4 ? 196 : 182;
+  const NODE_H = 112;
+  const COL_GAP = cols.length <= 4 ? 128 : 112;
+  const ROW_GAP = 18;
+  const PAD_X = 20;
+  const PAD_Y = 20;
+
+  const maxRows = Math.max(1, ...cols.map(c => c.length));
+  const totalW = PAD_X * 2 + cols.length * NODE_W + Math.max(0, cols.length - 1) * COL_GAP;
+  const totalH = PAD_Y * 2 + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP;
+
+  const pos = {};
+  cols.forEach((colNodes, cIdx) => {
+    const colH = colNodes.length * NODE_H + Math.max(0, colNodes.length - 1) * ROW_GAP;
+    const startY = (totalH - colH) / 2;
+    const x = PAD_X + cIdx * (NODE_W + COL_GAP);
+    colNodes.forEach((id, rIdx) => {
+      pos[id] = { x, y: startY + rIdx * (NODE_H + ROW_GAP), col: cIdx };
+    });
+  });
+
+  // Sort incoming/outgoing edges vertically by opposite endpoint Y so arrows never cross unnecessarily
+  stationIds.forEach(id => {
+    preds[id].sort((a, b) => pos[a].y - pos[b].y);
+    succs[id].sort((a, b) => pos[a].y - pos[b].y);
+  });
+
+  const evalCubic = (p0, p1, p2, p3, t) => {
+    const mt = 1 - t;
+    return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
+  };
+
+  let svgPaths = "";
+  let edgePillsHtml = "";
+
+  res.edges.forEach(e => {
+    const pU = pos[e.from];
+    const pV = pos[e.to];
+    if (!pU || !pV) return;
+
+    const outIdx = succs[e.from].indexOf(e.to);
+    const outCnt = succs[e.from].length;
+    const inIdx = preds[e.to].indexOf(e.from);
+    const inCnt = preds[e.to].length;
+
+    const x1 = pU.x + NODE_W;
+    const y1 = outCnt === 1
+      ? pU.y + NODE_H / 2
+      : pU.y + 18 + (outIdx + 0.5) * ((NODE_H - 36) / outCnt);
+    const x2 = pV.x - 5;
+    const y2 = inCnt === 1
+      ? pV.y + NODE_H / 2
+      : pV.y + 16 + (inIdx + 0.5) * ((NODE_H - 32) / inCnt);
+
+    const dx = Math.max(40, x2 - x1);
+    const c1x = x1 + dx * 0.48;
+    const c1y = y1;
+    const c2x = x2 - dx * 0.48;
+    const c2y = y2;
+
+    const bk = `${e.from}_${e.to}`;
+    const bs = bufMap[bk];
+    const limitVal = (res.wipLimits && res.wipLimits[e.to]) || 0;
+    const isHot = bs && ((limitVal > 0 && bs.maxWip >= limitVal) || bs.maxWip >= 3);
+    const isWarm = bs && !isHot && (bs.avgWip >= 0.4 || bs.maxWip >= 2);
+    const strokeCol = isHot ? "#7c3aed" : (isWarm ? "#d97706" : "#64748b");
+    const markerId = isHot ? "arrPurple" : (isWarm ? "arrAmber" : "arrSlate");
+
+    svgPaths += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${isHot || isWarm ? 2.2 : 1.8}" marker-end="url(#${markerId})" />`;
+
+    if (bs) {
+      // Place badge where converging/diverging curves are well separated vertically
+      const tPos = inCnt > 1 ? 0.34 : (outCnt > 1 ? 0.66 : 0.50);
+      const bx = evalCubic(x1, c1x, c2x, x2, tPos);
+      const by = evalCubic(y1, c1y, c2y, y2, tPos);
+      const pillCls = isHot ? "hot" : (isWarm ? "warm" : "");
+      const tip = `${bk}｜平均緩衝 ${fmt(bs.avgWip, 2)} 件｜峰值 ${bs.maxWip} 件｜空檔率 ${fmt(bs.emptyPct, 1)}%`;
+      edgePillsHtml += `<div class="dag-edge-pill ${pillCls}" style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;" title="${tip}">均 ${fmt(bs.avgWip, 2)}｜峰 ${bs.maxWip}</div>`;
+    }
+  });
+
+  // Build Station Nodes
+  let nodesHtml = "";
+  stationIds.forEach(id => {
+    const st = stMap[id];
+    const p = pos[id];
+    const inList = preds[id];
+    const outList = succs[id];
+    const inBufs = inList.map(u => bufMap[`${u}_${id}`]).filter(Boolean);
+    const outBufs = outList.map(v => bufMap[`${id}_${v}`]).filter(Boolean);
+
+    const isBottleneck = id === res.bottleneck.station_id;
+    const isBlocked = outList.some(v => {
+      const bs = bufMap[`${id}_${v}`];
+      const lim = (res.wipLimits && res.wipLimits[v]) || 0;
+      return bs && ((lim > 0 && bs.maxWip >= lim) || bs.maxWip >= 3);
+    });
+    const avgInEmptyPct = inBufs.length
+      ? inBufs.reduce((s, b) => s + b.emptyPct, 0) / inBufs.length
+      : 0;
+    const isStarved = inList.length > 0 && avgInEmptyPct >= 75;
+
+    let colorCls = "st-green";
+    if (isBottleneck) colorCls = "st-red";
+    else if (isBlocked) colorCls = "st-purple";
+    else if (isStarved) colorCls = "st-amber";
+
+    let roleTag = "加工站";
+    if (isBottleneck) roleTag = "瓶頸站";
+    else if (outList.length === 0) roleTag = "終點站";
+    else if (inList.length > 1) roleTag = `${inList.length}路合流`;
+    else if (inList.length === 0) roleTag = "起點站";
+
+    let line1 = "";
+    if (inList.length === 0) {
+      line1 = `原料供應：無限供應`;
+    } else if (inList.length > 1) {
+      const sumInAvg = inBufs.reduce((s, b) => s + b.avgWip, 0);
+      line1 = `齊套合流：${inList.length} 站（均 ${fmt(sumInAvg, 2)} 件）`;
+    } else {
+      const ib = inBufs[0];
+      line1 = ib ? `站前緩衝：均 ${fmt(ib.avgWip, 2)} 件（峰 ${ib.maxWip}）` : `上游：${inList[0]}`;
+    }
+
+    let line2 = "";
+    if (outList.length === 0) {
+      line2 = `累計成品：<strong>${st.count} 件</strong>`;
+    } else {
+      const outAvg = outBufs.reduce((s, b) => s + b.avgWip, 0);
+      line2 = `累計完工：${st.count} 件｜站後均 ${fmt(outAvg, 2)}`;
+    }
+
+    nodesHtml += `
+      <div class="dag-node ${colorCls}" style="left:${p.x}px;top:${p.y}px;width:${NODE_W}px;height:${NODE_H}px;">
+        <div class="dag-node-top">
+          <span class="dag-st-id">${id}</span>
+          <span class="dag-st-role">${roleTag}</span>
+        </div>
+        <div class="dag-st-main">
+          <span class="dag-st-ct">${fmt(st.avgProc, 2)}s</span>
+          <span class="dag-st-pct">加工 ${fmt(st.procPct, 1)}%</span>
+        </div>
+        <div class="dag-st-meta">
+          <div>${line1}</div>
+          <div>${line2}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = `
+    <div class="dag-canvas" style="width:${totalW}px;height:${totalH}px;">
+      <svg class="dag-svg" width="${totalW}" height="${totalH}">
+        <defs>
+          <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+          </marker>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#d97706" />
+          </marker>
+          <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed" />
+          </marker>
+        </defs>
+        ${svgPaths}
+      </svg>
+      ${edgePillsHtml}
+      ${nodesHtml}
+    </div>
+  `;
 }
 
 function renderWipCharts(res) {
@@ -1884,34 +2291,34 @@ function runWhatIfSuite() {
   const scenarios = [
     {
       name: "基準現況 (Baseline)",
-      desc: `依 ${res.group} 歷史經驗分布，各站 1 台設備、零初期備料、不限緩衝`,
+      desc: `依 ${res.group} 真實拓樸（${res.topologyLabel}）與歷史經驗分布模擬`,
       isBase: true,
-      result: runMonteCarloScenario(makeBase(), numProducts, reps, 0, 0)
+      result: runMonteCarloScenario(makeBase(), res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 1：瓶頸站 ${bnId} 平行雙設備`,
       desc: `資源配置擴充：${bnId} 增設平行設備以突破產能瓶頸`,
-      result: runMonteCarloScenario(makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s), numProducts, reps, 0, 0)
+      result: runMonteCarloScenario(makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s), res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 2：產線平衡（${bnId} ➔ ${fastId}）`,
       desc: `Line Balancing：將 ${bnId} 超額負荷轉移 50% 至低負荷站 ${fastId}`,
       result: runMonteCarloScenario(
         makeBase().map(s => s.id === bnId ? { ...s, mult: bnShiftRatio } : (s.id === fastId ? { ...s, mult: fastAddRatio } : s)),
-        numProducts, reps, 0, 0
+        res.edges, numProducts, reps, 0, 0
       )
     },
     {
       name: `情境 3：初期備料 ${initBuf} 件 ＋ 緩衝上限 ${bufCap || "無"}`,
       desc: `緩衝庫存與阻塞權衡：預置半成品減少缺料並設定容量上限`,
-      result: runMonteCarloScenario(makeBase(), numProducts, reps, initBuf, bufCap)
+      result: runMonteCarloScenario(makeBase(), res.edges, numProducts, reps, initBuf, bufCap)
     },
     {
       name: `壓力測試：${customSt} × ${customMult} 倍 / ${customMach} 台`,
       desc: `人員熟練度變動（新手變慢 ${Math.round((customMult - 1) * 100)}%）或設備調整模擬`,
       result: runMonteCarloScenario(
         makeBase().map(s => s.id === customSt ? { ...s, machines: customMach, mult: customMult } : s),
-        numProducts, reps, 0, 0
+        res.edges, numProducts, reps, 0, 0
       )
     }
   ];
