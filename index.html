@@ -556,6 +556,48 @@
     }
 
         
+    
+    /* Empty Selection State */
+    .empty-state-card {
+      background: var(--card);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 46px 24px;
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .empty-state-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .empty-state-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .empty-state-sub { font-size: 0.86rem; margin-bottom: 14px; }
+
+    .dq-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .sim-preset-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    tr.actual-ref-row td {
+      background: #eff6ff !important;
+      font-weight: 700;
+      color: #1e3a8a;
+      border-bottom: 2px solid #93c5fd;
+    }
+
     /* Live Auto-Sync Controls & Status Toast */
     .hdr-btn.live-on {
       background: rgba(34, 197, 94, 0.22);
@@ -725,8 +767,7 @@
         <span class="dot busy" id="connDot"></span>
         <span id="connText">雲端同步中…</span>
       </div>
-      <button class="hdr-btn live-on" id="btnAutoSync" type="button" title="每 3 秒自動同步雲端即時狀態">🟢 自動同步 3s</button>
-      <button class="hdr-btn" id="btnFetchSupabase" type="button">🔄 立即同步</button>
+      <button class="hdr-btn" id="btnFetchSupabase" type="button" title="手動從雲端抓取最新產線資料">🔄 手動更新資料</button>
       <button class="hdr-btn" id="btnToggleAdv" type="button">⚙️ 資料管理</button>
     </div>
   </header>
@@ -776,8 +817,19 @@
       </div>
     </div>
 
+    <!-- Empty Selection Placeholder -->
+    <div id="emptySelectionBox" class="empty-state-card hidden">
+      <div class="empty-state-icon">📋</div>
+      <div class="empty-state-title" id="emptyStateTitle">尚未選取任何產線資料</div>
+      <div class="empty-state-sub" id="emptyStateSub">請在上方「跨產線比較」勾選至少一條產線，或點擊下方按鈕快速全選。</div>
+      <button class="btn btn-primary btn-sm" id="btnEmptySelectAll" type="button">✓ 全選本場次產線</button>
+    </div>
+
     <!-- Main Dashboard -->
     <div id="dashboard" class="hidden">
+      <!-- Data Quality / Repair Notice (shown only when anomalies exist) -->
+      <div id="dqBanner" class="dq-banner hidden"></div>
+
       <!-- Executive Management Summary -->
       <div id="execBanner" class="exec-banner"></div>
 
@@ -794,7 +846,7 @@
         <div class="grid-4" id="detailKpiCards"></div>
 
         <div class="card">
-          <h2><span>跨產線績效對照表</span></h2>
+          <h2><span>跨產線績效對照表</span><span id="crossGroupHint" style="font-size:0.78rem;font-weight:600;color:var(--muted);"></span></h2>
           <div class="table-wrap">
             <table id="crossGroupTable"></table>
           </div>
@@ -992,22 +1044,28 @@
 
         <div class="card">
           <h2>
-            <span>改善決策模擬（基準模型 vs. 多重改善情境）</span>
-            <button class="btn btn-success btn-sm" id="btnRunWhatIf" type="button">▶️ 重新執行模擬</button>
+            <span>改善決策模擬（<span id="simScopeTag">實測規模驗證</span>｜<span id="simSampleTag"></span>）</span>
+            <div class="sim-preset-bar">
+              <button class="btn btn-outline btn-sm" id="btnSimMatchActual" type="button">對齊實測件數</button>
+              <button class="btn btn-outline btn-sm" id="btnSimLongRun" type="button">50 件長期推估</button>
+              <button class="btn btn-success btn-sm" id="btnRunWhatIf" type="button">▶️ 重新執行模擬</button>
+            </div>
           </h2>
+
+          <div id="simSampleWarn" class="banner-warn hidden"></div>
 
           <div class="sim-grid">
             <div class="sim-field">
               <label for="simNumProducts">模擬批量（件）</label>
-              <input type="number" id="simNumProducts" value="50" min="10" max="500" step="10" />
+              <input type="number" id="simNumProducts" value="10" min="2" max="500" step="1" />
             </div>
             <div class="sim-field">
               <label for="simReplications">蒙地卡羅重複次數</label>
               <input type="number" id="simReplications" value="30" min="1" max="200" step="5" />
             </div>
             <div class="sim-field">
-              <label for="simInitBuf">情境 3 初期預置備料（件/站）</label>
-              <input type="number" id="simInitBuf" value="3" min="0" max="20" step="1" />
+              <label for="simInitBuf">情境 3 初期預置（件/站，0=不預置）</label>
+              <input type="number" id="simInitBuf" value="0" min="0" max="20" step="1" />
             </div>
             <div class="sim-field">
               <label for="simBufCap">情境 3 緩衝容量上限（0=不限）</label>
@@ -1032,6 +1090,10 @@
           <div class="table-wrap">
             <table id="whatIfCompareTable"></table>
           </div>
+          <details class="info-box">
+            <summary>ⓘ 模擬基準與實測差異說明</summary>
+            <p id="whatIfFootNote">離散事件模擬僅抽取各站純加工時間，未計入現場人員交接、走動拿取與突發中斷，故模擬節拍通常快於現場實測；情境 3 若設定初期預置半成品，屬於額外投入庫存，不與零預置方案直接競爭「最佳方案」標記。</p>
+          </details>
         </div>
 
         <div class="grid-2">
@@ -1204,12 +1266,30 @@ const app = {
   lastCrossResults: [],
   wipChartView: "bufTotal",
   topoMode: "live2d",
-  autoSync: true,
-  autoSyncTimer: null,
   isPolling: false,
   lastDataFingerprint: "",
-  prevLiveStateBySt: {}
+  prevLiveStateBySt: {},
+  simBatchMode: "actual" // "actual" | "longrun" | "custom"
 };
+
+function readInt(id, fallback, minVal = 0, maxVal = Infinity) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  const raw = String(el.value ?? "").trim();
+  if (raw === "") return fallback;
+  const v = parseInt(raw, 10);
+  if (Number.isNaN(v)) return fallback;
+  return Math.min(maxVal, Math.max(minVal, v));
+}
+function readFloat(id, fallback, minVal = 0, maxVal = Infinity) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  const raw = String(el.value ?? "").trim();
+  if (raw === "") return fallback;
+  const v = parseFloat(raw);
+  if (Number.isNaN(v)) return fallback;
+  return Math.min(maxVal, Math.max(minVal, v));
+}
 
 function showLiveToast(msg) {
   const el = document.getElementById("liveToast");
@@ -1311,60 +1391,115 @@ function buildSnapshotFromCSV(text) {
 const getRunKey = r => String(r.run_uuid || r.run_id || r.id || "").trim();
 
 function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wipMode = "auto") {
-  const allTa1 = slice.ta1_events || [];
+  const allTa1Raw = slice.ta1_events || [];
   const allTa2 = slice.ta2_station_wip || [];
   const allTa4 = slice.ta4_production_run || [];
   const allTa5 = slice.ta5_wip_timeline || [];
   const allTa3 = slice.ta3_station_flow || [];
 
+  // Pre-filter bulk-injected garbage records (run_id is null AND start_time === finish_time)
+  let filteredDirtyCount = 0;
+  const allTa1 = [];
+  allTa1Raw.forEach(e => {
+    const rk = String(e.run_uuid || e.run_id || "").trim();
+    const sMs = Date.parse(e.start_time);
+    const fMs = Date.parse(e.finish_time);
+    const isCompleted = String(e.status || "").toUpperCase() === "COMPLETED";
+    if (isCompleted && !rk && !isNaN(sMs) && !isNaN(fMs) && sMs === fMs) {
+      filteredDirtyCount++;
+      return;
+    }
+    allTa1.push(e);
+  });
+
   const runMap = new Map();
   allTa4.forEach(r => {
     const rk = getRunKey(r);
-    if (rk) runMap.set(rk, { id: rk, label: r.flow_key || r.run_code || rk.slice(0, 8), run: r, count: 0 });
+    if (rk) runMap.set(rk, { id: rk, label: r.flow_key || r.run_code || rk.slice(0, 8), run: r, count: 0, minMs: Infinity });
   });
   allTa1.forEach(e => {
     const rk = String(e.run_uuid || e.run_id || "").trim();
     if (rk) {
-      if (!runMap.has(rk)) runMap.set(rk, { id: rk, label: e.flow_key || e.run_code || rk.slice(0, 8), run: null, count: 0 });
-      runMap.get(rk).count++;
+      if (!runMap.has(rk)) runMap.set(rk, { id: rk, label: e.flow_key || e.run_code || rk.slice(0, 8), run: null, count: 0, minMs: Infinity });
+      const rec = runMap.get(rk);
+      rec.count++;
+      const sMs = Date.parse(e.start_time);
+      if (!isNaN(sMs) && sMs < rec.minMs) rec.minMs = sMs;
     }
   });
-  const runsList = [...runMap.values()].filter(x => x.count > 0 || x.run);
+  let runsList = [...runMap.values()].filter(x => x.count > 0 || x.run);
+
+  // Guard against corrupted backend assigning a new run_id per event (when TA4 is empty and avg events/run <= 2)
+  const nonEmptyRuns = runsList.filter(x => x.count > 0);
+  const avgEventsPerRun = nonEmptyRuns.length > 0 ? nonEmptyRuns.reduce((s, r) => s + r.count, 0) / nonEmptyRuns.length : 0;
+  const isFragmentedRuns = allTa4.length === 0 && nonEmptyRuns.length >= 3 && avgEventsPerRun <= 2.5;
+  if (isFragmentedRuns) {
+    runsList = [];
+  } else {
+    runsList.forEach(r => {
+      const tStr = Number.isFinite(r.minMs)
+        ? new Date(r.minMs).toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" })
+        : "";
+      r.displayLabel = tStr ? `${r.label}（${tStr}｜${r.count}筆）` : `${r.label}（${r.count}筆）`;
+    });
+  }
 
   let activeRunKey = selectedRunKey;
-  if (selectedRunKey === "__AUTO__") {
+  if (isFragmentedRuns) {
+    activeRunKey = "__ALL__";
+  } else if (selectedRunKey === "__AUTO__") {
     const withEvents = runsList.filter(x => x.count > 0);
     activeRunKey = withEvents.length >= 1 ? withEvents[withEvents.length - 1].id : "__ALL__";
   }
 
+  // Strict batch isolation: do NOT leak orphan (null run_id) rows into a specific run batch if that batch has its own events
+  const hasAnyRunId = allTa1.some(e => String(e.run_uuid || e.run_id || "").trim() !== "");
   const rawTa1 = activeRunKey === "__ALL__"
     ? allTa1
-    : allTa1.filter(e => { const rk = String(e.run_uuid || e.run_id || "").trim(); return !rk || rk === activeRunKey; });
+    : allTa1.filter(e => {
+        const rk = String(e.run_uuid || e.run_id || "").trim();
+        return hasAnyRunId ? (rk === activeRunKey) : (!rk || rk === activeRunKey);
+      });
   const activeRunObj = activeRunKey === "__ALL__"
     ? (allTa4[allTa4.length - 1] || null)
     : (allTa4.find(r => getRunKey(r) === activeRunKey) || null);
   const rawTa5 = activeRunKey === "__ALL__"
     ? allTa5
-    : allTa5.filter(x => { const rk = String(x.run_uuid || x.run_id || "").trim(); return !rk || rk === activeRunKey; });
+    : allTa5.filter(x => {
+        const rk = String(x.run_uuid || x.run_id || "").trim();
+        return !rk || rk === activeRunKey;
+      });
 
   const validEvents = [];
   const activeEvents = [];
+  let repairedClockCount = 0;
   const nowMs = Date.now();
   rawTa1.forEach(e => {
     const st = String(e.status || "").toUpperCase();
-    const sMs = Date.parse(e.start_time);
+    let sMs = Date.parse(e.start_time);
     const fMs = Date.parse(e.finish_time);
     if (st === "IN_PROGRESS" && !isNaN(sMs)) {
-      // Ignore stale IN_PROGRESS older than 3 hours
       if (nowMs - sMs < 3 * 3600 * 1000) {
         activeEvents.push({ ...e, startMs: sMs });
       }
       return;
     }
-    if (st !== "COMPLETED" || isNaN(sMs) || isNaN(fMs) || fMs < sMs) return;
-    const calcSec = (fMs - sMs) / 1000;
+    if (st !== "COMPLETED" || isNaN(sMs) || isNaN(fMs)) return;
     const durNum = Number(e.duration_sec);
-    validEvents.push({ ...e, startMs: sMs, finishMs: fMs, calcSec, duration_sec: isNaN(durNum) ? calcSec : durNum });
+    let calcSec = (fMs - sMs) / 1000;
+    let clockRepaired = false;
+    // Repair clock-skew reversed rows (finish_time slightly earlier than start_time, but duration_sec is valid!)
+    if (fMs < sMs) {
+      if (!isNaN(durNum) && durNum > 0) {
+        sMs = fMs - durNum * 1000;
+        calcSec = durNum;
+        clockRepaired = true;
+        repairedClockCount++;
+      } else {
+        return;
+      }
+    }
+    validEvents.push({ ...e, startMs: sMs, finishMs: fMs, calcSec, duration_sec: isNaN(durNum) ? calcSec : durNum, clockRepaired });
   });
   if (validEvents.length === 0 && activeEvents.length === 0) return null;
 
@@ -1456,6 +1591,19 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   const ct1 = outputCount >= 2
     ? ((terminalEvents[terminalEvents.length - 1].finishMs - terminalEvents[0].finishMs) / 1000) / (outputCount - 1)
     : ct2;
+  // Detect abnormal mid-run outage intervals on terminal completions (keep standard CT1 intact, provide median CT1 as companion)
+  const termIntervals = [];
+  for (let i = 1; i < terminalEvents.length; i++) {
+    const gap = (terminalEvents[i].finishMs - terminalEvents[i - 1].finishMs) / 1000;
+    if (gap > 0) termIntervals.push(gap);
+  }
+  const sortedIv = termIntervals.slice().sort((a, b) => a - b);
+  const medianCt1 = sortedIv.length
+    ? (sortedIv.length % 2 === 1 ? sortedIv[(sortedIv.length - 1) / 2] : (sortedIv[sortedIv.length / 2 - 1] + sortedIv[sortedIv.length / 2]) / 2)
+    : ct1;
+  const maxTermInterval = sortedIv.length ? sortedIv[sortedIv.length - 1] : 0;
+  const hasOutage = sortedIv.length >= 2 && maxTermInterval > Math.max(300, medianCt1 * 3);
+
   const throughputHr = ct1 > 0 ? 3600 / ct1 : 0;
   const lambdaPerSec = outputCount / totalObsSec;
 
@@ -1484,9 +1632,14 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
 
   const activeStations = stations.filter(s => s.count > 0);
   const fallbackSt = stations[0];
-  const bottleneck = activeStations.length
-    ? activeStations.reduce((a, b) => (b.avgProc > a.avgProc ? b : a), activeStations[0])
-    : fallbackSt;
+  const rankedByProc = activeStations.slice().sort((a, b) => b.avgProc - a.avgProc);
+  const bottleneck = rankedByProc[0] || fallbackSt;
+  const secondBottleneck = rankedByProc[1] || null;
+  const bnGapPct = (secondBottleneck && bottleneck.avgProc > 0)
+    ? ((bottleneck.avgProc - secondBottleneck.avgProc) / bottleneck.avgProc) * 100
+    : 100;
+  const isCloseBottleneck = !!secondBottleneck && bnGapPct < 5;
+  const minSampleCount = activeStations.length ? Math.min(...activeStations.map(s => s.count)) : 0;
   const fastest = activeStations.length
     ? activeStations.reduce((a, b) => (b.avgProc < a.avgProc ? b : a), activeStations[0])
     : fallbackSt;
@@ -1713,8 +1866,9 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   return {
     group, round, activeRunKey, runsList,
     edges, stationIds, terminalIds, wipLimits, topologyLabel, isParallelOrMerge,
-    lineStartMs, lineEndMs, totalObsSec, outputCount, ct1, ct2, throughputHr, lambdaPerSec,
-    stations, bottleneck, fastest,
+    lineStartMs, lineEndMs, totalObsSec, outputCount, ct1, ct2, medianCt1, maxTermInterval, hasOutage, throughputHr, lambdaPerSec,
+    stations, bottleneck, secondBottleneck, bnGapPct, isCloseBottleneck, minSampleCount, fastest,
+    filteredDirtyCount, repairedClockCount, isFragmentedRuns,
     buffers, bufferStats, avgBufferWip, maxBufTotal, topBuffer,
     wipNotice, chartPoints, validEvents, activeEvents,
     liveBufNow, liveStationState, initBufByEdge, isRunLive,
@@ -1747,9 +1901,10 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
     bufQueues[key] = [];
   });
 
-  // Seed initial buffer items (Initial State) into every inter-station buffer
+  // Seed initial buffer items (respecting buffer capacity ceiling if set)
+  const effectiveInit = cap < Infinity ? Math.min(initBufPerStage, cap) : initBufPerStage;
   Object.keys(bufQueues).forEach(key => {
-    for (let k = 0; k < initBufPerStage; k++) {
+    for (let k = 0; k < effectiveInit; k++) {
       bufQueues[key].push({ id: `B${k + 1}`, enterSysAt: 0, gantt: [] });
     }
   });
@@ -1934,32 +2089,53 @@ function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf
 // === 6. Rendering ===
 function renderCrossGroupTable(results) {
   app.lastCrossResults = results;
+  const hintEl = document.getElementById("crossGroupHint");
   if (!results.length) {
+    if (hintEl) hintEl.textContent = "";
     document.getElementById("crossGroupTable").innerHTML = "<tbody><tr><td style='text-align:center'>請至少勾選一條產線</td></tr></tbody>";
     return;
   }
-  const sortedForRank = results.slice().sort((a, b) => a.totalObsSec - b.totalObsSec);
-  const rankMap = {};
-  sortedForRank.forEach((r, idx) => { rankMap[r.group] = idx + 1; });
 
-  const sumOut = results.reduce((s, r) => s + r.outputCount, 0);
-  const avgObs = results.reduce((s, r) => s + r.totalObsSec, 0) / results.length;
-  const avgCt1 = results.reduce((s, r) => s + r.ct1, 0) / results.length;
-  const avgCt2 = results.reduce((s, r) => s + r.ct2, 0) / results.length;
-  const avgTp = results.reduce((s, r) => s + r.throughputHr, 0) / results.length;
-  const avgBuf = results.reduce((s, r) => s + r.avgBufferWip, 0) / results.length;
+  // Group by station count so 3-station and 7-station lines aren't unfairly mixed/averaged
+  const ordered = results.slice().sort((a, b) =>
+    a.stations.length - b.stations.length || a.totalObsSec - b.totalObsSec
+  );
+  const stationCounts = new Set(ordered.map(r => r.stations.length));
+  const isMixedTopology = stationCounts.size > 1;
+
+  // Rank within same station-count group
+  const rankMap = {};
+  stationCounts.forEach(sc => {
+    ordered.filter(r => r.stations.length === sc)
+      .sort((a, b) => a.totalObsSec - b.totalObsSec)
+      .forEach((r, idx) => { rankMap[r.group] = idx + 1; });
+  });
+
+  if (hintEl) {
+    hintEl.textContent = isMixedTopology
+      ? "註：勾選產線包含不同站數架構，已依站數分組排名並省略跨架構平均列"
+      : "";
+  }
+
+  const sumOut = ordered.reduce((s, r) => s + r.outputCount, 0);
+  const avgObs = ordered.reduce((s, r) => s + r.totalObsSec, 0) / ordered.length;
+  const avgCt1 = ordered.reduce((s, r) => s + r.ct1, 0) / ordered.length;
+  const avgCt2 = ordered.reduce((s, r) => s + r.ct2, 0) / ordered.length;
+  const avgTp = ordered.reduce((s, r) => s + r.throughputHr, 0) / ordered.length;
+  const avgBuf = ordered.reduce((s, r) => s + r.avgBufferWip, 0) / ordered.length;
 
   const bnFreq = {};
-  results.forEach(r => { bnFreq[r.bottleneck.station_id] = (bnFreq[r.bottleneck.station_id] || 0) + 1; });
+  ordered.forEach(r => { bnFreq[r.bottleneck.station_id] = (bnFreq[r.bottleneck.station_id] || 0) + 1; });
   const topBn = Object.entries(bnFreq).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
 
   document.getElementById("crossGroupTable").innerHTML = `
     <thead>
       <tr>
         <th>產線組別</th>
+        <th>站數架構</th>
         <th>成品數 / 終點站</th>
         <th>實際總生產時間 (秒)</th>
-        <th>達標排名</th>
+        <th>同架構排名</th>
         <th>整線 CT① (秒/件)</th>
         <th>整線 CT② (秒/件)</th>
         <th>產出率 (件/小時)</th>
@@ -1968,75 +2144,117 @@ function renderCrossGroupTable(results) {
       </tr>
     </thead>
     <tbody>
-      ${results.map(r => `
-        <tr>
-          <td><strong>${r.group}</strong></td>
-          <td>${r.outputCount} 件 (${r.terminalIds.join(",")})</td>
-          <td>${fmt(r.totalObsSec, 2)}</td>
-          <td><strong>${rankMap[r.group]}</strong></td>
-          <td><strong class="c-blue">${fmt(r.ct1, 2)}</strong></td>
-          <td>${fmt(r.ct2, 2)}</td>
-          <td><strong class="c-green">${fmt(r.throughputHr, 2)}</strong></td>
-          <td><span class="pill pill-red">${r.bottleneck.station_id} (${fmt(r.bottleneck.avgProc, 2)}s)</span></td>
-          <td><strong>${fmt(r.avgBufferWip, 2)}</strong></td>
+      ${ordered.map(r => {
+        const bnLabel = r.isCloseBottleneck
+          ? `<span class="pill pill-amber">${r.bottleneck.station_id}≈${r.secondBottleneck.station_id} (${fmt(r.bottleneck.avgProc, 1)}s)</span>`
+          : `<span class="pill pill-red">${r.bottleneck.station_id} (${fmt(r.bottleneck.avgProc, 2)}s)</span>`;
+        const ct1Tag = r.hasOutage
+          ? `<strong class="c-blue">${fmt(r.ct1, 2)}</strong> <span class="pill pill-amber" title="含長中斷（最大間隔 ${fmt(r.maxTermInterval, 0)}s），中位數 CT 為 ${fmt(r.medianCt1, 1)}s">含中斷</span>`
+          : `<strong class="c-blue">${fmt(r.ct1, 2)}</strong>`;
+        return `
+          <tr>
+            <td><strong>${r.group}</strong></td>
+            <td><span class="pill pill-blue">${r.stations.length} 站</span></td>
+            <td>${r.outputCount} 件 (${r.terminalIds.join(",")})</td>
+            <td>${fmt(r.totalObsSec, 2)}</td>
+            <td><strong>${rankMap[r.group]}</strong></td>
+            <td>${ct1Tag}</td>
+            <td>${fmt(r.ct2, 2)}</td>
+            <td><strong class="c-green">${fmt(r.throughputHr, 2)}</strong></td>
+            <td>${bnLabel}</td>
+            <td><strong>${fmt(r.avgBufferWip, 2)}</strong></td>
+          </tr>
+        `;
+      }).join("")}
+      ${!isMixedTopology ? `
+        <tr class="summary-row">
+          <td>同架構統計</td>
+          <td>${ordered[0].stations.length} 站</td>
+          <td>${sumOut} 件 (合計)</td>
+          <td>${fmt(avgObs, 2)}</td>
+          <td>—</td>
+          <td>${fmt(avgCt1, 2)}</td>
+          <td>${fmt(avgCt2, 2)}</td>
+          <td>${fmt(avgTp, 2)}</td>
+          <td>${topBn}</td>
+          <td>${fmt(avgBuf, 2)}</td>
         </tr>
-      `).join("")}
-      <tr class="summary-row">
-        <td>整體統計</td>
-        <td>${sumOut} 件 (合計)</td>
-        <td>${fmt(avgObs, 2)}</td>
-        <td>—</td>
-        <td>${fmt(avgCt1, 2)}</td>
-        <td>${fmt(avgCt2, 2)}</td>
-        <td>${fmt(avgTp, 2)}</td>
-        <td>${topBn}</td>
-        <td>${fmt(avgBuf, 2)}</td>
-      </tr>
+      ` : ""}
     </tbody>
   `;
 }
 
 function renderDetailViews(res, isSilentPoll = false) {
   app.lastDetailResult = res;
-  if (!res) return;
+  if (!res) {
+    clearDashboardDisplay("目前選取的條件尚無有效完工數據", "請切換其他生產場次或勾選其他產線組別。");
+    return;
+  }
+  document.getElementById("emptySelectionBox").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
+
+  // Data Quality Notice (shown only when dirty records filtered or clock skew repaired)
+  const dqParts = [];
+  if (res.filteredDirtyCount > 0) dqParts.push(`已自動過濾 ${res.filteredDirtyCount} 筆無效異常灌水資料（無批次編號且起訖同秒）`);
+  if (res.repairedClockCount > 0) dqParts.push(`已自動修復 ${res.repairedClockCount} 筆手機時鐘倒轉紀錄（改依實測工時反推開工時間，避免漏計成品）`);
+  if (res.isFragmentedRuns) dqParts.push(`偵測到後端批次編號異常碎裂，已自動合併為單一場次檢視`);
+  if (res.hasOutage) dqParts.push(`偵測到出料長中斷（最大間隔 ${fmt(res.maxTermInterval, 0)} 秒），標準 CT① 受停頓拉高，請對照中位數 CT（${fmt(res.medianCt1, 1)} 秒）`);
+  const dqEl = document.getElementById("dqBanner");
+  if (dqParts.length > 0) {
+    dqEl.classList.remove("hidden");
+    dqEl.innerHTML = `🛡️ <strong>資料品質防護：</strong> ${dqParts.join("；")}。`;
+  } else {
+    dqEl.classList.add("hidden");
+  }
 
   // Executive Insight Banner (Management Decision Perspective)
   const bufText = res.topBuffer
     ? `主要緩衝堆積位於 <strong>${res.topBuffer.buffer_id}</strong>（平均 ${fmt(res.topBuffer.avgWip, 2)} 件）`
     : `站間緩衝流動平穩`;
-  const leadCompare = app.lastCrossResults.length > 1
+  const bnText = res.isCloseBottleneck
+    ? `目前負荷最重為 <strong>${res.bottleneck.station_id}</strong>（${fmt(res.bottleneck.avgProc, 2)}s）與 <strong>${res.secondBottleneck.station_id}</strong>（${fmt(res.secondBottleneck.avgProc, 2)}s），兩站差距僅 ${fmt(res.bnGapPct, 1)}%（無單一顯著瓶頸）`
+    : `目前瓶頸集中於 <strong>${res.bottleneck.station_id}</strong>（平均 ${fmt(res.bottleneck.avgProc, 2)} 秒，加工占比 ${fmt(res.bottleneck.procPct, 1)}%${res.secondBottleneck ? `，較次慢站 ${res.secondBottleneck.station_id} 高 ${fmt(res.bnGapPct, 1)}%` : ""}）`;
+
+  const sameArchPeers = app.lastCrossResults.filter(x => x.stations.length === res.stations.length);
+  const leadCompare = sameArchPeers.length > 1
     ? (() => {
-        const best = app.lastCrossResults.reduce((a, b) => (b.throughputHr > a.throughputHr ? b : a));
+        const best = sameArchPeers.reduce((a, b) => (b.throughputHr > a.throughputHr ? b : a));
         return best.group === res.group
-          ? `目前為所選產線中<strong>產出效率最佳</strong>（${fmt(res.throughputHr, 1)} 件/時）。`
-          : `相較領先產線 ${best.group}（${fmt(best.throughputHr, 1)} 件/時），仍有 <strong>${fmt(((best.throughputHr - res.throughputHr) / best.throughputHr) * 100, 1)}%</strong> 產能提升空間。`;
+          ? `目前為同站數產線中<strong>產出效率最佳</strong>（${fmt(res.throughputHr, 1)} 件/時）。`
+          : `相較同架構領先產線 ${best.group}（${fmt(best.throughputHr, 1)} 件/時），仍有 <strong>${fmt(((best.throughputHr - res.throughputHr) / best.throughputHr) * 100, 1)}%</strong> 產能提升空間。`;
       })()
     : `建議前往「What-if 改善決策模擬」評估瓶頸站平行化或負荷平衡效益。`;
 
   document.getElementById("execBanner").innerHTML = `
     <div>
       <span class="exec-tag">管理決策摘要</span>
-      <strong>${res.group} 產線</strong>（${roundLabel(res.round)}）：目前瓶頸集中於 <strong>${res.bottleneck.station_id}</strong>（平均 ${fmt(res.bottleneck.avgProc, 2)} 秒，加工時間占比 ${fmt(res.bottleneck.procPct, 1)}%），${bufText}；${leadCompare}
+      <strong>${res.group} 產線</strong>（${roundLabel(res.round)}）：${bnText}，${bufText}；${leadCompare}
     </div>
   `;
 
   // TAB 1 KPI Cards
+  const ct1Sub = res.hasOutage
+    ? `⚠️ 含長中斷｜中位數 CT：<strong>${fmt(res.medianCt1, 1)}s</strong>（CT② ${fmt(res.ct2, 1)}s）`
+    : `全線平均 CT②：${fmt(res.ct2, 2)} 秒/件`;
+  const bnSub = res.isCloseBottleneck
+    ? `近似瓶頸：與 ${res.secondBottleneck.station_id}（${fmt(res.secondBottleneck.avgProc, 1)}s）僅差 ${fmt(res.bnGapPct, 1)}%`
+    : `加工占比 ${fmt(res.bottleneck.procPct, 1)}%${res.secondBottleneck ? `｜較次站高 ${fmt(res.bnGapPct, 1)}%` : ""}`;
+
   document.getElementById("detailKpiCards").innerHTML = `
     <div class="card kpi-card">
       <div class="kpi-label">整線 CT①（穩態出料節拍）</div>
       <div class="kpi-value c-blue">${fmt(res.ct1, 2)} 秒/件</div>
-      <div class="kpi-sub">全線平均 CT②：${fmt(res.ct2, 2)} 秒/件</div>
+      <div class="kpi-sub">${ct1Sub}</div>
     </div>
     <div class="card kpi-card accent-green">
       <div class="kpi-label">每小時產出率（Throughput）</div>
       <div class="kpi-value c-green">${fmt(res.throughputHr, 2)} 件/時</div>
       <div class="kpi-sub">本場次完工 ${res.outputCount} 件｜總耗時 ${fmt(res.totalObsSec, 2)} 秒</div>
     </div>
-    <div class="card kpi-card accent-red">
-      <div class="kpi-label">瓶頸工作站（平均工時最長）</div>
-      <div class="kpi-value c-red">${res.bottleneck.station_id}｜${fmt(res.bottleneck.avgProc, 2)}s</div>
-      <div class="kpi-sub">加工時間占比：${fmt(res.bottleneck.procPct, 2)}%</div>
+    <div class="card kpi-card ${res.isCloseBottleneck ? "accent-amber" : "accent-red"}">
+      <div class="kpi-label">${res.isCloseBottleneck ? "負荷最高站（近似瓶頸）" : "瓶頸工作站（平均工時最長）"}</div>
+      <div class="kpi-value ${res.isCloseBottleneck ? "c-amber" : "c-red"}">${res.bottleneck.station_id}｜${fmt(res.bottleneck.avgProc, 2)}s</div>
+      <div class="kpi-sub">${bnSub}</div>
     </div>
     <div class="card kpi-card accent-amber">
       <div class="kpi-label">平均緩衝 WIP（站間在製品）</div>
@@ -2212,10 +2430,16 @@ function renderDetailViews(res, isSilentPoll = false) {
     }
   });
 
+  const unfinishedCount = res.productRows.filter(p => !p.isCompleted).length;
+  const llDiff = Math.abs(res.littleBufL - res.avgBufferWip);
+  const llExplain = unfinishedCount > 0 || llDiff > 0.1
+    ? `兩者落差主要來自場次結束時仍有 <strong>${unfinishedCount} 件未完工在製品</strong>停留在緩衝區（非首尾清空穩態）。`
+    : `因本場次首尾幾乎清空且皆由同一組時間戳計算，故理論值與實測值趨近恆等（屬有限區間自洽檢核）。`;
   document.getElementById("littleLawNote").innerHTML = `
     系統平均產出率 λ ＝ ${res.outputCount} ÷ ${fmt(res.totalObsSec, 2)} ＝ <strong>${fmt(res.lambdaPerSec, 5)} 件/秒</strong>；
     平均站間等待時間 <i>W</i> ＝ <strong>${fmt(res.avgWaitW, 2)} 秒</strong>。<br>
-    依 Little's Law 推算：<i>L</i> ＝ λ × <i>W</i> ＝ <strong>${fmt(res.littleBufL, 3)} 件</strong>（對照實測平均緩衝 WIP ＝ <strong>${fmt(res.avgBufferWip, 3)} 件</strong>）。
+    依 Little's Law 推算：<i>L</i> ＝ λ × <i>W</i> ＝ <strong>${fmt(res.littleBufL, 3)} 件</strong>（對照實測平均緩衝 WIP ＝ <strong>${fmt(res.avgBufferWip, 3)} 件</strong>）。<br>
+    <span style="color:var(--muted);">${llExplain}</span>
   `;
 
   document.getElementById("productLeadTable").innerHTML = `
@@ -2513,7 +2737,7 @@ function drawLiveShadowCanvas(mode, replayT) {
         sumEl.innerHTML = `作業中：<strong>${activeList.map(ev => `${ev.station_id} (${Math.max(0, (nowMs - ev.startMs) / 1000).toFixed(1)}s)`).join("、")}</strong>｜即時緩衝：<strong>${curBufTot} 件</strong>｜已完工：<strong>${res.outputCount} 件</strong>`;
       }
     } else {
-      if (badgeEl) { badgeEl.className = "live-badge idle"; badgeEl.textContent = app.autoSync ? "📡 即時監聽中（3s）" : "⏸ 已暫停輪詢"; }
+      if (badgeEl) { badgeEl.className = "live-badge idle"; badgeEl.textContent = "📡 手動更新模式"; }
       if (sumEl) sumEl.innerHTML = `目前無進行中刷卡｜本場已完工 <strong>${res.outputCount} 件</strong>｜站間緩衝 <strong>${curBufTot} 件</strong>（可點右上角「▶ 重播本場實測」觀看歷史動態）`;
     }
   }
@@ -3507,7 +3731,7 @@ function renderEmpiricalAndWhatIf(res) {
     <tbody>
       ${res.stations.map(s => {
         const std = s.samples.length > 1
-          ? Math.sqrt(s.samples.reduce((a, v) => a + Math.pow(v - s.avgProc, 2), 0) / s.samples.length)
+          ? Math.sqrt(s.samples.reduce((a, v) => a + Math.pow(v - s.avgProc, 2), 0) / (s.samples.length - 1))
           : 0;
         return `
           <tr>
@@ -3528,6 +3752,14 @@ function renderEmpiricalAndWhatIf(res) {
   if (res.stations.some(s => s.station_id === oldVal)) cSel.value = oldVal;
   else cSel.value = res.bottleneck.station_id;
 
+  // Sync batch size to actual outputCount when in validation mode so WIP matches real scale!
+  if (app.simBatchMode === "actual") {
+    const matchN = Math.max(2, res.outputCount || 10);
+    document.getElementById("simNumProducts").value = String(matchN);
+  } else if (app.simBatchMode === "longrun") {
+    document.getElementById("simNumProducts").value = "50";
+  }
+
   runWhatIfSuite();
 }
 
@@ -3535,13 +3767,29 @@ function runWhatIfSuite() {
   const res = app.lastDetailResult;
   if (!res) return;
 
-  const numProducts = Math.max(10, parseInt(document.getElementById("simNumProducts").value) || 50);
-  const reps = Math.max(1, parseInt(document.getElementById("simReplications").value) || 30);
-  const initBuf = Math.max(0, parseInt(document.getElementById("simInitBuf").value) || 3);
-  const bufCap = Math.max(0, parseInt(document.getElementById("simBufCap").value) || 2);
+  const numProducts = readInt("simNumProducts", Math.max(2, res.outputCount || 10), 2, 500);
+  const reps = readInt("simReplications", 30, 1, 200);
+  const initBuf = readInt("simInitBuf", 0, 0, 20);
+  const bufCap = readInt("simBufCap", 2, 0, 50);
   const customSt = document.getElementById("simCustomStation").value;
-  const customMach = Math.max(1, parseInt(document.getElementById("simCustomMachines").value) || 1);
-  const customMult = Math.max(0.3, parseFloat(document.getElementById("simCustomMult").value) || 1.3);
+  const customMach = readInt("simCustomMachines", 1, 1, 4);
+  const customMult = readFloat("simCustomMult", 1.3, 0.3, 2.5);
+
+  const isActualScale = res.outputCount > 0 && numProducts === res.outputCount;
+  const scopeTag = document.getElementById("simScopeTag");
+  if (scopeTag) scopeTag.textContent = isActualScale ? `實測規模驗證（${numProducts} 件）` : `長期穩態推估（${numProducts} 件）`;
+  const sampleTag = document.getElementById("simSampleTag");
+  if (sampleTag) sampleTag.textContent = `各站最小樣本 n=${res.minSampleCount}`;
+
+  const warnEl = document.getElementById("simSampleWarn");
+  if (warnEl) {
+    if (res.minSampleCount > 0 && res.minSampleCount < 10) {
+      warnEl.classList.remove("hidden");
+      warnEl.textContent = `ℹ️ 樣本規模提示：目前實測各站最少僅 n=${res.minSampleCount} 筆，蒙地卡羅重抽之增減百分比僅供改善方向趨勢參考。`;
+    } else {
+      warnEl.classList.add("hidden");
+    }
+  }
 
   const bnId = res.bottleneck.station_id;
   const fastId = res.fastest.station_id;
@@ -3554,6 +3802,8 @@ function runWhatIfSuite() {
     : 1.05;
 
   const makeBase = () => res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
+  const effectiveInitPerEdge = bufCap > 0 ? Math.min(initBuf, bufCap) : initBuf;
+  const totalSeededWip = effectiveInitPerEdge * res.edges.length;
 
   const cfgBase = makeBase();
   const cfgS1 = makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s);
@@ -3563,33 +3813,42 @@ function runWhatIfSuite() {
 
   const scenarios = [
     {
-      name: "基準現況 (Baseline)",
-      desc: `依 ${res.group} 真實拓樸（${res.topologyLabel}）與歷史經驗分布模擬`,
+      name: "基準模擬 (Baseline)",
+      desc: `依 ${res.group} 真實拓樸（${res.topologyLabel}）與實測經驗分布模擬`,
       isBase: true,
+      hasFreeWip: false,
       simCfg: { stations: cfgBase, initBuf: 0, bufCap: 0 },
       result: runMonteCarloScenario(cfgBase, res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 1：瓶頸站 ${bnId} 平行雙設備`,
       desc: `資源配置擴充：${bnId} 增設平行設備以突破產能瓶頸`,
+      hasFreeWip: false,
       simCfg: { stations: cfgS1, initBuf: 0, bufCap: 0 },
       result: runMonteCarloScenario(cfgS1, res.edges, numProducts, reps, 0, 0)
     },
     {
       name: `情境 2：產線平衡（${bnId} ➔ ${fastId}）`,
       desc: `Line Balancing：將 ${bnId} 超額負荷轉移 50% 至低負荷站 ${fastId}`,
+      hasFreeWip: false,
       simCfg: { stations: cfgS2, initBuf: 0, bufCap: 0 },
       result: runMonteCarloScenario(cfgS2, res.edges, numProducts, reps, 0, 0)
     },
     {
-      name: `情境 3：初期備料 ${initBuf} 件 ＋ 緩衝上限 ${bufCap || "無"}`,
-      desc: `緩衝庫存與阻塞權衡：預置半成品減少缺料並設定容量上限`,
-      simCfg: { stations: cfgS3, initBuf, bufCap },
-      result: runMonteCarloScenario(cfgS3, res.edges, numProducts, reps, initBuf, bufCap)
+      name: totalSeededWip > 0
+        ? `情境 3：緩衝上限 ${bufCap || "不限"} ＋ 初期預置 ${effectiveInitPerEdge} 件/站`
+        : `情境 3：緩衝上限控管（上限 ${bufCap || "不限"} 件）`,
+      desc: totalSeededWip > 0
+        ? `⚠️ 含期初投入 ${totalSeededWip} 件半成品庫存（非零成本），僅供緩衝庫存效益對照`
+        : `不額外預置庫存，單純評估緩衝區容量上限對 WIP 與阻塞之影響`,
+      hasFreeWip: totalSeededWip > 0,
+      simCfg: { stations: cfgS3, initBuf: effectiveInitPerEdge, bufCap },
+      result: runMonteCarloScenario(cfgS3, res.edges, numProducts, reps, effectiveInitPerEdge, bufCap)
     },
     {
       name: `壓力測試：${customSt} × ${customMult} 倍 / ${customMach} 台`,
-      desc: `人員熟練度變動（新手變慢 ${Math.round((customMult - 1) * 100)}%）或設備調整模擬`,
+      desc: `人員熟練度變動（變慢 ${Math.round((customMult - 1) * 100)}%）或設備調整模擬`,
+      hasFreeWip: false,
       simCfg: { stations: cfgS4, initBuf: 0, bufCap: 0 },
       result: runMonteCarloScenario(cfgS4, res.edges, numProducts, reps, 0, 0)
     }
@@ -3606,16 +3865,29 @@ function runWhatIfSuite() {
   buildFlowSimAnimation(res);
 
   const baseTp = scenarios[0].result.throughputHr;
-  const bestIdx = scenarios.reduce((best, sc, i) => sc.result.throughputHr > scenarios[best].result.throughputHr ? i : best, 0);
+  // Fair best-scenario selection: do NOT let free pre-stocked WIP artificially win "Best"
+  let bestIdx = 0;
+  scenarios.forEach((sc, i) => {
+    if (!sc.hasFreeWip && sc.result.throughputHr > scenarios[bestIdx].result.throughputHr) bestIdx = i;
+  });
+
+  // Real vs Baseline simulation gap note
+  const simCtErrPct = res.ct1 > 0 ? ((scenarios[0].result.ct1 - res.ct1) / res.ct1) * 100 : 0;
+  const footNote = document.getElementById("whatIfFootNote");
+  if (footNote) {
+    footNote.innerHTML = `實測 CT① 為 <strong>${fmt(res.ct1, 2)}s</strong>、基準模擬 CT① 為 <strong>${fmt(scenarios[0].result.ct1, 2)}s</strong>（差異 <strong>${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%</strong>）；因離散模擬僅抽樣各站純加工時間，未計入現場人員交接、走動與停頓中斷，故模擬速度通常快於現場實測。${totalSeededWip > 0 ? `此外，情境 3 期初額外投入 ${totalSeededWip} 件半成品庫存，不納入零庫存最佳方案評比。` : ""}`;
+  }
 
   document.getElementById("scenarioCards").innerHTML = scenarios.map((sc, i) => {
     const r = sc.result;
     const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
     const diffBadge = sc.isBase
       ? `<span class="pill pill-blue">基準</span>`
-      : `<span class="pill ${diffPct >= 0 ? "pill-green" : "pill-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</span>`;
+      : sc.hasFreeWip
+        ? `<span class="pill pill-amber">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%（含預置庫存）</span>`
+        : `<span class="pill ${diffPct >= 0 ? "pill-green" : "pill-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</span>`;
     return `
-      <div class="sc-card ${sc.isBase ? "base" : (i === bestIdx ? "best" : "")}">
+      <div class="sc-card ${sc.isBase ? "base" : (i === bestIdx && i !== 0 ? "best" : "")}">
         <div class="sc-title">${sc.name} ${diffBadge}</div>
         <div class="sc-desc">${sc.desc}</div>
         <div class="sc-metric"><span>預估產出率</span><strong>${fmt(r.throughputHr, 1)} 件/時</strong></div>
@@ -3629,7 +3901,7 @@ function runWhatIfSuite() {
   document.getElementById("whatIfCompareTable").innerHTML = `
     <thead>
       <tr>
-        <th>改善模擬情境（${numProducts} 件 × ${reps} 次平均）</th>
+        <th>改善模擬情境（${numProducts} 件 × ${reps} 次平均｜n=${res.minSampleCount}）</th>
         <th>總完工時間(秒)</th>
         <th>整線 CT①(秒/件)</th>
         <th>產出率(件/時)</th>
@@ -3640,16 +3912,27 @@ function runWhatIfSuite() {
       </tr>
     </thead>
     <tbody>
+      <tr class="actual-ref-row">
+        <td>📌 現場實測基準（${res.outputCount} 件實際數據）</td>
+        <td>${fmt(res.totalObsSec, 1)}</td>
+        <td>${fmt(res.ct1, 2)}</td>
+        <td>${fmt(res.throughputHr, 1)}</td>
+        <td>實測對照</td>
+        <td>${fmt(res.avgBufferWip, 2)}</td>
+        <td>${fmt(res.avgLeadW, 1)}</td>
+        <td>實測基準（含現場交接／停頓）</td>
+      </tr>
       ${scenarios.map(sc => {
         const r = sc.result;
         const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
+        const baseGapStr = `模擬誤差 ${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%`;
         return `
           <tr>
             <td><strong>${sc.name}</strong></td>
             <td>${fmt(r.totalTime, 1)}</td>
             <td>${fmt(r.ct1, 2)}</td>
             <td><strong>${fmt(r.throughputHr, 1)}</strong></td>
-            <td>${sc.isBase ? "基準" : `<strong class="${diffPct >= 0 ? "c-green" : "c-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
+            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : `<strong class="${sc.hasFreeWip ? "c-amber" : (diffPct >= 0 ? "c-green" : "c-red")}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
             <td>${fmt(r.avgBufWip, 2)}</td>
             <td>${fmt(r.avgLead, 1)}</td>
             <td>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</td>
@@ -3823,7 +4106,39 @@ function initSelectorsFromSnapshot(preserveSelection = true, isSilentPoll = fals
     rSel.value = rounds[0];
   }
 
-  onRoundChanged(true, { targetGroups, targetDetail, targetRun, isSilentPoll });
+  const explicitEmpty = preserveSelection && (
+    (hasCurrentUI && app.selectedGroups.size === 0) ||
+    (!hasCurrentUI && saved && Array.isArray(saved.selectedGroups) && saved.selectedGroups.length === 0)
+  );
+  onRoundChanged(true, { targetGroups, targetDetail, targetRun, isSilentPoll, explicitEmpty });
+}
+
+function clearDashboardDisplay(title = "尚未選取任何產線資料", sub = "請在上方「跨產線比較」勾選至少一條產線，或點擊下方按鈕快速全選。") {
+  // Completely hide dashboard & destroy previous charts/animations so stale data never lingers!
+  document.getElementById("dashboard").classList.add("hidden");
+  const emptyBox = document.getElementById("emptySelectionBox");
+  if (emptyBox) {
+    emptyBox.classList.remove("hidden");
+    document.getElementById("emptyStateTitle").textContent = title;
+    document.getElementById("emptyStateSub").textContent = sub;
+    const btnAll = document.getElementById("btnEmptySelectAll");
+    if (btnAll) btnAll.classList.toggle("hidden", app.availableGroups.length === 0);
+  }
+  app.lastDetailResult = null;
+  app.lastCrossResults = [];
+  app.latestScenarios = null;
+  LIVE2D.res = null;
+  FLOW2D.sim = null;
+  stopLiveTicker();
+  setLiveReplayPlay(false);
+  setFlowPlay(false);
+  Object.keys(app.charts).forEach(destroyChart);
+  destroySplitCharts();
+
+  const dSel = document.getElementById("detailGroupSelect");
+  if (dSel) dSel.innerHTML = `<option value="">— 尚未選取產線 —</option>`;
+  document.getElementById("runSelectWrap").classList.add("hidden");
+  document.getElementById("runSelect").innerHTML = `<option value="__AUTO__">—</option>`;
 }
 
 function onRoundChanged(autoPickDefault = false, restore = null) {
@@ -3832,11 +4147,14 @@ function onRoundChanged(autoPickDefault = false, restore = null) {
   app.availableGroups = [...new Set(snap.pairs.filter(p => round === "ALL" || p.round === round).map(p => p.group))]
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
+  const hasExplicitEmpty = !!(restore && restore.explicitEmpty);
   const validRestored = restore && Array.isArray(restore.targetGroups)
     ? restore.targetGroups.filter(g => app.availableGroups.includes(g))
     : [];
 
-  if (validRestored.length > 0) {
+  if (hasExplicitEmpty) {
+    app.selectedGroups = new Set();
+  } else if (validRestored.length > 0) {
     app.selectedGroups = new Set(validRestored);
   } else if (autoPickDefault && app.availableGroups.includes("G01") && app.availableGroups.includes("G02")) {
     app.selectedGroups = new Set(["G01", "G02"]);
@@ -3875,12 +4193,30 @@ function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, 
   const wipMode = document.getElementById("wipModeSelect").value;
   const chosenGroups = app.availableGroups.filter(g => app.selectedGroups.has(g));
 
+  if (chosenGroups.length === 0) {
+    clearDashboardDisplay(
+      "尚未選取任何產線資料",
+      "請在上方「跨產線比較」勾選至少一條產線，或點擊下方按鈕快速全選。"
+    );
+    saveCurrentPrefs();
+    return;
+  }
+
   const results = [];
   chosenGroups.forEach(g => {
     const slice = CloudDataClient.exportJSON(snap, g, round);
     const r = analyzeGroupSlice(slice, g, round, "__AUTO__", wipMode);
     if (r) results.push(r);
   });
+
+  if (results.length === 0) {
+    clearDashboardDisplay(
+      "所選產線於本場次尚無有效資料",
+      "可能尚未開始刷卡，或本場次僅含無效異常資料（已自動過濾）。請切換其他場次或勾選其他產線。"
+    );
+    saveCurrentPrefs();
+    return;
+  }
 
   renderCrossGroupTable(results);
 
@@ -3894,6 +4230,7 @@ function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, 
   const activeGroup = dSel.value || (results[0] && results[0].group);
   const activeRes = results.find(r => r.group === activeGroup) || results[0];
   if (!activeRes) {
+    clearDashboardDisplay();
     saveCurrentPrefs();
     return;
   }
@@ -3903,7 +4240,7 @@ function refreshAnalysis(rebuildDetailSelector = false, preferredDetail = null, 
   const runs = activeRes.runsList;
   if (runs.length > 1) {
     document.getElementById("runSelectWrap").classList.remove("hidden");
-    runSel.innerHTML = runs.map((rk, i) => `<option value="${rk.id}">批次 ${i + 1}: ${rk.label}</option>`).join("")
+    runSel.innerHTML = runs.map((rk, i) => `<option value="${rk.id}">批次 ${i + 1}: ${rk.displayLabel || rk.label}</option>`).join("")
       + `<option value="__ALL__">合併全部批次</option>`;
     if (runs.some(rk => rk.id === wantRun) || wantRun === "__ALL__") runSel.value = wantRun;
     else runSel.value = activeRes.activeRunKey;
@@ -3932,63 +4269,73 @@ function computeSnapshotFingerprint(snap) {
   return `${evs.length}#${lastEv}#${inProg}#${tl.length}#${wipSig.length}`;
 }
 
-async function connectCloud(isSilentPoll = false) {
+const CACHE_KEY = "ie_digital_twin_last_snapshot_v1";
+
+function saveSnapshotCache(data, savedAt) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ data, savedAt }));
+  } catch {
+    // Ignore if dataset exceeds localStorage quota
+  }
+}
+
+function loadSnapshotCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.data || !Array.isArray(parsed.data.ta1_events)) return null;
+    return { snap: { data: parsed.data, ...CloudDataClient.catalog(parsed.data) }, savedAt: parsed.savedAt || "" };
+  } catch {
+    return null;
+  }
+}
+
+async function connectCloud(isManualRefresh = false) {
   if (app.isPolling) return;
   app.isPolling = true;
   const btn = document.getElementById("btnFetchSupabase");
-  if (!isSilentPoll) {
-    btn.disabled = true;
-    setConnStatus("busy", "雲端同步中…");
-  }
+  btn.disabled = true;
+  setConnStatus("busy", "雲端更新中…");
   try {
     const nextSnap = await CloudDataClient.load();
     const nextFp = computeSnapshotFingerprint(nextSnap);
     const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-    const changed = nextFp !== app.lastDataFingerprint;
+    const hadPrevious = !!app.snapshot;
     app.snapshot = nextSnap;
     app.lastDataFingerprint = nextFp;
+    saveSnapshotCache(nextSnap.data, nowStr);
 
-    const dotCls = app.autoSync ? "live-pulse" : "ok";
-    document.getElementById("connDot").className = "dot " + dotCls;
-    document.getElementById("connText").textContent = app.autoSync ? `即時同步 ${nowStr}` : `雲端已同步 ${nowStr}`;
-
-    if (!isSilentPoll || changed) {
-      initSelectorsFromSnapshot(true, isSilentPoll);
-    }
+    setConnStatus("ok", `已更新 ${nowStr}`);
+    initSelectorsFromSnapshot(true, hadPrevious && isManualRefresh);
+    if (isManualRefresh) showLiveToast(`✓ 資料已手動更新（${nowStr}）`);
   } catch (err) {
-    if (!isSilentPoll) {
-      setConnStatus("err", "雲端連線失敗");
-      const st = document.getElementById("statusMsg");
-      st.classList.remove("hidden");
-      st.textContent = `雲端資料庫連線失敗：${err.message}（請點右上角「⚙️ 資料管理」匯入本機檔案或重試）`;
+    if (app.snapshot) {
+      // Presentation safeguard: keep already-loaded data intact when manual refresh fails!
+      setConnStatus("busy", "連線不穩・保留原資料");
+      showLiveToast("⚠️ 網路連線不穩，已保留畫面上的既有資料");
+    } else {
+      // Initial load failed: try restoring last cached snapshot automatically
+      const cached = loadSnapshotCache();
+      if (cached) {
+        app.snapshot = cached.snap;
+        setConnStatus("busy", `離線快取 ${cached.savedAt || ""}`.trim());
+        initSelectorsFromSnapshot(true, false);
+        showLiveToast("📦 網路連線失敗，已自動載入上次快取資料");
+      } else {
+        setConnStatus("err", "雲端連線失敗");
+        const st = document.getElementById("statusMsg");
+        st.classList.remove("hidden");
+        st.textContent = `雲端資料庫連線失敗：${err.message}（請點右上角「⚙️ 資料管理」匯入本機檔案，或待網路恢復後按「🔄 手動更新資料」）`;
+      }
     }
   } finally {
     app.isPolling = false;
-    if (!isSilentPoll) btn.disabled = false;
+    btn.disabled = false;
   }
 }
 
-function setAutoSync(enabled) {
-  app.autoSync = !!enabled;
-  const btn = document.getElementById("btnAutoSync");
-  if (btn) {
-    btn.classList.toggle("live-on", app.autoSync);
-    btn.textContent = app.autoSync ? "🟢 自動同步 3s" : "⏸ 自動同步已停";
-  }
-  clearInterval(app.autoSyncTimer);
-  app.autoSyncTimer = null;
-  if (app.autoSync) {
-    app.autoSyncTimer = setInterval(() => {
-      if (document.hidden) return;
-      const ae = document.activeElement;
-      if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
-      connectCloud(true);
-    }, 3000);
-  }
-  if (LIVE2D.res && app.topoMode === "live2d") drawLiveShadowCanvas("live", 0);
-}
-
-document.getElementById("btnFetchSupabase").addEventListener("click", () => connectCloud(false));
+document.getElementById("btnFetchSupabase").addEventListener("click", () => connectCloud(true));
 document.getElementById("btnToggleAdv").addEventListener("click", () => {
   document.getElementById("advDrawer").classList.toggle("hidden");
 });
@@ -4041,6 +4388,28 @@ document.getElementById("btnClearGroups").addEventListener("click", () => {
   drawGroupChips();
   refreshAnalysis(true);
 });
+
+document.getElementById("btnEmptySelectAll").addEventListener("click", () => {
+  app.selectedGroups = new Set(app.availableGroups);
+  drawGroupChips();
+  refreshAnalysis(true);
+});
+
+document.getElementById("btnSimMatchActual").addEventListener("click", () => {
+  if (!app.lastDetailResult) return;
+  app.simBatchMode = "actual";
+  document.getElementById("simNumProducts").value = String(Math.max(2, app.lastDetailResult.outputCount || 10));
+  runWhatIfSuite();
+});
+document.getElementById("btnSimLongRun").addEventListener("click", () => {
+  app.simBatchMode = "longrun";
+  document.getElementById("simNumProducts").value = "50";
+  runWhatIfSuite();
+});
+document.getElementById("simNumProducts").addEventListener("change", () => {
+  app.simBatchMode = "custom";
+});
+
 
 document.getElementById("btnRunWhatIf").addEventListener("click", runWhatIfSuite);
 ["simNumProducts", "simReplications", "simInitBuf", "simBufCap", "simCustomStation", "simCustomMachines", "simCustomMult"].forEach(id => {
@@ -4108,11 +4477,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 
-// Auto-Sync Toggle (3s live Supabase polling)
-document.getElementById("btnAutoSync").addEventListener("click", () => {
-  setAutoSync(!app.autoSync);
-  showLiveToast(app.autoSync ? "🟢 已開啟每 3 秒即時同步" : "⏸ 已暫停自動輪詢");
-});
+
 
 // Tab 1 Topology Mode Switcher (Live 2D / Real-Data Replay / Static Cards)
 document.querySelectorAll("#topoModeToggle .seg-btn").forEach(btn => {
@@ -4151,10 +4516,7 @@ if (typeof ResizeObserver !== "undefined") {
   }).observe(document.getElementById("liveShadowBox"));
 }
 
-// Refresh immediately when returning to browser tab
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && app.autoSync && app.snapshot) connectCloud(true);
-});
+
 
 // Pause replay when leaving Tab 1, resume live canvas when returning
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -4170,7 +4532,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 applySavedViewPrefs();
-setAutoSync(true);
 connectCloud(false);
 </script>
 </body>
