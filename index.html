@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>椅子組裝數位分身：生產監控與情境分析平台</title>
+  <title>智慧產線數位雙生戰情系統 — Production Digital Twin</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -510,7 +510,7 @@
 
     .scenario-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -519,9 +519,13 @@
       border-radius: 10px;
       padding: 14px 15px;
       background: #fff;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
     }
+    .sc-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
     .sc-card.base { border-color: #94a3b8; background: #f8fafc; }
     .sc-card.best { border-color: var(--green); background: var(--green-bg); }
+    .sc-card.active-view { box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.35); border-color: var(--primary); }
     .sc-title { font-weight: 800; font-size: 0.93rem; color: var(--navy); margin-bottom: 4px; }
     .sc-desc { font-size: 0.79rem; color: var(--muted); margin-bottom: 8px; }
     .sc-metric { font-size: 0.83rem; display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
@@ -759,8 +763,8 @@
 <body>
   <header>
     <div>
-      <h1 class="brand-title">🏭 椅子組裝數位分身：生產監控與情境分析平台</h1>
-      <div class="brand-sub">Chair Assembly Digital Twin: Production Monitoring Dashboard &amp; What-if Analysis</div>
+      <h1 class="brand-title">🏭 智慧產線數位雙生戰情系統</h1>
+      <div class="brand-sub">Production Line Digital Twin &amp; Executive Decision Dashboard</div>
     </div>
     <div class="header-right">
       <div class="conn-pill">
@@ -1003,14 +1007,13 @@
       <section id="tab-whatif" class="tab-panel">
         <div class="card">
           <h2>
-            <span>🎬 2D 產線動態模擬視圖（即時對照各 What-if 情境）</span>
+            <span>🎬 2D 產線動態模擬視圖（與下方模擬同批量・同步代表場次）</span>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <select id="flowSimScenario" style="font-size:0.82rem;padding:5px 9px;">
-                <option value="0">基準現況 (Baseline)</option>
+                <option value="0">基準模擬 (Baseline)</option>
                 <option value="1">情境 1：瓶頸站平行雙設備</option>
-                <option value="2">情境 2：產線平衡（負荷轉移）</option>
-                <option value="3">情境 3：初期備料 ＋ 緩衝上限</option>
-                <option value="4">自訂壓力測試</option>
+                <option value="2">情境 2：瓶頸站製程改善</option>
+                <option value="3">情境 3：緩衝上限控管</option>
               </select>
               <button class="btn btn-primary btn-sm" id="flowPlayBtn" type="button">⏸ 暫停</button>
               <button class="btn btn-outline btn-sm" id="flowResetBtn" type="button">⟲ 重播</button>
@@ -1020,6 +1023,7 @@
                 <option value="5" selected>×5</option>
                 <option value="10">×10</option>
                 <option value="20">×20</option>
+                <option value="50">×50</option>
               </select>
             </div>
           </h2>
@@ -1036,9 +1040,9 @@
               <span><i style="background:#2563eb;"></i>加工中（圓環進度）</span>
               <span><i style="background:#d97706;"></i>等料待命中</span>
               <span><i style="background:#7c3aed;"></i>下游滿載阻塞</span>
-              <span><i style="background:#dc2626;"></i>瓶頸工站</span>
+              <span><i style="background:#dc2626;"></i>該情境瓶頸站（動態偵測）</span>
             </div>
-            <span id="flowScenarioHint">可透過上方選單切換不同 What-if 方案，直接觀察雙設備平行與緩衝堆積變化</span>
+            <span id="flowScenarioHint">點擊下方任一情境卡片或上方選單，即可同步切換 2D 動畫與甘特圖</span>
           </div>
         </div>
 
@@ -1064,24 +1068,16 @@
               <input type="number" id="simReplications" value="30" min="1" max="200" step="5" />
             </div>
             <div class="sim-field">
-              <label for="simInitBuf">情境 3 初期預置（件/站，0=不預置）</label>
-              <input type="number" id="simInitBuf" value="0" min="0" max="20" step="1" />
+              <label for="simTargetMode">情境 1／2 改善目標站</label>
+              <select id="simTargetMode"></select>
             </div>
             <div class="sim-field">
-              <label for="simBufCap">情境 3 緩衝容量上限（0=不限）</label>
+              <label for="simSpeedupPct">情境 2 製程工時縮短（%）</label>
+              <input type="number" id="simSpeedupPct" value="20" min="5" max="50" step="5" />
+            </div>
+            <div class="sim-field">
+              <label for="simBufCap">情境 3 緩衝上限（件，0=不限）</label>
               <input type="number" id="simBufCap" value="2" min="0" max="50" step="1" />
-            </div>
-            <div class="sim-field">
-              <label for="simCustomStation">壓力測試目標工站</label>
-              <select id="simCustomStation"></select>
-            </div>
-            <div class="sim-field">
-              <label for="simCustomMachines">目標站平行設備數（台）</label>
-              <input type="number" id="simCustomMachines" value="1" min="1" max="4" step="1" />
-            </div>
-            <div class="sim-field">
-              <label for="simCustomMult">目標站工時倍率（1.3=慢30%）</label>
-              <input type="number" id="simCustomMult" value="1.3" min="0.4" max="2.5" step="0.05" />
             </div>
           </div>
 
@@ -1091,8 +1087,8 @@
             <table id="whatIfCompareTable"></table>
           </div>
           <details class="info-box">
-            <summary>ⓘ 模擬基準與實測差異說明</summary>
-            <p id="whatIfFootNote">離散事件模擬僅抽取各站純加工時間，未計入現場人員交接、走動拿取與突發中斷，故模擬節拍通常快於現場實測；情境 3 若設定初期預置半成品，屬於額外投入庫存，不與零預置方案直接競爭「最佳方案」標記。</p>
+            <summary>ⓘ 模擬方法與實測差異說明（CRN 同亂數對照）</summary>
+            <p id="whatIfFootNote">本模擬採用同亂數序列（Common Random Numbers）確保各方案在完全相同的工時抽樣條件下公平比較，並自動挑選最接近蒙地卡羅平均值的代表場次於上方 2D 視圖同步播放。</p>
           </details>
         </div>
 
@@ -1102,7 +1098,7 @@
             <div class="chart-box"><canvas id="whatIfBarChart"></canvas></div>
           </div>
           <div class="card">
-            <h2><span>離散事件模擬甘特圖（基準模型前 8 件流向）</span></h2>
+            <h2><span id="simGanttTitle">離散事件模擬甘特圖（前 8 件流向）</span></h2>
             <div class="chart-box"><canvas id="simGanttChart"></canvas></div>
           </div>
         </div>
@@ -1269,7 +1265,8 @@ const app = {
   isPolling: false,
   lastDataFingerprint: "",
   prevLiveStateBySt: {},
-  simBatchMode: "actual" // "actual" | "longrun" | "custom"
+  simBatchMode: "actual", // "actual" | "longrun" | "custom"
+  lastWhatIfGroupKey: ""
 };
 
 function readInt(id, fallback, minVal = 0, maxVal = Infinity) {
@@ -1876,17 +1873,33 @@ function analyzeGroupSlice(slice, group, round, selectedRunKey = "__AUTO__", wip
   };
 }
 
-// === 5. True DAG Discrete-Event Simulation Engine (Empirical Distribution + Kitting Merge + Blocking) ===
-function sampleEmpirical(samples, mult = 1.0) {
-  if (!samples || samples.length === 0) return 10 * mult;
-  return Math.max(0.5, samples[Math.floor(Math.random() * samples.length)] * mult);
+// === 5. True DAG Discrete-Event Simulation Engine (Seeded CRN + Empirical Distribution + Kitting Merge + Blocking) ===
+function makeSeededRng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, bufferCap = 0, record = false) {
+function sampleEmpirical(samples, mult = 1.0, rngFn = Math.random) {
+  if (!samples || samples.length === 0) return 10 * mult;
+  const idx = Math.min(samples.length - 1, Math.floor(rngFn() * samples.length));
+  return Math.max(0.5, samples[idx] * mult);
+}
+
+function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, bufferCap = 0, record = false, seed = 1001) {
   const cap = bufferCap > 0 ? bufferCap : Infinity;
   const stMap = {};
   const stIds = stationConfigs.map(s => s.id);
-  stationConfigs.forEach(st => { stMap[st.id] = st; });
+  const stRngs = {};
+  stationConfigs.forEach((st, idx) => {
+    stMap[st.id] = st;
+    // Independent seeded RNG per station (Common Random Numbers across scenarios!)
+    stRngs[st.id] = makeSeededRng(seed * 131 + idx * 997 + 17);
+  });
 
   const inEdges = {};
   const outEdges = {};
@@ -1965,7 +1978,7 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
         if (startedCount[u] >= numProducts) break;
         startedCount[u]++;
         const pid = `P${String(startedCount[u]).padStart(2, "0")}`;
-        const dur = sampleEmpirical(st.samples, st.mult);
+        const dur = sampleEmpirical(st.samples, st.mult, stRngs[u]);
         const item = { id: pid, enterSysAt: now, gantt: [{ station: u, start: now, end: now + dur }] };
         machineBusyTime[u] += dur;
         machineFreeAt[u][m] = Infinity;
@@ -1975,7 +1988,7 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
         if (!canKit) break;
         const consumed = ins.map(edge => bufQueues[edge.key].shift());
         startedCount[u]++;
-        const dur = sampleEmpirical(st.samples, st.mult);
+        const dur = sampleEmpirical(st.samples, st.mult, stRngs[u]);
         const enterSysAt = Math.min(...consumed.map(it => it.enterSysAt));
         const mergedGantt = [];
         consumed.forEach(it => it.gantt.forEach(g => mergedGantt.push(g)));
@@ -2020,7 +2033,7 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
   captureSnap(0);
 
   let guard = 0;
-  while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 300000) {
+  while (evQueue.length > 0 && finishedItems.length < numProducts && guard++ < 400000) {
     evQueue.sort((a, b) => a.t - b.t);
     const ev = evQueue.shift();
     const now = ev.t;
@@ -2074,16 +2087,27 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
   };
 }
 
-function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf, bufCap) {
-  const acc = { totalTime: 0, ct1: 0, throughputHr: 0, avgBufWip: 0, avgLead: 0, procPct: 0, blockPct: 0, starvPct: 0 };
-  let firstRunGantt = [];
+function runMonteCarloScenario(stationConfigs, edges, numProducts, reps, initBuf, bufCap, baseSeed = 1000) {
+  const acc = { totalTime: 0, ct1: 0, avgBufWip: 0, avgLead: 0, procPct: 0, blockPct: 0, starvPct: 0 };
+  const ctList = [];
   for (let r = 0; r < reps; r++) {
-    const res = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap);
-    if (r === 0) firstRunGantt = res.sampleItems;
-    Object.keys(acc).forEach(k => acc[k] += res[k]);
+    const run = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap, false, baseSeed + r);
+    ctList.push(run.ct1);
+    Object.keys(acc).forEach(k => { acc[k] += run[k]; });
   }
-  Object.keys(acc).forEach(k => acc[k] /= reps);
-  return { ...acc, firstRunGantt };
+  Object.keys(acc).forEach(k => { acc[k] /= reps; });
+  // Ensure 3600 / CT1 === throughputHr exactly on the summary table!
+  const throughputHr = acc.ct1 > 0 ? 3600 / acc.ct1 : 0;
+
+  // Pick the replication whose CT1 is closest to the Monte Carlo mean so the 2D animation matches the table!
+  let repIdx = 0;
+  let bestDiff = Infinity;
+  for (let r = 0; r < ctList.length; r++) {
+    const diff = Math.abs(ctList[r] - acc.ct1);
+    if (diff < bestDiff) { bestDiff = diff; repIdx = r; }
+  }
+  const repTrace = runSingleDES(stationConfigs, edges, numProducts, initBuf, bufCap, true, baseSeed + repIdx);
+  return { ...acc, throughputHr, firstRunGantt: repTrace.sampleItems, repTrace, numProducts, reps };
 }
 
 // === 6. Rendering ===
@@ -3333,10 +3357,11 @@ function renderWipCharts(res) {
 }
 
 
-// === 6B. Original 2D Blueprint Flow Twin Animator (Radial Bays + Numbered Job Capsules + Kanban Trays) ===
+// === 6B. Original 2D Blueprint Flow Twin Animator (Synced Representative Trace + Dynamic Bottleneck + Clean Z-Order) ===
 const FLOW2D = {
   sim: null, res: null, pos: {}, cols: [], svcByBay: {},
-  playing: false, animId: null, t0: 0, ft: 0, scenarioMeta: null
+  playing: false, animId: null, t0: 0, ft: 0, scenarioMeta: null,
+  scenarioBnIds: new Set()
 };
 
 const PILL_PALETTE = ["#2563eb", "#0d9488", "#d97706", "#7c3aed", "#0284c7", "#e11d48", "#16a34a", "#4f46e5"];
@@ -3358,15 +3383,71 @@ function bSearchLE(arr, t, key = "t") {
   return ans;
 }
 
+function renderScenarioGanttChart(res, sc) {
+  if (!res || !sc || !sc.result) return;
+  const titleEl = document.getElementById("simGanttTitle");
+  if (titleEl) titleEl.textContent = `離散事件模擬甘特圖（${sc.name}｜前 8 件流向）`;
+
+  const ganttItems = sc.result.firstRunGantt || [];
+  const stLabels = res.stations.map(s => s.station_id);
+  const colors = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#dc2626", "#475569"];
+  const ganttDatasets = ganttItems.map((it, idx) => ({
+    label: it.id,
+    data: stLabels.map(stId => {
+      const seg = it.gantt.find(g => g.station === stId);
+      return seg ? [Number(seg.start.toFixed(2)), Number(seg.end.toFixed(2))] : null;
+    }),
+    backgroundColor: colors[idx % colors.length],
+    borderRadius: 4,
+    barPercentage: 0.72
+  }));
+
+  destroyChart("simGanttChart");
+  app.charts.simGanttChart = new Chart(document.getElementById("simGanttChart"), {
+    type: "bar",
+    data: { labels: stLabels, datasets: ganttDatasets },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: { beginAtZero: true, title: { display: true, text: "模擬時間（秒）" } }, y: { stacked: true } },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = ctx.raw;
+              return v ? `${ctx.dataset.label}: ${v[0]}s → ${v[1]}s（耗時 ${fmt(v[1] - v[0], 1)}s）` : "";
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
 function buildFlowSimAnimation(res) {
   if (!res || !app.latestScenarios || !app.latestScenarios.length) return;
   const scIdx = Number(document.getElementById("flowSimScenario")?.value || 0);
   const sc = app.latestScenarios[scIdx] || app.latestScenarios[0];
   FLOW2D.res = res;
   FLOW2D.scenarioMeta = sc;
+  // Use the EXACT representative trace from the Monte Carlo run (same numProducts, synced numbers!)
+  FLOW2D.sim = sc.result.repTrace;
 
-  const animBatch = Math.min(24, Math.max(10, parseInt(document.getElementById("simNumProducts")?.value) || 20));
-  FLOW2D.sim = runSingleDES(sc.simCfg.stations, res.edges, animBatch, sc.simCfg.initBuf, sc.simCfg.bufCap, true);
+  // Highlight active scenario card below
+  document.querySelectorAll("#scenarioCards .sc-card").forEach((el, idx) => {
+    el.classList.toggle("active-view", idx === scIdx);
+  });
+
+  // Compute dynamic effective bottleneck(s) FOR THIS SPECIFIC SCENARIO (shows bottleneck shift!)
+  const effList = (FLOW2D.sim.stationConfigs || []).map(cfg => {
+    const avg = cfg.samples && cfg.samples.length ? cfg.samples.reduce((a, b) => a + b, 0) / cfg.samples.length : 0;
+    return { id: cfg.id, effCt: (avg * cfg.mult) / Math.max(1, cfg.machines) };
+  }).sort((a, b) => b.effCt - a.effCt);
+  const maxEff = effList[0]?.effCt || 0;
+  FLOW2D.scenarioBnIds = new Set(
+    effList.filter(x => maxEff > 0 && (maxEff - x.effCt) / maxEff < 0.05).map(x => x.id)
+  );
 
   // Compute DAG columns
   const ids = res.stations.map(s => s.station_id);
@@ -3408,15 +3489,18 @@ function buildFlowSimAnimation(res) {
     (FLOW2D.svcByBay[key] ??= []).push(seg);
   });
 
+  const bnNames = [...FLOW2D.scenarioBnIds].join(" / ");
   const hintEl = document.getElementById("flowScenarioHint");
   if (hintEl) {
-    hintEl.textContent = `${sc.name}｜模擬 ${animBatch} 件｜穩態節拍 ${fmt(FLOW2D.sim.ct1, 1)}s/件（預估 ${fmt(FLOW2D.sim.throughputHr, 1)} 件/時）`;
+    hintEl.innerHTML = `<strong>${sc.name}</strong>｜模擬 <strong>${sc.result.numProducts} 件</strong>（${sc.result.reps} 次平均：<strong>${fmt(sc.result.ct1, 1)}s/件｜${fmt(sc.result.throughputHr, 1)} 件/時</strong>）｜本情境瓶頸：<strong>${bnNames}</strong>`;
   }
+
+  // Sync Gantt chart with currently viewed scenario
+  renderScenarioGanttChart(res, sc);
 
   const sl = document.getElementById("flowSlider");
   if (sl) sl.value = "0";
   drawFlowSimAt(0);
-  // Auto-play only when Tab 4 is currently visible
   const tab4Active = document.getElementById("tab-whatif")?.classList.contains("active");
   setFlowPlay(!!tab4Active);
 }
@@ -3436,6 +3520,7 @@ function drawFlowSimAt(t) {
   const sn = sim.rec[Math.max(0, bSearchLE(sim.rec, t))];
   const stCfgMap = {};
   sim.stationConfigs.forEach(s => { stCfgMap[s.id] = s; });
+  const doneAll = t >= sim.totalTime - 0.01;
 
   // 1. Bright Architectural Blueprint Background
   g.fillStyle = "#f8fafc";
@@ -3475,16 +3560,13 @@ function drawFlowSimAt(t) {
   };
 
   const drawGuideRail = (x1, y1, x2, y2, stateCol, pulseOn) => {
-    // Soft outer track
     g.lineCap = "round";
     g.strokeStyle = "#e2e8f0";
     g.lineWidth = 8;
     g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
-    // Inner directional rail
     g.strokeStyle = stateCol;
     g.lineWidth = 2.4;
     g.beginPath(); g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); g.stroke();
-    // Animated flowing pulse dot along active rail
     if (pulseOn) {
       const phase = ((t * 0.45) % 1);
       const [px, py] = bezPt(x1, y1, x2, y2, phase);
@@ -3506,7 +3588,7 @@ function drawFlowSimAt(t) {
   g.restore();
 
   srcs.forEach(id => {
-    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), "#60a5fa", t < sim.totalTime);
+    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), "#60a5fa", !doneAll);
   });
 
   // 3. Inter-Station Guide Rails & Kanban Buffer Trays
@@ -3520,12 +3602,11 @@ function drawFlowSimAt(t) {
     const isBusyRail = qLen > 0 || (FLOW2D.svcByBay[`${e.to}__0`] || []).some(s => t >= s.t0 && t < s.t1);
     const railCol = isFull ? "#7c3aed" : (qLen >= 2 ? "#d97706" : "#64748b");
 
-    drawGuideRail(x1, y1, x2, y2, railCol, isBusyRail && t < sim.totalTime);
+    drawGuideRail(x1, y1, x2, y2, railCol, isBusyRail && !doneAll);
 
     const inCnt = res.edges.filter(x => x.to === e.to).length;
     const [mx, my] = bezPt(x1, y1, x2, y2, inCnt > 1 ? 0.36 : 0.5);
 
-    // Kanban Buffer Tray Card
     const tw = 48, th = 30;
     g.fillStyle = isFull ? "#faf5ff" : (qLen > 0 ? "#fffbeb" : "#ffffff");
     g.strokeStyle = isFull ? "#7c3aed" : (qLen > 0 ? "#f59e0b" : "#cbd5e1");
@@ -3543,44 +3624,28 @@ function drawFlowSimAt(t) {
       g.fillText("空槽", mx, my);
     }
 
-    // Queue count badge below tray
     const capTxt = bufCap > 0 ? `${qLen}/${bufCap}` : `${qLen} 件`;
     g.fillStyle = isFull ? "#6d28d9" : (qLen > 0 ? "#b45309" : "#64748b");
     g.font = "800 9.5px system-ui,sans-serif";
     g.fillText(capTxt, mx, my + th / 2 + 9);
   });
 
-  // 4. Gliding Product Capsules along Rails
-  const transitDur = Math.max(1.2, Math.min(4.5, (res.bottleneck.avgProc || 15) * 0.16));
-  const MV = sim.mv || [];
-  for (let i = Math.max(0, bSearchLE(MV, t - transitDur)); i < MV.length && MV[i].t <= t; i++) {
-    const m = MV[i], u = (t - m.t) / transitDur;
-    if (u < 0 || u > 1) continue;
-    if (m.key) {
-      const [frm, to] = m.key.split("_");
-      if (!FLOW2D.pos[frm] || !FLOW2D.pos[to]) continue;
-      const inCnt = res.edges.filter(x => x.to === to).length;
-      const targetU = (inCnt > 1 ? 0.36 : 0.5) * u;
-      const [px, py] = bezPt(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), targetU);
-      drawPill(px, py - 10, m.pid, 0.85);
-    } else if (m.out && FLOW2D.pos[m.u]) {
-      const x1 = X(m.u) + bw / 2, y1 = Y(m.u), ox = W - Rpad / 2;
-      drawPill(x1 + (ox - 34 - x1) * u, y1 + (H / 2 - y1) * u, m.pid, 0.9);
-    }
-  }
+  // 4. Right Finished Goods Dock Rails (drawn before station cards)
+  const ox = W - Rpad / 2;
+  res.terminalIds.forEach(tid => {
+    if (!FLOW2D.pos[tid]) return;
+    drawGuideRail(X(tid) + bw / 2, Y(tid), ox - 36, H / 2, "#16a34a", sn.out > 0 && !doneAll);
+  });
 
-  // 5. Station Modules with Circular Progress Rings (Multi-Bay support for Parallel Equipment!)
-  const bnId = res.bottleneck.station_id;
-  const doneAll = t >= sim.totalTime - 0.01;
+  // 5. Station Modules with Circular Progress Rings (Dynamic Bottleneck per Scenario!)
   res.stations.forEach(s => {
     const id = s.station_id;
-    const cfgSt = stCfgMap[id] || { machines: 1 };
+    const cfgSt = stCfgMap[id] || { machines: 1, mult: 1 };
     const nBays = cfgSt.machines || 1;
     const cx = X(id), cy = Y(id), x = cx - bw / 2, y = cy - bh / 2;
     const blks = sn.blk[id] || [];
     const stDone = sn.done[id] || 0;
 
-    // Inspect each bay's active segment
     const bayStates = [];
     let anyBusy = false;
     for (let m = 0; m < nBays; m++) {
@@ -3592,9 +3657,9 @@ function drawFlowSimAt(t) {
       bayStates.push({ cur, blkItem });
     }
     const anyBlk = blks.length > 0;
-    const isBn = id === bnId;
+    const isBn = FLOW2D.scenarioBnIds.has(id);
+    const isSpedUp = cfgSt.mult < 0.99;
 
-    // Card Border & Soft Shadow
     const borderCol = anyBlk ? "#7c3aed" : (isBn ? "#dc2626" : (anyBusy ? "#2563eb" : (doneAll ? "#94a3b8" : "#d97706")));
     g.save();
     g.shadowColor = "rgba(15, 23, 42, 0.09)";
@@ -3606,26 +3671,25 @@ function drawFlowSimAt(t) {
     g.beginPath(); g.roundRect(x, y, bw, bh, 12); g.fill(); g.stroke();
     g.restore();
 
-    // Header bar inside card
-    g.fillStyle = anyBlk ? "#f3e8ff" : (isBn ? "#fef2f2" : (anyBusy ? "#eff6ff" : "#fffbeb"));
+    g.fillStyle = anyBlk ? "#f3e8ff" : (isBn ? "#fef2f2" : (anyBusy ? "#eff6ff" : (doneAll ? "#f8fafc" : "#fffbeb")));
     g.beginPath(); g.roundRect(x + 1, y + 1, bw - 2, 22, [11, 11, 0, 0]); g.fill();
 
     g.fillStyle = "#0f172a"; g.font = "800 11px system-ui,sans-serif";
     g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(id, x + 9, y + 12);
 
-    const badgeTxt = anyBlk ? "阻塞" : (nBays > 1 ? `${nBays}機平行` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : (doneAll ? "完工" : "待料"))));
-    const badgeCol = anyBlk ? "#6d28d9" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#b45309"));
+    const badgeTxt = anyBlk
+      ? "阻塞"
+      : (nBays > 1 ? `${nBays}機平行` : (isSpedUp ? `加速-${Math.round((1 - cfgSt.mult) * 100)}%` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : (doneAll ? "完工" : "待料")))));
+    const badgeCol = anyBlk ? "#6d28d9" : (nBays > 1 || isSpedUp ? "#0d9488" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#64748b")));
     g.fillStyle = badgeCol; g.font = "800 9.5px system-ui,sans-serif";
     g.textAlign = "right";
     g.fillText(badgeTxt, x + bw - 9, y + 12);
 
-    // Circular Radial Gauge Bays
     const bayAreaY = y + 24 + (bh - 38) / 2;
     const radius = Math.min(20, (bh - 42) / 2, (bw / nBays) * 0.36);
     bayStates.forEach((bs, m) => {
       const bx = x + (bw / nBays) * (m + 0.5);
-      // Track ring
       g.strokeStyle = "#e2e8f0";
       g.lineWidth = 4.5;
       g.beginPath(); g.arc(bx, bayAreaY, radius, 0, Math.PI * 2); g.stroke();
@@ -3651,18 +3715,12 @@ function drawFlowSimAt(t) {
       }
     });
 
-    // Footer counter inside station card
     g.fillStyle = "#64748b"; g.font = "700 9.5px system-ui,sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(`累計完工：${stDone} 件`, cx, y + bh - 8);
   });
 
-  // 6. Right Finished Goods Dock
-  const ox = W - Rpad / 2;
-  res.terminalIds.forEach(tid => {
-    if (!FLOW2D.pos[tid]) return;
-    drawGuideRail(X(tid) + bw / 2, Y(tid), ox - 36, H / 2, "#16a34a", sn.out > 0 && !doneAll);
-  });
+  // 6. Finished Goods Box
   g.fillStyle = "#f0fdf4"; g.strokeStyle = "#16a34a"; g.lineWidth = 2;
   g.beginPath(); g.roundRect(ox - 36, H / 2 - 34, 72, 68, 12); g.fill(); g.stroke();
   g.fillStyle = "#15803d"; g.font = "900 24px system-ui,sans-serif";
@@ -3671,12 +3729,33 @@ function drawFlowSimAt(t) {
   g.fillStyle = "#166534"; g.font = "700 10.5px system-ui,sans-serif";
   g.fillText("成品入庫", ox, H / 2 + 16);
 
+  // 7. Gliding Product Capsules (drawn ON TOP, hidden at completion frame so no half-clipped pill sticks out of ST07!)
+  if (!doneAll) {
+    const transitDur = Math.max(1.2, Math.min(4.5, (res.bottleneck.avgProc || 15) * 0.16));
+    const MV = sim.mv || [];
+    for (let i = Math.max(0, bSearchLE(MV, t - transitDur)); i < MV.length && MV[i].t <= t; i++) {
+      const m = MV[i], u = (t - m.t) / transitDur;
+      if (u <= 0.04 || u >= 0.96) continue;
+      if (m.key) {
+        const [frm, to] = m.key.split("_");
+        if (!FLOW2D.pos[frm] || !FLOW2D.pos[to]) continue;
+        const inCnt = res.edges.filter(x => x.to === to).length;
+        const targetU = (inCnt > 1 ? 0.36 : 0.5) * u;
+        const [px, py] = bezPt(X(frm) + bw / 2, Y(frm), X(to) - bw / 2, Y(to), targetU);
+        drawPill(px, py - 10, m.pid, 0.85);
+      } else if (m.out && FLOW2D.pos[m.u]) {
+        const x1 = X(m.u) + bw / 2 + 6, y1 = Y(m.u), x2 = ox - 40;
+        drawPill(x1 + (x2 - x1) * u, y1 + (H / 2 - y1) * u, m.pid, 0.88);
+      }
+    }
+  }
+
   // Update playbar text
   const curBufSum = Object.values(sn.q).reduce((sum, arr) => sum + arr.length, 0);
   const clk = document.getElementById("flowClockTxt");
   if (clk) clk.textContent = `⏱ ${fmtClockMMSS(t)} / ${fmtClockMMSS(sim.totalTime)}`;
   const stt = document.getElementById("flowStatTxt");
-  if (stt) stt.textContent = `已完工 ${sn.out} 件｜即時緩衝 ${curBufSum} 件`;
+  if (stt) stt.textContent = `已完工 ${sn.out} / ${sim.doneCount} 件｜即時緩衝 ${curBufSum} 件`;
 }
 
 function setFlowPlay(on) {
@@ -3746,13 +3825,29 @@ function renderEmpiricalAndWhatIf(res) {
     </tbody>
   `;
 
-  const cSel = document.getElementById("simCustomStation");
-  const oldVal = cSel.value;
-  cSel.innerHTML = res.stations.map(s => `<option value="${s.station_id}">${s.station_id}（均 ${fmt(s.avgProc, 1)}s）</option>`).join("");
-  if (res.stations.some(s => s.station_id === oldVal)) cSel.value = oldVal;
-  else cSel.value = res.bottleneck.station_id;
+  // Populate clean Target Mode selector (auto-selects dual bottlenecks when gap < 5%!)
+  const tSel = document.getElementById("simTargetMode");
+  const prevTarget = tSel.value;
+  const opts = [
+    `<option value="__BN1__">第一瓶頸：${res.bottleneck.station_id}（均 ${fmt(res.bottleneck.avgProc, 1)}s）</option>`
+  ];
+  if (res.secondBottleneck) {
+    opts.push(`<option value="__BN12__">雙瓶頸同步：${res.bottleneck.station_id} ＋ ${res.secondBottleneck.station_id}${res.isCloseBottleneck ? "（推薦）" : ""}</option>`);
+  }
+  res.stations.forEach(s => {
+    opts.push(`<option value="${s.station_id}">指定單站：${s.station_id}（均 ${fmt(s.avgProc, 1)}s）</option>`);
+  });
+  tSel.innerHTML = opts.join("");
 
-  // Sync batch size to actual outputCount when in validation mode so WIP matches real scale!
+  const groupChanged = app.lastWhatIfGroupKey !== `${res.group}|${res.round}`;
+  app.lastWhatIfGroupKey = `${res.group}|${res.round}`;
+  if (!groupChanged && [...tSel.options].some(o => o.value === prevTarget)) {
+    tSel.value = prevTarget;
+  } else {
+    tSel.value = (res.isCloseBottleneck && res.secondBottleneck) ? "__BN12__" : "__BN1__";
+  }
+
+  // Sync batch size to actual outputCount when in validation mode
   if (app.simBatchMode === "actual") {
     const matchN = Math.max(2, res.outputCount || 10);
     document.getElementById("simNumProducts").value = String(matchN);
@@ -3769,11 +3864,19 @@ function runWhatIfSuite() {
 
   const numProducts = readInt("simNumProducts", Math.max(2, res.outputCount || 10), 2, 500);
   const reps = readInt("simReplications", 30, 1, 200);
-  const initBuf = readInt("simInitBuf", 0, 0, 20);
+  const targetMode = document.getElementById("simTargetMode")?.value || "__BN1__";
+  const speedupPct = readInt("simSpeedupPct", 20, 5, 50);
   const bufCap = readInt("simBufCap", 2, 0, 50);
-  const customSt = document.getElementById("simCustomStation").value;
-  const customMach = readInt("simCustomMachines", 1, 1, 4);
-  const customMult = readFloat("simCustomMult", 1.3, 0.3, 2.5);
+  const speedMult = Number((1 - speedupPct / 100).toFixed(2));
+
+  // Resolve target station list cleanly
+  let targetIds = [res.bottleneck.station_id];
+  if (targetMode === "__BN12__" && res.secondBottleneck) {
+    targetIds = [res.bottleneck.station_id, res.secondBottleneck.station_id];
+  } else if (targetMode !== "__BN1__" && res.stations.some(s => s.station_id === targetMode)) {
+    targetIds = [targetMode];
+  }
+  const targetLabel = targetIds.join(" + ");
 
   const isActualScale = res.outputCount > 0 && numProducts === res.outputCount;
   const scopeTag = document.getElementById("simScopeTag");
@@ -3785,76 +3888,54 @@ function runWhatIfSuite() {
   if (warnEl) {
     if (res.minSampleCount > 0 && res.minSampleCount < 10) {
       warnEl.classList.remove("hidden");
-      warnEl.textContent = `ℹ️ 樣本規模提示：目前實測各站最少僅 n=${res.minSampleCount} 筆，蒙地卡羅重抽之增減百分比僅供改善方向趨勢參考。`;
+      warnEl.textContent = `ℹ️ 樣本規模提示：本場實測各站最少僅 n=${res.minSampleCount} 筆，已啟用同亂數（CRN）公平比較；模擬增減幅度主要作為改善方向優先序參考。`;
     } else {
       warnEl.classList.add("hidden");
     }
   }
 
-  const bnId = res.bottleneck.station_id;
-  const fastId = res.fastest.station_id;
-  const overallAvg = res.stations.reduce((s, x) => s + x.avgProc, 0) / res.stations.length;
-  const bnShiftRatio = res.bottleneck.avgProc > overallAvg
-    ? Math.max(0.6, 1 - 0.5 * ((res.bottleneck.avgProc - overallAvg) / res.bottleneck.avgProc))
-    : 0.85;
-  const fastAddRatio = res.fastest.avgProc > 0 && res.bottleneck.avgProc > overallAvg
-    ? 1 + 0.5 * ((res.bottleneck.avgProc - overallAvg) / res.fastest.avgProc)
-    : 1.05;
-
   const makeBase = () => res.stations.map(s => ({ id: s.station_id, samples: s.samples, machines: 1, mult: 1.0 }));
-  const effectiveInitPerEdge = bufCap > 0 ? Math.min(initBuf, bufCap) : initBuf;
-  const totalSeededWip = effectiveInitPerEdge * res.edges.length;
-
   const cfgBase = makeBase();
-  const cfgS1 = makeBase().map(s => s.id === bnId ? { ...s, machines: 2 } : s);
-  const cfgS2 = makeBase().map(s => s.id === bnId ? { ...s, mult: bnShiftRatio } : (s.id === fastId ? { ...s, mult: fastAddRatio } : s));
+  const cfgS1 = makeBase().map(s => targetIds.includes(s.id) ? { ...s, machines: 2 } : s);
+  const cfgS2 = makeBase().map(s => targetIds.includes(s.id) ? { ...s, mult: speedMult } : s);
   const cfgS3 = makeBase();
-  const cfgS4 = makeBase().map(s => s.id === customSt ? { ...s, machines: customMach, mult: customMult } : s);
 
+  const BASE_SEED = 1000;
   const scenarios = [
     {
       name: "基準模擬 (Baseline)",
+      shortName: "基準模擬",
       desc: `依 ${res.group} 真實拓樸（${res.topologyLabel}）與實測經驗分布模擬`,
       isBase: true,
-      hasFreeWip: false,
       simCfg: { stations: cfgBase, initBuf: 0, bufCap: 0 },
-      result: runMonteCarloScenario(cfgBase, res.edges, numProducts, reps, 0, 0)
+      result: runMonteCarloScenario(cfgBase, res.edges, numProducts, reps, 0, 0, BASE_SEED)
     },
     {
-      name: `情境 1：瓶頸站 ${bnId} 平行雙設備`,
-      desc: `資源配置擴充：${bnId} 增設平行設備以突破產能瓶頸`,
-      hasFreeWip: false,
+      name: `情境 1：${targetLabel} 平行雙設備`,
+      shortName: "情境 1 (雙設備)",
+      desc: `硬體／人力擴充：於 ${targetLabel} 增設 2 台平行作業，突破產能瓶頸`,
       simCfg: { stations: cfgS1, initBuf: 0, bufCap: 0 },
-      result: runMonteCarloScenario(cfgS1, res.edges, numProducts, reps, 0, 0)
+      result: runMonteCarloScenario(cfgS1, res.edges, numProducts, reps, 0, 0, BASE_SEED)
     },
     {
-      name: `情境 2：產線平衡（${bnId} ➔ ${fastId}）`,
-      desc: `Line Balancing：將 ${bnId} 超額負荷轉移 50% 至低負荷站 ${fastId}`,
-      hasFreeWip: false,
+      name: `情境 2：${targetLabel} 製程加速 ${speedupPct}%`,
+      shortName: `情境 2 (加速${speedupPct}%)`,
+      desc: `免買設備（SOP 簡化／治具輔助）：將 ${targetLabel} 單件工時縮短 ${speedupPct}%`,
       simCfg: { stations: cfgS2, initBuf: 0, bufCap: 0 },
-      result: runMonteCarloScenario(cfgS2, res.edges, numProducts, reps, 0, 0)
+      result: runMonteCarloScenario(cfgS2, res.edges, numProducts, reps, 0, 0, BASE_SEED)
     },
     {
-      name: totalSeededWip > 0
-        ? `情境 3：緩衝上限 ${bufCap || "不限"} ＋ 初期預置 ${effectiveInitPerEdge} 件/站`
-        : `情境 3：緩衝上限控管（上限 ${bufCap || "不限"} 件）`,
-      desc: totalSeededWip > 0
-        ? `⚠️ 含期初投入 ${totalSeededWip} 件半成品庫存（非零成本），僅供緩衝庫存效益對照`
-        : `不額外預置庫存，單純評估緩衝區容量上限對 WIP 與阻塞之影響`,
-      hasFreeWip: totalSeededWip > 0,
-      simCfg: { stations: cfgS3, initBuf: effectiveInitPerEdge, bufCap },
-      result: runMonteCarloScenario(cfgS3, res.edges, numProducts, reps, effectiveInitPerEdge, bufCap)
-    },
-    {
-      name: `壓力測試：${customSt} × ${customMult} 倍 / ${customMach} 台`,
-      desc: `人員熟練度變動（變慢 ${Math.round((customMult - 1) * 100)}%）或設備調整模擬`,
-      hasFreeWip: false,
-      simCfg: { stations: cfgS4, initBuf: 0, bufCap: 0 },
-      result: runMonteCarloScenario(cfgS4, res.edges, numProducts, reps, 0, 0)
+      name: bufCap > 0 ? `情境 3：緩衝上限控管（上限 ${bufCap} 件）` : `情境 3：緩衝無上限對照`,
+      shortName: bufCap > 0 ? `情境 3 (上限${bufCap})` : "情境 3 (不限)",
+      desc: bufCap > 0
+        ? `精實看板／WIP 控管：各站間緩衝最多堆 ${bufCap} 件，評估庫存下降與阻塞權衡`
+        : `緩衝上限設為 0（不限），結果與基準模擬一致`,
+      simCfg: { stations: cfgS3, initBuf: 0, bufCap },
+      result: runMonteCarloScenario(cfgS3, res.edges, numProducts, reps, 0, bufCap, BASE_SEED)
     }
   ];
 
-  // Store latest scenarios for the 2D Blueprint Flow Replay and update selector labels
+  // Store scenarios & update top 2D dropdown
   app.latestScenarios = scenarios;
   const scSel = document.getElementById("flowSimScenario");
   if (scSel) {
@@ -3862,41 +3943,57 @@ function runWhatIfSuite() {
     scSel.innerHTML = scenarios.map((sc, i) => `<option value="${i}">${sc.name}</option>`).join("");
     scSel.value = scenarios[Number(prevIdx)] ? prevIdx : "0";
   }
-  buildFlowSimAnimation(res);
 
   const baseTp = scenarios[0].result.throughputHr;
-  // Fair best-scenario selection: do NOT let free pre-stocked WIP artificially win "Best"
-  let bestIdx = 0;
+  const baseWip = scenarios[0].result.avgBufWip;
+  let bestTpIdx = 0;
   scenarios.forEach((sc, i) => {
-    if (!sc.hasFreeWip && sc.result.throughputHr > scenarios[bestIdx].result.throughputHr) bestIdx = i;
+    if (sc.result.throughputHr > scenarios[bestTpIdx].result.throughputHr + 0.05) bestTpIdx = i;
   });
 
   // Real vs Baseline simulation gap note
   const simCtErrPct = res.ct1 > 0 ? ((scenarios[0].result.ct1 - res.ct1) / res.ct1) * 100 : 0;
   const footNote = document.getElementById("whatIfFootNote");
   if (footNote) {
-    footNote.innerHTML = `實測 CT① 為 <strong>${fmt(res.ct1, 2)}s</strong>、基準模擬 CT① 為 <strong>${fmt(scenarios[0].result.ct1, 2)}s</strong>（差異 <strong>${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%</strong>）；因離散模擬僅抽樣各站純加工時間，未計入現場人員交接、走動與停頓中斷，故模擬速度通常快於現場實測。${totalSeededWip > 0 ? `此外，情境 3 期初額外投入 ${totalSeededWip} 件半成品庫存，不納入零庫存最佳方案評比。` : ""}`;
+    footNote.innerHTML = `實測 CT① 為 <strong>${fmt(res.ct1, 2)}s</strong>、基準模擬 CT① 為 <strong>${fmt(scenarios[0].result.ct1, 2)}s</strong>（差異 <strong>${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%</strong>）。本系統採用<strong>同亂數對照（CRN）</strong>讓四個情境抽到相同工時序列以消除雜訊，上方 2D 視圖播放的是最接近 ${reps} 次平均值的代表場次（同為 ${numProducts} 件）。`;
   }
 
   document.getElementById("scenarioCards").innerHTML = scenarios.map((sc, i) => {
     const r = sc.result;
-    const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
-    const diffBadge = sc.isBase
-      ? `<span class="pill pill-blue">基準</span>`
-      : sc.hasFreeWip
-        ? `<span class="pill pill-amber">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%（含預置庫存）</span>`
-        : `<span class="pill ${diffPct >= 0 ? "pill-green" : "pill-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</span>`;
+    const tpDiffPct = baseTp > 0 ? ((r.throughputHr - baseTp) / baseTp) * 100 : 0;
+    const wipDiffPct = baseWip > 0.001 ? ((r.avgBufWip - baseWip) / baseWip) * 100 : 0;
+    let badge = `<span class="pill pill-blue">基準</span>`;
+    if (!sc.isBase) {
+      if (i === 3 && Math.abs(tpDiffPct) < 1.5 && wipDiffPct < -5) {
+        badge = `<span class="pill pill-green">WIP ${fmt(wipDiffPct, 1)}%</span>`;
+      } else {
+        badge = `<span class="pill ${tpDiffPct >= 0 ? "pill-green" : "pill-red"}">產出 ${tpDiffPct >= 0 ? "+" : ""}${fmt(tpDiffPct, 1)}%</span>`;
+      }
+    }
+    const wipTag = sc.isBase
+      ? `${fmt(r.avgBufWip, 2)} 件`
+      : `${fmt(r.avgBufWip, 2)} 件 <span style="font-size:0.74rem;color:${wipDiffPct <= -1 ? "var(--green)" : "var(--muted)"};">(${wipDiffPct >= 0 ? "+" : ""}${fmt(wipDiffPct, 0)}%)</span>`;
     return `
-      <div class="sc-card ${sc.isBase ? "base" : (i === bestIdx && i !== 0 ? "best" : "")}">
-        <div class="sc-title">${sc.name} ${diffBadge}</div>
+      <div class="sc-card ${sc.isBase ? "base" : (i === bestTpIdx ? "best" : "")}" data-sc-idx="${i}" title="點擊於上方 2D 動態視圖播放此情境">
+        <div class="sc-title">${sc.name} ${badge}</div>
         <div class="sc-desc">${sc.desc}</div>
         <div class="sc-metric"><span>預估產出率</span><strong>${fmt(r.throughputHr, 1)} 件/時</strong></div>
         <div class="sc-metric"><span>穩態節拍 CT①</span><strong>${fmt(r.ct1, 2)} 秒/件</strong></div>
-        <div class="sc-metric"><span>平均緩衝 WIP</span><strong>${fmt(r.avgBufWip, 2)} 件</strong></div>
+        <div class="sc-metric"><span>平均緩衝 WIP</span><strong>${wipTag}</strong></div>
         <div class="sc-metric"><span>加工 / 缺料 / 阻塞</span><strong>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</strong></div>
       </div>
     `;
   }).join("");
+
+  // Make each scenario card clickable to jump the 2D animation & Gantt chart to that scenario
+  document.querySelectorAll("#scenarioCards .sc-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const idx = card.dataset.scIdx;
+      const sel = document.getElementById("flowSimScenario");
+      if (sel) sel.value = idx;
+      buildFlowSimAnimation(res);
+    });
+  });
 
   document.getElementById("whatIfCompareTable").innerHTML = `
     <thead>
@@ -3905,7 +4002,7 @@ function runWhatIfSuite() {
         <th>總完工時間(秒)</th>
         <th>整線 CT①(秒/件)</th>
         <th>產出率(件/時)</th>
-        <th>較基準變化</th>
+        <th>產出變化</th>
         <th>平均緩衝 WIP</th>
         <th>平均 Lead Time</th>
         <th>加工% / 缺料% / 阻塞%</th>
@@ -3918,22 +4015,23 @@ function runWhatIfSuite() {
         <td>${fmt(res.ct1, 2)}</td>
         <td>${fmt(res.throughputHr, 1)}</td>
         <td>實測對照</td>
-        <td>${fmt(res.avgBufferWip, 2)}</td>
+        <td>${fmt(res.avgBufferWip, 2)} 件</td>
         <td>${fmt(res.avgLeadW, 1)}</td>
         <td>實測基準（含現場交接／停頓）</td>
       </tr>
       ${scenarios.map(sc => {
         const r = sc.result;
-        const diffPct = ((r.throughputHr - baseTp) / baseTp) * 100;
-        const baseGapStr = `模擬誤差 ${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%`;
+        const diffPct = baseTp > 0 ? ((r.throughputHr - baseTp) / baseTp) * 100 : 0;
+        const wipDiffPct = baseWip > 0.001 ? ((r.avgBufWip - baseWip) / baseWip) * 100 : 0;
+        const baseGapStr = `較實測 ${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%`;
         return `
           <tr>
             <td><strong>${sc.name}</strong></td>
             <td>${fmt(r.totalTime, 1)}</td>
             <td>${fmt(r.ct1, 2)}</td>
             <td><strong>${fmt(r.throughputHr, 1)}</strong></td>
-            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : `<strong class="${sc.hasFreeWip ? "c-amber" : (diffPct >= 0 ? "c-green" : "c-red")}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
-            <td>${fmt(r.avgBufWip, 2)}</td>
+            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : `<strong class="${diffPct >= -0.2 ? "c-green" : "c-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
+            <td>${fmt(r.avgBufWip, 2)} 件${sc.isBase ? "" : ` <span style="font-size:0.75rem;color:${wipDiffPct <= -5 ? "var(--green)" : "var(--muted)"};">(${wipDiffPct >= 0 ? "+" : ""}${fmt(wipDiffPct, 0)}%)</span>`}</td>
             <td>${fmt(r.avgLead, 1)}</td>
             <td>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</td>
           </tr>
@@ -3946,7 +4044,7 @@ function runWhatIfSuite() {
   app.charts.whatIfBarChart = new Chart(document.getElementById("whatIfBarChart"), {
     type: "bar",
     data: {
-      labels: scenarios.map((s, i) => i === 0 ? "基準" : (i <= 3 ? `情境 ${i}` : "壓力測試")),
+      labels: scenarios.map(s => s.shortName),
       datasets: [
         { label: "產出率 (件/小時)", data: scenarios.map(s => Number(fmt(s.result.throughputHr, 1))), backgroundColor: "#2563eb", yAxisID: "y" },
         { label: "平均緩衝 WIP (件)", data: scenarios.map(s => Number(fmt(s.result.avgBufWip, 2))), backgroundColor: "#f59e0b", yAxisID: "y1" }
@@ -3962,41 +4060,8 @@ function runWhatIfSuite() {
     }
   });
 
-  const ganttItems = scenarios[0].result.firstRunGantt;
-  const stLabels = res.stations.map(s => s.station_id);
-  const colors = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#dc2626", "#475569"];
-  const ganttDatasets = ganttItems.map((it, idx) => ({
-    label: it.id,
-    data: stLabels.map(stId => {
-      const seg = it.gantt.find(g => g.station === stId);
-      return seg ? [Number(seg.start.toFixed(2)), Number(seg.end.toFixed(2))] : null;
-    }),
-    backgroundColor: colors[idx % colors.length],
-    borderRadius: 4,
-    barPercentage: 0.72
-  }));
-
-  destroyChart("simGanttChart");
-  app.charts.simGanttChart = new Chart(document.getElementById("simGanttChart"), {
-    type: "bar",
-    data: { labels: stLabels, datasets: ganttDatasets },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { x: { beginAtZero: true, title: { display: true, text: "模擬時間（秒）" } }, y: { stacked: true } },
-      plugins: {
-        tooltip: {
-          callbacks: {
-            label: ctx => {
-              const v = ctx.raw;
-              return v ? `${ctx.dataset.label}: ${v[0]}s → ${v[1]}s（耗時 ${fmt(v[1] - v[0], 1)}s）` : "";
-            }
-          }
-        }
-      }
-    }
-  });
+  // Build 2D animation + Gantt chart for the currently selected scenario
+  buildFlowSimAnimation(res);
 }
 
 // === 7. State Persistence & UI Coordination ===
@@ -4412,7 +4477,7 @@ document.getElementById("simNumProducts").addEventListener("change", () => {
 
 
 document.getElementById("btnRunWhatIf").addEventListener("click", runWhatIfSuite);
-["simNumProducts", "simReplications", "simInitBuf", "simBufCap", "simCustomStation", "simCustomMachines", "simCustomMult"].forEach(id => {
+["simNumProducts", "simReplications", "simTargetMode", "simSpeedupPct", "simBufCap"].forEach(id => {
   document.getElementById(id).addEventListener("change", runWhatIfSuite);
 });
 
