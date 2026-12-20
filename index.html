@@ -1993,7 +1993,10 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
         const mergedGantt = [];
         consumed.forEach(it => it.gantt.forEach(g => mergedGantt.push(g)));
         mergedGantt.push({ station: u, start: now, end: now + dur });
-        const item = { id: `P${String(startedCount[u]).padStart(2, "0")}`, enterSysAt, gantt: mergedGantt };
+        const nextPid = (ins.length === 1 && !String(consumed[0].id || "").startsWith("B"))
+          ? consumed[0].id
+          : `P${String(startedCount[u]).padStart(2, "0")}`;
+        const item = { id: nextPid, enterSysAt, gantt: mergedGantt };
         machineBusyTime[u] += dur;
         machineFreeAt[u][m] = Infinity;
         evQueue.push({ t: now + dur, u, mIdx: m, item, seg0: now });
@@ -2041,6 +2044,9 @@ function runSingleDES(stationConfigs, edges, numProducts, initBufPerStage = 0, b
 
     const { u, mIdx, item, seg0 } = ev;
     doneCountBySt[u]++;
+    if (inEdges[u].length === 0) {
+      item.id = `P${String(doneCountBySt[u]).padStart(2, "0")}`;
+    }
     if (svc) svc.push({ u, mIdx, t0: seg0, t1: now, pid: item.id });
 
     const outs = outEdges[u];
@@ -3588,7 +3594,8 @@ function drawFlowSimAt(t) {
   g.restore();
 
   srcs.forEach(id => {
-    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), "#60a5fa", !doneAll);
+    const srcDone = doneAll || (sn.done[id] || 0) >= sim.doneCount;
+    drawGuideRail(46, Y(id), X(id) - bw / 2, Y(id), srcDone ? "#cbd5e1" : "#60a5fa", !srcDone);
   });
 
   // 3. Inter-Station Guide Rails & Kanban Buffer Trays
@@ -3659,8 +3666,11 @@ function drawFlowSimAt(t) {
     const anyBlk = blks.length > 0;
     const isBn = FLOW2D.scenarioBnIds.has(id);
     const isSpedUp = cfgSt.mult < 0.99;
+    const stFinished = doneAll || (stDone >= sim.doneCount && !anyBusy && !anyBlk);
+    const activeBayCnt = bayStates.filter(bs => bs.cur || bs.blkItem).length;
+    const noMoreWorkForIdleBay = stFinished || (stDone + activeBayCnt >= sim.doneCount);
 
-    const borderCol = anyBlk ? "#7c3aed" : (isBn ? "#dc2626" : (anyBusy ? "#2563eb" : (doneAll ? "#94a3b8" : "#d97706")));
+    const borderCol = anyBlk ? "#7c3aed" : (isBn ? "#dc2626" : (anyBusy ? "#2563eb" : (stFinished ? "#94a3b8" : "#d97706")));
     g.save();
     g.shadowColor = "rgba(15, 23, 42, 0.09)";
     g.shadowBlur = 10;
@@ -3671,7 +3681,7 @@ function drawFlowSimAt(t) {
     g.beginPath(); g.roundRect(x, y, bw, bh, 12); g.fill(); g.stroke();
     g.restore();
 
-    g.fillStyle = anyBlk ? "#f3e8ff" : (isBn ? "#fef2f2" : (anyBusy ? "#eff6ff" : (doneAll ? "#f8fafc" : "#fffbeb")));
+    g.fillStyle = anyBlk ? "#f3e8ff" : (isBn ? "#fef2f2" : (anyBusy ? "#eff6ff" : (stFinished ? "#f8fafc" : "#fffbeb")));
     g.beginPath(); g.roundRect(x + 1, y + 1, bw - 2, 22, [11, 11, 0, 0]); g.fill();
 
     g.fillStyle = "#0f172a"; g.font = "800 11px system-ui,sans-serif";
@@ -3680,8 +3690,10 @@ function drawFlowSimAt(t) {
 
     const badgeTxt = anyBlk
       ? "阻塞"
-      : (nBays > 1 ? `${nBays}機平行` : (isSpedUp ? `加速-${Math.round((1 - cfgSt.mult) * 100)}%` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : (doneAll ? "完工" : "待料")))));
-    const badgeCol = anyBlk ? "#6d28d9" : (nBays > 1 || isSpedUp ? "#0d9488" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#64748b")));
+      : (stFinished
+          ? (nBays > 1 ? `${nBays}機・完工` : (isBn ? "瓶頸・完工" : "已完工"))
+          : (nBays > 1 ? `${nBays}機平行` : (isSpedUp ? `加速-${Math.round((1 - cfgSt.mult) * 100)}%` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : "待料")))));
+    const badgeCol = anyBlk ? "#6d28d9" : (stFinished ? (isBn ? "#dc2626" : "#16a34a") : (nBays > 1 || isSpedUp ? "#0d9488" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#64748b"))));
     g.fillStyle = badgeCol; g.font = "800 9.5px system-ui,sans-serif";
     g.textAlign = "right";
     g.fillText(badgeTxt, x + bw - 9, y + 12);
@@ -3709,9 +3721,10 @@ function drawFlowSimAt(t) {
         g.beginPath(); g.arc(bx, bayAreaY, radius, 0, Math.PI * 2); g.stroke();
         drawPill(bx, bayAreaY, bs.blkItem.pid, nBays > 1 ? 0.72 : 0.84);
       } else {
-        g.fillStyle = "#94a3b8"; g.font = "700 9px system-ui,sans-serif";
+        g.fillStyle = noMoreWorkForIdleBay ? "#16a34a" : "#94a3b8";
+        g.font = noMoreWorkForIdleBay ? "800 12px system-ui,sans-serif" : "700 9px system-ui,sans-serif";
         g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText(doneAll ? "✓" : "待料", bx, bayAreaY);
+        g.fillText(noMoreWorkForIdleBay ? "✓" : "待料", bx, bayAreaY);
       }
     });
 
