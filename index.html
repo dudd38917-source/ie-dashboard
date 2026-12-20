@@ -528,9 +528,9 @@
     .sc-card.active-view { box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.35); border-color: var(--primary); }
     .sc-title { font-weight: 800; font-size: 0.93rem; color: var(--navy); margin-bottom: 4px; }
     .sc-desc { font-size: 0.79rem; color: var(--muted); margin-bottom: 8px; }
-    .sc-metric { font-size: 0.81rem; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
-    .sc-metric > span { flex-shrink: 0; }
-    .sc-metric > strong { text-align: right; }
+    .sc-metric { font-size: 0.8rem; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .sc-metric > span { flex-shrink: 0; white-space: nowrap; }
+    .sc-metric > strong { text-align: right; white-space: nowrap; }
 
     /* Clean Collapsible Metric Definitions */
     details.info-box {
@@ -4015,7 +4015,7 @@ function runWhatIfSuite(manualTrigger = false) {
         <div class="sc-metric"><span>預估產出率</span><strong>${fmt(r.throughputHr, 1)} 件/時</strong></div>
         <div class="sc-metric"><span>穩態節拍 CT①</span><strong>${fmt(r.ct1, 2)} 秒/件</strong></div>
         <div class="sc-metric"><span>平均緩衝 WIP</span><strong>${wipTag}</strong></div>
-        <div class="sc-metric"><span>加工 / 缺料 / 阻塞</span><strong>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</strong></div>
+        <div class="sc-metric"><span>加工/缺料/阻塞</span><strong>${fmt(r.procPct, 1)} / ${fmt(r.starvPct, 1)} / ${fmt(r.blockPct, 1)}%</strong></div>
       </div>
     `;
   }).join("");
@@ -4037,7 +4037,7 @@ function runWhatIfSuite(manualTrigger = false) {
         <th>總完工時間(秒)</th>
         <th>整線 CT①(秒/件)</th>
         <th>產出率(件/時)</th>
-        <th>產出變化</th>
+        <th>產出變化 (較基準模擬)</th>
         <th>平均緩衝 WIP</th>
         <th>平均 Lead Time</th>
         <th>加工% / 缺料% / 阻塞%</th>
@@ -4045,14 +4045,14 @@ function runWhatIfSuite(manualTrigger = false) {
     </thead>
     <tbody>
       <tr class="actual-ref-row">
-        <td>📌 現場實測基準（${res.outputCount} 件實際數據）</td>
+        <td>📌 現場實測參考（${res.outputCount} 件實際數據）</td>
         <td>${fmt(res.totalObsSec, 1)}</td>
         <td>${fmt(res.ct1, 2)}</td>
         <td>${fmt(res.throughputHr, 1)}</td>
-        <td>實測對照</td>
+        <td>實測參考</td>
         <td>${fmt(res.avgBufferWip, 2)} 件</td>
         <td>${fmt(res.avgLeadW, 1)}</td>
-        <td>實測基準（含現場交接／停頓）</td>
+        <td>現場實測（含人員交接／停頓）</td>
       </tr>
       ${scenarios.map(sc => {
         const r = sc.result;
@@ -4060,7 +4060,6 @@ function runWhatIfSuite(manualTrigger = false) {
         const wipDiffPct = baseWip > 0.001 ? ((r.avgBufWip - baseWip) / baseWip) * 100 : 0;
         const diffNorm = Math.abs(diffPct) < 0.05 ? 0 : diffPct;
         const wipNorm = Math.abs(wipDiffPct) < 0.5 ? 0 : wipDiffPct;
-        const baseGapStr = `較實測 ${simTpErrNorm > 0 ? "+" : ""}${fmt(simTpErrNorm, 1)}%`;
         const diffTxt = diffNorm === 0 ? "0.0%" : `${diffNorm > 0 ? "+" : ""}${fmt(diffNorm, 1)}%`;
         const wipPctStr = wipNorm === 0 ? "0%" : `${wipNorm > 0 ? "+" : ""}${fmt(wipNorm, 0)}%`;
         return `
@@ -4069,7 +4068,7 @@ function runWhatIfSuite(manualTrigger = false) {
             <td>${fmt(r.totalTime, 1)}</td>
             <td>${fmt(r.ct1, 2)}</td>
             <td><strong>${fmt(r.throughputHr, 1)}</strong></td>
-            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : (diffNorm === 0 ? `<strong style="color:var(--muted);">0.0%</strong>` : `<strong class="${diffNorm > 0 ? "c-green" : "c-red"}">${diffTxt}</strong>`)}</td>
+            <td>${sc.isBase ? `<span class="pill pill-blue">模擬基準</span>` : (diffNorm === 0 ? `<strong style="color:var(--muted);">0.0%</strong>` : `<strong class="${diffNorm > 0 ? "c-green" : "c-red"}">${diffTxt}</strong>`)}</td>
             <td>${fmt(r.avgBufWip, 2)} 件${sc.isBase ? "" : ` <span style="font-size:0.75rem;color:${wipNorm <= -5 ? "var(--green)" : "var(--muted)"};">(${wipPctStr})</span>`}</td>
             <td>${fmt(r.avgLead, 1)}</td>
             <td>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</td>
