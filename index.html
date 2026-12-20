@@ -528,7 +528,9 @@
     .sc-card.active-view { box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.35); border-color: var(--primary); }
     .sc-title { font-weight: 800; font-size: 0.93rem; color: var(--navy); margin-bottom: 4px; }
     .sc-desc { font-size: 0.79rem; color: var(--muted); margin-bottom: 8px; }
-    .sc-metric { font-size: 0.83rem; display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .sc-metric { font-size: 0.81rem; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .sc-metric > span { flex-shrink: 0; }
+    .sc-metric > strong { text-align: right; }
 
     /* Clean Collapsible Metric Definitions */
     details.info-box {
@@ -1273,19 +1275,19 @@ function readInt(id, fallback, minVal = 0, maxVal = Infinity) {
   const el = document.getElementById(id);
   if (!el) return fallback;
   const raw = String(el.value ?? "").trim();
-  if (raw === "") return fallback;
-  const v = parseInt(raw, 10);
-  if (Number.isNaN(v)) return fallback;
-  return Math.min(maxVal, Math.max(minVal, v));
+  const v = raw === "" ? NaN : parseInt(raw, 10);
+  const clamped = Number.isNaN(v) ? fallback : Math.min(maxVal, Math.max(minVal, v));
+  if (String(el.value) !== String(clamped)) el.value = String(clamped);
+  return clamped;
 }
 function readFloat(id, fallback, minVal = 0, maxVal = Infinity) {
   const el = document.getElementById(id);
   if (!el) return fallback;
   const raw = String(el.value ?? "").trim();
-  if (raw === "") return fallback;
-  const v = parseFloat(raw);
-  if (Number.isNaN(v)) return fallback;
-  return Math.min(maxVal, Math.max(minVal, v));
+  const v = raw === "" ? NaN : parseFloat(raw);
+  const clamped = Number.isNaN(v) ? fallback : Math.min(maxVal, Math.max(minVal, v));
+  if (String(el.value) !== String(clamped)) el.value = String(clamped);
+  return clamped;
 }
 
 function showLiveToast(msg) {
@@ -3606,7 +3608,12 @@ function drawFlowSimAt(t) {
     const qItems = sn.q[key] || [];
     const qLen = qItems.length;
     const isFull = bufCap > 0 && qLen >= bufCap;
-    const isBusyRail = qLen > 0 || (FLOW2D.svcByBay[`${e.to}__0`] || []).some(s => t >= s.t0 && t < s.t1);
+    const toBays = (stCfgMap[e.to] && stCfgMap[e.to].machines) || 1;
+    let toAnyBusy = false;
+    for (let m = 0; m < toBays; m++) {
+      if ((FLOW2D.svcByBay[`${e.to}__${m}`] || []).some(s => t >= s.t0 && t < s.t1)) { toAnyBusy = true; break; }
+    }
+    const isBusyRail = qLen > 0 || toAnyBusy;
     const railCol = isFull ? "#7c3aed" : (qLen >= 2 ? "#d97706" : "#64748b");
 
     drawGuideRail(x1, y1, x2, y2, railCol, isBusyRail && !doneAll);
@@ -3688,12 +3695,19 @@ function drawFlowSimAt(t) {
     g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(id, x + 9, y + 12);
 
+    const speedPct = Math.round((1 - cfgSt.mult) * 100);
     const badgeTxt = anyBlk
       ? "阻塞"
       : (stFinished
           ? (nBays > 1 ? `${nBays}機・完工` : (isBn ? "瓶頸・完工" : "已完工"))
-          : (nBays > 1 ? `${nBays}機平行` : (isSpedUp ? `加速-${Math.round((1 - cfgSt.mult) * 100)}%` : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : "待料")))));
-    const badgeCol = anyBlk ? "#6d28d9" : (stFinished ? (isBn ? "#dc2626" : "#16a34a") : (nBays > 1 || isSpedUp ? "#0d9488" : (isBn ? "#dc2626" : (anyBusy ? "#1d4ed8" : "#64748b"))));
+          : (nBays > 1
+              ? (isBn ? `瓶頸・${nBays}機` : `${nBays}機平行`)
+              : (isSpedUp
+                  ? (isBn ? `瓶頸・加速-${speedPct}%` : `加速-${speedPct}%`)
+                  : (isBn ? "瓶頸站" : (anyBusy ? "加工中" : "待料")))));
+    const badgeCol = anyBlk
+      ? "#6d28d9"
+      : (isBn ? "#dc2626" : (stFinished ? "#16a34a" : (nBays > 1 || isSpedUp ? "#0d9488" : (anyBusy ? "#1d4ed8" : "#64748b"))));
     g.fillStyle = badgeCol; g.font = "800 9.5px system-ui,sans-serif";
     g.textAlign = "right";
     g.fillText(badgeTxt, x + bw - 9, y + 12);
@@ -3871,7 +3885,7 @@ function renderEmpiricalAndWhatIf(res) {
   runWhatIfSuite();
 }
 
-function runWhatIfSuite() {
+function runWhatIfSuite(manualTrigger = false) {
   const res = app.lastDetailResult;
   if (!res) return;
 
@@ -3964,28 +3978,36 @@ function runWhatIfSuite() {
     if (sc.result.throughputHr > scenarios[bestTpIdx].result.throughputHr + 0.05) bestTpIdx = i;
   });
 
-  // Real vs Baseline simulation gap note
-  const simCtErrPct = res.ct1 > 0 ? ((scenarios[0].result.ct1 - res.ct1) / res.ct1) * 100 : 0;
+  // Real vs Baseline simulation gap note (unified Throughput basis for 產出變化 column!)
+  const simTpErrPct = res.throughputHr > 0 ? ((baseTp - res.throughputHr) / res.throughputHr) * 100 : 0;
+  const simTpErrNorm = Math.abs(simTpErrPct) < 0.05 ? 0 : simTpErrPct;
   const footNote = document.getElementById("whatIfFootNote");
   if (footNote) {
-    footNote.innerHTML = `實測 CT① 為 <strong>${fmt(res.ct1, 2)}s</strong>、基準模擬 CT① 為 <strong>${fmt(scenarios[0].result.ct1, 2)}s</strong>（差異 <strong>${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%</strong>）。本系統採用<strong>同亂數對照（CRN）</strong>讓四個情境抽到相同工時序列以消除雜訊，上方 2D 視圖播放的是最接近 ${reps} 次平均值的代表場次（同為 ${numProducts} 件）。`;
+    footNote.innerHTML = `實測產出率為 <strong>${fmt(res.throughputHr, 1)} 件/時</strong>（CT① ${fmt(res.ct1, 2)}s）、基準模擬產出率為 <strong>${fmt(baseTp, 1)} 件/時</strong>（CT① ${fmt(scenarios[0].result.ct1, 2)}s，產出較實測 <strong>${simTpErrNorm > 0 ? "+" : ""}${fmt(simTpErrNorm, 1)}%</strong>）。本系統採用<strong>同亂數對照（CRN）</strong>讓四個情境抽到相同工時序列以消除雜訊，上方 2D 視圖播放的是最接近 ${reps} 次平均值的代表場次（同為 ${numProducts} 件）。`;
   }
 
   document.getElementById("scenarioCards").innerHTML = scenarios.map((sc, i) => {
     const r = sc.result;
     const tpDiffPct = baseTp > 0 ? ((r.throughputHr - baseTp) / baseTp) * 100 : 0;
     const wipDiffPct = baseWip > 0.001 ? ((r.avgBufWip - baseWip) / baseWip) * 100 : 0;
+    const tpNorm = Math.abs(tpDiffPct) < 0.05 ? 0 : tpDiffPct;
+    const wipNorm = Math.abs(wipDiffPct) < 0.5 ? 0 : wipDiffPct;
     let badge = `<span class="pill pill-blue">基準</span>`;
     if (!sc.isBase) {
-      if (i === 3 && Math.abs(tpDiffPct) < 1.5 && wipDiffPct < -5) {
+      if (tpNorm === 0 && wipNorm === 0) {
+        badge = `<span class="pill" style="background:#e2e8f0;color:#475569;">無變化</span>`;
+      } else if (i === 3 && Math.abs(tpDiffPct) < 1.5 && wipDiffPct < -5) {
         badge = `<span class="pill pill-green">WIP ${fmt(wipDiffPct, 1)}%</span>`;
+      } else if (tpNorm === 0) {
+        badge = `<span class="pill" style="background:#e2e8f0;color:#475569;">產出 0.0%</span>`;
       } else {
-        badge = `<span class="pill ${tpDiffPct >= 0 ? "pill-green" : "pill-red"}">產出 ${tpDiffPct >= 0 ? "+" : ""}${fmt(tpDiffPct, 1)}%</span>`;
+        badge = `<span class="pill ${tpNorm > 0 ? "pill-green" : "pill-red"}">產出 ${tpNorm > 0 ? "+" : ""}${fmt(tpNorm, 1)}%</span>`;
       }
     }
+    const wipPctStr = wipNorm === 0 ? "0%" : `${wipNorm > 0 ? "+" : ""}${fmt(wipNorm, 0)}%`;
     const wipTag = sc.isBase
       ? `${fmt(r.avgBufWip, 2)} 件`
-      : `${fmt(r.avgBufWip, 2)} 件 <span style="font-size:0.74rem;color:${wipDiffPct <= -1 ? "var(--green)" : "var(--muted)"};">(${wipDiffPct >= 0 ? "+" : ""}${fmt(wipDiffPct, 0)}%)</span>`;
+      : `${fmt(r.avgBufWip, 2)} 件 <span style="font-size:0.74rem;color:${wipNorm <= -1 ? "var(--green)" : "var(--muted)"};">(${wipPctStr})</span>`;
     return `
       <div class="sc-card ${sc.isBase ? "base" : (i === bestTpIdx ? "best" : "")}" data-sc-idx="${i}" title="點擊於上方 2D 動態視圖播放此情境">
         <div class="sc-title">${sc.name} ${badge}</div>
@@ -4036,15 +4058,19 @@ function runWhatIfSuite() {
         const r = sc.result;
         const diffPct = baseTp > 0 ? ((r.throughputHr - baseTp) / baseTp) * 100 : 0;
         const wipDiffPct = baseWip > 0.001 ? ((r.avgBufWip - baseWip) / baseWip) * 100 : 0;
-        const baseGapStr = `較實測 ${simCtErrPct >= 0 ? "+" : ""}${fmt(simCtErrPct, 1)}%`;
+        const diffNorm = Math.abs(diffPct) < 0.05 ? 0 : diffPct;
+        const wipNorm = Math.abs(wipDiffPct) < 0.5 ? 0 : wipDiffPct;
+        const baseGapStr = `較實測 ${simTpErrNorm > 0 ? "+" : ""}${fmt(simTpErrNorm, 1)}%`;
+        const diffTxt = diffNorm === 0 ? "0.0%" : `${diffNorm > 0 ? "+" : ""}${fmt(diffNorm, 1)}%`;
+        const wipPctStr = wipNorm === 0 ? "0%" : `${wipNorm > 0 ? "+" : ""}${fmt(wipNorm, 0)}%`;
         return `
           <tr>
             <td><strong>${sc.name}</strong></td>
             <td>${fmt(r.totalTime, 1)}</td>
             <td>${fmt(r.ct1, 2)}</td>
             <td><strong>${fmt(r.throughputHr, 1)}</strong></td>
-            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : `<strong class="${diffPct >= -0.2 ? "c-green" : "c-red"}">${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 1)}%</strong>`}</td>
-            <td>${fmt(r.avgBufWip, 2)} 件${sc.isBase ? "" : ` <span style="font-size:0.75rem;color:${wipDiffPct <= -5 ? "var(--green)" : "var(--muted)"};">(${wipDiffPct >= 0 ? "+" : ""}${fmt(wipDiffPct, 0)}%)</span>`}</td>
+            <td>${sc.isBase ? `<span class="pill pill-blue">${baseGapStr}</span>` : (diffNorm === 0 ? `<strong style="color:var(--muted);">0.0%</strong>` : `<strong class="${diffNorm > 0 ? "c-green" : "c-red"}">${diffTxt}</strong>`)}</td>
+            <td>${fmt(r.avgBufWip, 2)} 件${sc.isBase ? "" : ` <span style="font-size:0.75rem;color:${wipNorm <= -5 ? "var(--green)" : "var(--muted)"};">(${wipPctStr})</span>`}</td>
             <td>${fmt(r.avgLead, 1)}</td>
             <td>${fmt(r.procPct, 1)}% / ${fmt(r.starvPct, 1)}% / ${fmt(r.blockPct, 1)}%</td>
           </tr>
@@ -4075,6 +4101,9 @@ function runWhatIfSuite() {
 
   // Build 2D animation + Gantt chart for the currently selected scenario
   buildFlowSimAnimation(res);
+  if (manualTrigger) {
+    showLiveToast(`✓ 已重新執行模擬（${numProducts} 件 × ${reps} 次平均）`);
+  }
 }
 
 // === 7. State Persistence & UI Coordination ===
@@ -4489,9 +4518,9 @@ document.getElementById("simNumProducts").addEventListener("change", () => {
 });
 
 
-document.getElementById("btnRunWhatIf").addEventListener("click", runWhatIfSuite);
+document.getElementById("btnRunWhatIf").addEventListener("click", () => runWhatIfSuite(true));
 ["simNumProducts", "simReplications", "simTargetMode", "simSpeedupPct", "simBufCap"].forEach(id => {
-  document.getElementById(id).addEventListener("change", runWhatIfSuite);
+  document.getElementById(id).addEventListener("change", () => runWhatIfSuite(false));
 });
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
